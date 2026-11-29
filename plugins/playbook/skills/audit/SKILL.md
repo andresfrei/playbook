@@ -65,7 +65,7 @@ The explorer runs `sh "${CLAUDE_PLUGIN_ROOT}/scripts/startup-context.sh"` in the
 
 When either report fails (`/skill-doctor` or `/context`), such as on Claude Code before v2.1.252 or in a session that skips feature flags, the explorer says so and the part goes on.
 
-These are not findings: a `[[link]]` in a memory file that matches no file (memory allows it), and an instruction of the project's `CLAUDE.md` that differs from a rule of the plugin when it is a delegation, as R6 says, since the project's rules win (audit-decided-1).
+These are not findings: a `[[link]]` in a memory file that matches no file (memory allows it), and an instruction of the project's `CLAUDE.md` or of `~/.claude/CLAUDE.md` that differs from a rule of the plugin when it is a delegation, as R6 says, since the owner's and the project's rules win (audit-decided-1, audit-2026-11-29-3).
 
 The main session asks about each finding, one at a time, and applies the answer: a piece of the project changes on the owner's yes; a piece of the user's level is proposed for and changed only when the owner asks for it explicitly.
 
