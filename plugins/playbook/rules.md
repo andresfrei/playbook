@@ -1,6 +1,6 @@
 # Rules
 
-These rules apply in every project. "The owner" is the person you work for. A project's own rules, in its `CLAUDE.md` or `.claude/rules/`, add to these and win over them; the hooks that ask before heavy actions ask anyway.
+These rules apply in every project. "The owner" is the person you work for. The owner's rules in `~/.claude/CLAUDE.md` and a project's own rules, in its `CLAUDE.md` or `.claude/rules/`, add to these and win over them; the hooks that ask before heavy actions ask anyway.
 
 ## Talking to the owner
 

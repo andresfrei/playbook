@@ -4,7 +4,7 @@ The rules are a short file of about 50 lines that the playbook loads at the star
 
 ## What they are
 
-- "The owner" is the person Claude works for. A project's own rules, in its `CLAUDE.md` or `.claude/rules/`, add to these and win over them; the hooks that ask before heavy actions ask anyway.
+- "The owner" is the person Claude works for. The owner's rules in `~/.claude/CLAUDE.md` and a project's own rules, in its `CLAUDE.md` or `.claude/rules/`, add to these and win over them; the hooks that ask before heavy actions ask anyway.
 - They are grouped as talking to the owner, deciding, the wiki, building, learning, and delivering. Most carry a number, from R1 to R24 with gaps, so decisions and skills can cite them.
 - What they say, in short:
   - Reply in the owner's language; write code, documentation, and commits in English. Answer briefly. Ask one question at a time, with a recommendation. Verify before stating.
