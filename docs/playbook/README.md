@@ -14,9 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Open work: none.
 
-Pending after the release of dialog-learning: run `/playbook:audit-learning` with the installed plugin before 2026-12-04, when Claude Code starts deleting the owner's oldest transcripts, so its first run imports them.
-
-Last audit: 2026-11-29, after work driven-mode. Contradictions: 2 found, 2 resolved.
+Last audit: 2026-11-30, after work driven-self-answer. Contradictions: 1 found, 1 resolved.
 
 ## Pages
 
