@@ -8,7 +8,7 @@ The context each request carries is what costs. Claude Code's documentation: "Us
 
 ## What the playbook does
 
-- It cuts a session where the handoff is already written: at the end of a task when the next is a different one, and after a unit, it asks whether to close there. On a yes you type `/clear`, since Claude cannot run built-in commands.
+- It cuts a session where the handoff is already written: at the end of a task when the next is a different one, and after a unit, it asks whether to close there. On a yes you type `/clear`, since Claude cannot run built-in commands. The option "Clean sessions" of the plugin's row in `/config` turns the question off for every project (clean-sessions-switch-2, clean-sessions-switch-3).
 - Choose the model at the start, not mid-way.
 - A fresh session beats `--resume`, since "your first message after a break longer than the cache lifetime misses the cache and reprocesses your full context."
 - For cheaper searches, copy `extras/Explore.md` to `~/.claude/agents/`: it runs Claude Code's Explore on `haiku`.

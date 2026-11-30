@@ -197,6 +197,32 @@ out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$PWD CLAUDE_PLUGIN_OPTION_LA
 total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
 case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "driven: rules, README, and block under 9,000 ($total)" || bad "driven: budget" "$total" ;; *) bad "driven: README loaded with the block" "$total" ;; esac
 
+# Clean sessions off: the rule line is removed and one line says why (clean-sessions-switch-3).
+off_line='Clean sessions are off (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask and do not tell the person to type `/clear`; go on in the same session.'
+for v in false 0; do
+  out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=$v CLAUDE_PROJECT_DIR=$tmp/norepo sh "$hooks/session-start.sh")
+  case $out in *'(ask-to-clear-2)'*) bad "clean sessions $v: no ask-to-clear line" "printed" ;; *) ok "clean sessions $v: no ask-to-clear line" ;; esac
+  case $out in *"$off_line") ok "clean sessions $v: the line is printed" ;; *) bad "clean sessions $v: the line" "$(printf '%s' "$out" | tail -2)" ;; esac
+  expected=$(grep -v '(ask-to-clear-2)' "$CLAUDE_PLUGIN_ROOT/rules.md"; printf '\n%s' "$off_line")
+  [ "$out" = "$expected" ] && ok "clean sessions $v: rules minus the line, blank, the line" || bad "clean sessions $v: exact output" "differs"
+done
+base=$(CLAUDE_PROJECT_DIR=$tmp/norepo sh "$hooks/session-start.sh")
+for v in true 1 yes ''; do
+  out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=$v CLAUDE_PROJECT_DIR=$tmp/norepo sh "$hooks/session-start.sh")
+  [ "$out" = "$base" ] && ok "clean sessions '$v': unchanged" || bad "clean sessions '$v': unchanged" "differs"
+done
+case $base in *'(ask-to-clear-2)'*) ok "clean sessions unset: the rule is printed" ;; *) bad "clean sessions unset" "no rule" ;; esac
+out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$PWD sh "$hooks/session-start.sh")
+driven=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$PWD sh "$hooks/session-start.sh")
+[ "$out" = "$driven" ] && ok "clean sessions off + driven: same as driven" || bad "clean sessions off + driven" "differs"
+out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$PWD CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
+total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
+case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "clean sessions off: rules, README, and line under 9,000 ($total)" || bad "clean sessions off: budget" "$total" ;; *) bad "clean sessions off: README loaded" "$total" ;; esac
+# The line is counted in the budget.
+want=$((9000 - $(grep -v '(ask-to-clear-2)' "$CLAUDE_PLUGIN_ROOT/rules.md" | wc -c | tr -d ' ') - ${#off_line} - 2))
+out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$tmp/bigwiki sh "$hooks/session-start.sh")
+case $out in *"is over $want characters"*) ok "clean sessions off: the line is counted in the budget" ;; *) bad "clean sessions off: budget count" "$(printf '%s' "$out" | tail -1)" ;; esac
+
 out=$(CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh" | tail -n 1)
 [ "$out" = "Talk to the person in Spanish." ] && ok "session start: language" || bad "session start" "$out"
 
