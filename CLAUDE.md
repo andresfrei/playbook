@@ -8,6 +8,7 @@
 - `claude plugin validate .`
 - A live check: `claude -p --plugin-dir plugins/playbook "<request>"` in a throwaway repository.
 - The live check writes the plugin's data to `~/.claude/plugins/data/playbook-inline/`, the owner's own; remove what it creates there.
+- A line the plugin's documentation tells users to write to change the plugin's behaviour is verified with the live check before release (audit-2026-11-29-1, clean-sessions-switch-1).
 
 ## Conventions
 

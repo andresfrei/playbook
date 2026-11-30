@@ -1,6 +1,7 @@
 # Spec of the work clean-sessions-switch
 
 Status: Accepted (clean-sessions-switch-3)
+Learned: 2026-11-30
 
 Delivery: one branch and one pull request per work (delivery-versioning-2).
 
