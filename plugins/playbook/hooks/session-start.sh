@@ -6,8 +6,10 @@
 # Without CLAUDE_PLUGIN_DATA no record can be kept, so nothing is asked.
 # A launcher marks a driven session, one no person answers, with the variable
 # PLAYBOOK_DRIVEN_BY=<session name> (driven-mode-2). Then the hook prints the
-# rules without the line of ask-to-clear-2, then a block that sends each
-# question in text to that session (driven-mode-4), and asks no language and
+# rules without the line of ask-to-clear-2, then a block saying the session
+# answers by itself, with the recommended option, what the project's decisions,
+# rules, and the playbook support, and sends in text to that session only the
+# rest (driven-self-answer-1, -3; driven-mode-4). It asks no language and
 # keeps no language-asked record. A value with a newline, a double quote, or
 # over 200 characters is ignored, with one line saying so, and the session is
 # treated as a person's.
@@ -41,7 +43,7 @@ if [ -n "$driven" ]; then
   # Command substitution drops the trailing newline; it is added back.
   printed=$(grep -v '(ask-to-clear-2)' "$rules"
   # shellcheck disable=SC2016 # the backticks are text for the agent
-    printf '\nThis session is driven: no person is at its terminal, and the session `%s` answers for the owner. Where a rule or a skill says to ask, or to ask with `AskUserQuestion`, write the question in text instead, with its type first (one of the words of R3, as `Scope: ...`) and its options with the recommended one first. Send it with SendMessage to `%s`, one question per message, naming the project and the step, then end your turn and wait. A reply from `%s` is the owner'"'"'s answer. Open no dialog, and do not ask to close or clear the session. Do not write outside the project'"'"'s folder, such as a line for `~/.claude/CLAUDE.md`, a user setting, or a preset: send it to `%s` as a proposal.' "$driven" "$driven" "$driven" "$driven")
+    printf '\nThis session is driven: no person is at its terminal; the session `%s` answers for the owner only what this project cannot. Where a rule or skill says to ask, answer yourself with the recommended option when the project'"'"'s decisions, rules, and the playbook support it, and go on; record a decision (R7) in `decisions.md`, "Who decided" `driven session %s, recommended option`. Send `%s` with SendMessage only a Product, Scope, Clarify, or Remote question, any question you cannot answer this way, a push, pull request, merge, release, or secret, and what you would write outside the project'"'"'s folder, as a proposal: in text, one per message, type first, recommended option first, naming project and step; then end your turn and wait. A reply from `%s` is the owner'"'"'s answer. Open no dialog; do not ask to close or clear the session.' "$driven" "$driven" "$driven" "$driven")
   printf '%s\n' "$printed"
   size=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
 else

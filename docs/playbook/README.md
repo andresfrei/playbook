@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-Next, define with `define` a work that gives the option "Clean sessions" a third value, close without asking: write the next step, commit, and tell the person to type `/clear` (audit-2026-11-30-3).
+Open work: none.
 
 Pending after the release of dialog-learning: run `/playbook:audit-learning` with the installed plugin before 2026-12-04, when Claude Code starts deleting the owner's oldest transcripts, so its first run imports them.
 

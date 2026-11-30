@@ -20,15 +20,17 @@ The product is not listed in Anthropic's plugin directory, which accepts command
 
 The project skill `.claude/skills/evaluate-cli-releases/` reads and writes this section when the owner asks to evaluate Claude Code (claude-code-versions-5).
 
-Last version evaluated: 2.1.332
+Last version evaluated: 2.1.333
 
 | Date | Versions read | Proposals | Where each went |
 |------|---------------|-----------|-----------------|
 | 2026-11-20 | 2.1.326 to 2.1.330 | None (claude-code-versions-12) | |
 | 2026-11-23 | 2.1.331 | None | |
 | 2026-11-25 | 2.1.332 | 2: check the `computer-use` skill override; check the `sonnet` alias of `builder` on Bedrock | computer-use: dropped; sonnet alias: dropped |
+| 2026-11-30 | 2.1.333 | 1: check `claude plugin validate`'s new `Runs` list (passed); 1 found by validate: declare `network.hosts` in `plugin.json` | Runs list: nothing; network.hosts: pending |
 
 ### Pending
 
 | Version | Change | What it touches | Proposal | Left on |
 |---------|--------|-----------------|----------|---------|
+| 2.1.333 | `claude plugin validate plugins/playbook` warns "Hosts not declared: list what these parts reach under `network.hosts` in plugin.json" for 3 hooks and 7 skills | `plugins/playbook/.claude-plugin/plugin.json` | Find the Claude Code docs page for `network.hosts`, quote it, then declare the hosts that `gh`, `curl`, and `git push` reach | 2026-11-30 |

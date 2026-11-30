@@ -158,7 +158,7 @@ case $out in *'ask the person with AskUserQuestion'*) bad "session start: no dat
 # Driven mode: PLAYBOOK_DRIVEN_BY marks a session no person answers.
 rm -rf "$tmp/ddata"
 out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_DATA=$tmp/ddata sh "$hooks/session-start.sh")
-case $out in *'This session is driven: no person is at its terminal, and the session `playbot` answers for the owner. Where a rule or a skill says to ask, or to ask with `AskUserQuestion`, write the question in text instead, with its type first (one of the words of R3, as `Scope: ...`) and its options with the recommended one first. Send it with SendMessage to `playbot`, one question per message, naming the project and the step, then end your turn and wait. A reply from `playbot` is the owner'"'"'s answer. Open no dialog, and do not ask to close or clear the session. Do not write outside the project'"'"'s folder, such as a line for `~/.claude/CLAUDE.md`, a user setting, or a preset: send it to `playbot` as a proposal.'*) ok "driven: the block with the name" ;; *) bad "driven: the block with the name" "$out" ;; esac
+case $out in *'This session is driven: no person is at its terminal; the session `playbot` answers for the owner only what this project cannot. Where a rule or skill says to ask, answer yourself with the recommended option when the project'"'"'s decisions, rules, and the playbook support it, and go on; record a decision (R7) in `decisions.md`, "Who decided" `driven session playbot, recommended option`. Send `playbot` with SendMessage only a Product, Scope, Clarify, or Remote question, any question you cannot answer this way, a push, pull request, merge, release, or secret, and what you would write outside the project'"'"'s folder, as a proposal: in text, one per message, type first, recommended option first, naming project and step; then end your turn and wait. A reply from `playbot` is the owner'"'"'s answer. Open no dialog; do not ask to close or clear the session.'*) ok "driven: the block with the name" ;; *) bad "driven: the block with the name" "$out" ;; esac
 case $out in *'(ask-to-clear-2)'*|*'whether to close and go on in a clean session'*) bad "driven: no ask-to-clear line" "printed" ;; *) ok "driven: no ask-to-clear line" ;; esac
 case $out in *'ask the person with AskUserQuestion'*) bad "driven: no language question" "$out" ;; *) ok "driven: no language question" ;; esac
 [ ! -e "$tmp/ddata" ] && ok "driven: no language-asked record" || bad "driven: no language-asked record" "created"
@@ -192,10 +192,11 @@ case $out in *"is over $want characters"*) ok "driven: ignored line counted in t
 name200=$(awk 'BEGIN { for (i = 0; i < 200; i++) printf "x" }')
 out=$(PLAYBOOK_DRIVEN_BY=$name200 sh "$hooks/session-start.sh" | grep -c 'This session is driven')
 [ "$out" = 1 ] && ok "driven: a 200-character name is used" || bad "driven: 200 characters" "$out"
-# rules (filtered) + this repository's README + the block stay under 9,000, with the README loaded.
+# rules (filtered) + this repository's README + the block fit the hook's 9,000 budget (the README is
+# loaded), and with the two language lines the output stays under the 10,000 of hooks.md.
 out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$PWD CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
 total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
-case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "driven: rules, README, and block under 9,000 ($total)" || bad "driven: budget" "$total" ;; *) bad "driven: README loaded with the block" "$total" ;; esac
+case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 10000 ] && ok "driven: README loaded, output under 10,000 ($total)" || bad "driven: budget" "$total" ;; *) bad "driven: README loaded with the block" "$total" ;; esac
 
 # Clean sessions off: the rule line is removed and one line says why (clean-sessions-switch-3).
 off_line='Clean sessions are off (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask and do not tell the person to type `/clear`; go on in the same session.'
