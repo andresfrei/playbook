@@ -26,7 +26,7 @@ The hook `session-start` loads the playbook's rules, and the project's wiki READ
 ## Driven session
 
 - A launcher marks a session that no person answers with `PLAYBOOK_DRIVEN_BY=<session name>`, in its environment or in the `env` of a settings file passed with `--settings`.
-- The hook then prints the rules without the line of `ask-to-clear-2`, followed by a block: ask in text with the type first, send each question with SendMessage to that session, end the turn, open no dialog, and send as a proposal what would be written outside the project. It asks no language and creates no `language-asked` record; the lines of the option `language` still print. The README budget counts the block.
+- The hook then prints the rules without the line of `ask-to-clear-2`, followed by a block (driven-self-answer-1, driven-self-answer-3): the session answers by itself, with the recommended option, what the project's decisions, rules, and the playbook support, and goes on; when the answer is a decision (R7), it records it in `decisions.md` with "Who decided" naming the driven session (driven-self-answer-2). It sends to that session with SendMessage, in text with the type first, only a Product, Scope, Clarify, or Remote question, a question with no recommended option, a push, pull request, merge, release, or secret, and anything it would write outside the project's folder, as a proposal; then it ends the turn and opens no dialog. It asks no language and creates no `language-asked` record; the lines of the option `language` still print. The README budget counts the block.
 - A value with a newline, a double quote, or over 200 characters is ignored: the hook prints the rules for a person and one line saying so.
 - Unset or empty, nothing changes.
 
