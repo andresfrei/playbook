@@ -11,6 +11,11 @@
 # keeps no language-asked record. A value with a newline, a double quote, or
 # over 200 characters is ignored, with one line saying so, and the session is
 # treated as a person's.
+# With the option clean_sessions off (CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS is
+# false or 0, clean-sessions-switch-2) and no driven session, it prints the
+# rules without the line of ask-to-clear-2, then one line saying not to ask to
+# close and not to tell the person to type /clear (clean-sessions-switch-3).
+# Any other value, or none, changes nothing; a driven session is unchanged.
 rules="${CLAUDE_PLUGIN_ROOT}/rules.md"
 # The language comes first and last: the rules, the wiki, the skills and the
 # agents' reports are English, and a single line at the end faded in long
@@ -41,11 +46,23 @@ if [ -n "$driven" ]; then
   size=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
 else
   note=
+  off=
+  case ${CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS:-} in false|0) off=1 ;; esac
   [ -n "$ignored" ] && note=$(printf 'The variable PLAYBOOK_DRIVEN_BY was ignored: its value has %s, and it takes no newline, no double quote, and at most 200 characters.' "$ignored")
   # The note is counted in the budget, so the rest stays for the language lines.
   [ -n "$note" ] && printf '%s\n\n' "$note"
-  cat "$rules"
-  size=$(( $(wc -c < "$rules" | tr -d ' ') + ${#note} + 2 * (${#note} > 0) ))
+  if [ -n "$off" ]; then
+    # Counted like the driven branch: what is printed, not rules.md.
+    # shellcheck disable=SC2016 # the backticks are text for the agent
+    printed=$(grep -v '(ask-to-clear-2)' "$rules"
+      printf '\nClean sessions are off (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask and do not tell the person to type `/clear`; go on in the same session.')
+    printf '%s\n' "$printed"
+    rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
+  else
+    cat "$rules"
+    rsize=$(wc -c < "$rules" | tr -d ' ')
+  fi
+  size=$(( rsize + ${#note} + 2 * (${#note} > 0) ))
 fi
 # The wiki lives at the root of the repository, also for a session started in
 # one of its folders.

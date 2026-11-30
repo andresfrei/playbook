@@ -20,6 +20,7 @@ The hook `session-start` loads the playbook's rules, and the project's wiki READ
   2. The rules.
   3. The wiki README, headed "The wiki: docs/playbook/README.md". The rules and the README must fit together in 9,000 characters, under the 10,000-character cap of hook output; when the README is too long, the hook prints a line asking Claude to read it first and shorten it instead.
   4. Again the line to talk in the chosen language, when the option is set.
+- With the option `clean_sessions` off (`false` or `0`) and no driven session, the hook prints the rules without the line of `ask-to-clear-2`, then one line saying not to ask to close and not to tell the person to type `/clear`; the README budget counts that line (clean-sessions-switch-2, clean-sessions-switch-3).
 - It writes no project file. The only file it creates is the `language-asked` record.
 
 ## Driven session

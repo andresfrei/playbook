@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-[clean-sessions-switch](works/clean-sessions-switch/spec.md): next unit `switch`, built with `builder`.
+[clean-sessions-switch](works/clean-sessions-switch/spec.md): unit `switch` built; next, close the work and release it.
 
 Pending after the release of dialog-learning: run `/playbook:audit-learning` with the installed plugin before 2026-12-04, when Claude Code starts deleting the owner's oldest transcripts, so its first run imports them.
 

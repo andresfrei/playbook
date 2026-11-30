@@ -28,7 +28,7 @@ Pages of Claude Code's documentation read on 2026-11-30, from `https://code.clau
 | Need | Technology | Why |
 |------|------------|-----|
 | A per-user switch | `userConfig` of `plugin.json` | plugins-reference.md: "`type` \| Yes \| One of `string`, `number`, `boolean`, `directory`, or `file`"; "`default` \| No \| Value used when the user provides nothing: a string, number, boolean, or array of strings" |
-| The hook reads it | `CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS` in the existing `session-start.sh` | plugins-reference.md: "`CLAUDE_PLUGIN_OPTION_<KEY>`: exported to hook processes for every option, with `<KEY>` uppercased." How a boolean is written in the variable is not documented: the live check finds it |
+| The hook reads it | `CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS` in the existing `session-start.sh` | plugins-reference.md: "`CLAUDE_PLUGIN_OPTION_<KEY>`: exported to hook processes for every option, with `<KEY>` uppercased." How a boolean is written in the variable is not documented; the live check of 2026-11-30 found `false` when set off, and no variable when left at its default |
 
 Skills: none needed; the hook is plain shell (audit-2026-11-25-1).
 
@@ -43,4 +43,4 @@ Skills: none needed; the hook is plain shell (audit-2026-11-25-1).
 
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
-| switch | The option in `plugin.json`, the hook's branch, its tests, the README section corrected, and the reference pages. | The work's check above. | Pending |
+| switch | The option in `plugin.json`, the hook's branch, its tests, the README section corrected, and the reference pages. | The work's check above. | Done |

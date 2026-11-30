@@ -12,6 +12,14 @@
       "description": "The language the agent talks to you in. The agent asks once when it is empty; leaving it empty after that lets the agent follow the language you write in.",
       "required": false,
       "sensitive": false
+    },
+    "clean_sessions": {
+      "type": "boolean",
+      "title": "Clean sessions",
+      "description": "Off: the agent never asks whether to close and go on in a clean session. On, the default, it asks when a task is done and the next differs.",
+      "default": true,
+      "required": false,
+      "sensitive": false
     }
   }
 }
