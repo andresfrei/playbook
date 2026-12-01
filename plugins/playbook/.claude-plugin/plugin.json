@@ -5,6 +5,12 @@
   "author": {
     "name": "Andres Frei"
   },
+  "network": {
+    "hosts": [
+      "github.com",
+      "api.github.com"
+    ]
+  },
   "userConfig": {
     "language": {
       "type": "string",
