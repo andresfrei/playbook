@@ -20,7 +20,7 @@ The product is not listed in Anthropic's plugin directory, which accepts command
 
 The project skill `.claude/skills/evaluate-cli-releases/` reads and writes this section when the owner asks to evaluate Claude Code (claude-code-versions-5).
 
-Last version evaluated: 2.1.333
+Last version evaluated: 2.1.334
 
 | Date | Versions read | Proposals | Where each went |
 |------|---------------|-----------|-----------------|
@@ -29,6 +29,7 @@ Last version evaluated: 2.1.333
 | 2026-11-25 | 2.1.332 | 2: check the `computer-use` skill override; check the `sonnet` alias of `builder` on Bedrock | computer-use: dropped; sonnet alias: dropped |
 | 2026-11-30 | 2.1.333 | 1: check `claude plugin validate`'s new `Runs` list (passed); 1 found by validate: declare `network.hosts` in `plugin.json` | Runs list: nothing; network.hosts: pending |
 | 2026-12-01 | none (2.1.333 still installed) | 0 new; Pending network.hosts answered | network.hosts: done in fix network-hosts, `plugin.json` declares `github.com` and `api.github.com` (plugins-reference: "The hosts your plugin reaches ... The field doesn't allow or block any host. Requires Claude Code v2.1.328 or later") |
+| 2026-12-01 | 2.1.334 | None: 12 entries touch plugin hooks, options, install, and rule paths; each is a fix the plugin needs no change for | |
 
 ### Pending
 
