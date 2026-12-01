@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-Open work: none.
+Open work: fix network-hosts. `claude plugin validate plugins/playbook` (2.1.333) warns "Hosts not declared" for 3 hooks and 7 skills. Next step: find and quote the Claude Code docs page for `network.hosts`, then declare in `plugins/playbook/.claude-plugin/plugin.json` the hosts that `gh`, `curl`, and `git push` reach, and check that validate passes with no warning (owner chose "Hacerlo" on 2026-12-01).
 
 Last audit: 2026-11-30, after work driven-self-answer. Contradictions: 1 found, 1 resolved.
 
