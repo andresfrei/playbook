@@ -1,0 +1,8 @@
+# Decisions of the work audit-plugin-updates
+
+| ID | Date | Decision | Who decided | Their words |
+|----|------|----------|-------------|-------------|
+| audit-plugin-updates-1 | 2026-12-02 | The audit checks the installed playbook's version against the latest release of its marketplace's repository, and reports every installed marketplace whose automatic update is off, not only playbook's. | Andres Frei | "dentro de la auditoria me gustaria revisar si las actualizaciones de los plugins están habiltiados y si playbook esta en su ultima version"; chose "Playbook + auto-update de todos (Recomendado)" |
+| audit-plugin-updates-2 | 2026-12-02 | Replaces plugin-update-1. Still no notice or hook at session start, but the audit, when the owner runs it, checks the version against GitHub and the automatic update of the marketplaces. Also lifts version-check-8's wait for a check against GitHub, for the audit only. | Andres Frei | Asked whether it was an exception or a change of plugin-update-1; chose "Cambiar la decisión (Recomendado)" |
+| audit-plugin-updates-3 | 2026-12-02 | On a playbook behind its latest release, the main session offers to run `claude plugin marketplace update <marketplace>` and `claude plugin update playbook@<marketplace>` and runs them on the owner's yes, then recommends `/reload-plugins`; on a marketplace with automatic update off, it tells the owner to turn it on in `/plugin`, Marketplaces, since no CLI command toggles it. | Andres Frei | Chose "Proponer y correr con tu sí (Recomendado)" |
+| audit-plugin-updates-4 | 2026-12-02 | The spec is accepted, with one unit, update-findings. | Andres Frei | Chose "Acepto (Recomendado)" |
