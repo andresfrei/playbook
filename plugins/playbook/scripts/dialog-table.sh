@@ -8,7 +8,14 @@
 #     when its input.cwd is PROJECT_DIR or under it (/a/bc is not under /a/b).
 #     TYPES_FILE (optional): JSON lines {"id":tool_use_id,"question":text,"type":word}
 #     written by the reading subagent; it types a question whose header is not one
-#     of the fourteen words (dialog-learning-3). Invalid lines are skipped.
+#     of the fourteen words nor a Spanish word below (dialog-learning-3). It only
+#     accepts the English words. Invalid lines are skipped.
+#
+# The Spanish words of translated-headers-1 are accepted as a header and mapped one
+# to one to the English type, exact match with accents: Sesión Session, Aceptar
+# Accept, Entrega Delivery, Carga Load, Registro Record, Hallazgo Finding, Remoto
+# Remote, Configuración Setup, Producto Product, Técnica Technical, Diseño Design,
+# Alcance Scope, Problema Problem, Aclarar Clarify. The table shows the English type.
 #
 # Each line of dialogs.jsonl is {"time","origin"?,"input":{cwd,tool_use_id,
 # tool_response:{questions,answers}}}: no origin is the hook, "import" the import.
@@ -16,7 +23,8 @@
 # fields, and any invalid JSON line, is skipped, not an error.
 #
 # One row per question. Its type is its header when it is one of the fourteen
-# words, else the TYPES_FILE word for that id and question, else "untyped".
+# words, else the English type of its Spanish header, else the TYPES_FILE word
+# for that id and question, else "untyped".
 # "First option": the answer equals options[0].label; otherwise it "departed".
 # "Own words": the answer is no option label (for multiSelect, not made only of
 # labels, commas, and spaces; a label may hold a comma).
@@ -65,6 +73,10 @@ jq -R -c 'fromjson? // empty | select(type == "object")' "$file" > "$tmp/lines" 
 jq -r -s --arg dir "$dir" --slurpfile typed "$tmp/types" '
   ["Session","Accept","Delivery","Load","Record","Finding","Remote","Setup",
    "Product","Technical","Design","Scope","Problem","Clarify"] as $words
+  | {"Sesión":"Session","Aceptar":"Accept","Entrega":"Delivery","Carga":"Load",
+     "Registro":"Record","Hallazgo":"Finding","Remoto":"Remote",
+     "Configuración":"Setup","Producto":"Product","Técnica":"Technical",
+     "Diseño":"Design","Alcance":"Scope","Problema":"Problem","Aclarar":"Clarify"} as $es
   | ($dir | sub("/+$"; "")) as $d
   | ($typed | map(select((.id | type) == "string" and (.question | type) == "string"
         and (.type as $t | $words | index($t))))
@@ -92,6 +104,7 @@ jq -r -s --arg dir "$dir" --slurpfile typed "$tmp/types" '
                and (($q.multiSelect == true | not) or ($madeoflabels | not)))}
       | .header as $h
       | .type = (if ($words | index($h)) != null then $h
+                 elif $es[$h] != null then $es[$h]
                  else ($tmap[.id + "\u0000" + .question] // "untyped") end)
       | .in = ($cwd == $d or ($cwd | startswith($d + "/")) or $d == "")
     ] as $rows
