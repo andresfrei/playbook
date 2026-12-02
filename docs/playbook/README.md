@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-- Translated dialog headers: an owner may ask for the `AskUserQuestion` header in their own language (selfbase, platform-definition-61, 2026-12-02: Sesión, Aceptar, Entrega, Carga, Registro, Hallazgo, Remoto, Configuración, Producto, Técnica, Diseño, Alcance, Problema, Aclarar). `scripts/dialog-table.sh` types a question only by the fourteen English words, so every such question becomes untyped and `audit-learning` must classify it with subagents. Open: define it with `define` (accept translated type words in the table, or another way).
+- Open work: [translated-headers](works/translated-headers/spec.md), accepted (translated-headers-3). Next step: build the unit spanish-types with the agent `builder`.
 
 Last audit: 2026-11-30, after work driven-self-answer. Contradictions: 1 found, 1 resolved.
 
