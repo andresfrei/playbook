@@ -128,6 +128,31 @@ mkdir -p "$tmp/k"
 out=$(CLAUDE_PLUGIN_DATA=$tmp/k sh "$script" /p/k 2>/dev/null)
 has "a label with a comma is not own words" "Own-words answers in /p/k: 1"
 
+# Spanish headers (translated-headers-1): each of the fourteen is typed as its English word.
+sp=$tmp/sp/dialogs.jsonl
+mkdir -p "$tmp/sp"
+{
+  n=0
+  for pair in Sesión:Session Aceptar:Accept Entrega:Delivery Carga:Load Registro:Record Hallazgo:Finding Remoto:Remote Configuración:Setup Producto:Product Técnica:Technical Diseño:Design Alcance:Scope Problema:Problem Aclarar:Clarify; do
+    n=$((n + 1))
+    line "2026-11-02T00:00:$(printf '%02d' "$n")Z" "" /p/s "s$n" "$(q "Q$n?" "${pair%%:*}" A B)" "\"Q$n?\":\"B\""
+  done
+  line 2026-11-02T01:00:00Z "" /p/s s20 "$(q 'Next?' Siguiente A B)" '"Next?":"A"'
+  line 2026-11-02T01:00:01Z "" /p/s s21 "$(q 'Lower?' sesión A B)" '"Lower?":"A"'
+} > "$sp"
+out=$(CLAUDE_PLUGIN_DATA=$tmp/sp sh "$script" /p/s 2>/dev/null)
+for e in Session Accept Delivery Load Record Finding Remote Setup Product Technical Design Scope Problem Clarify; do
+  has "Spanish header shows as $e" "| $e | 1 | 0% | 1 |"
+done
+has "other header stays untyped" "| untyped | 2 | 100% | 1 |"
+hasnt "no Spanish word in the table" "| Sesión"
+when "departure shows the English type" sh -c 'printf "%s\n" "$1" | grep -qF -- "[Design] Q11?"' _ "$out"
+when "Siguiente is in the untyped block" sh -c 'printf "%s\n" "$1" | grep -qF -- "\"header\":\"Siguiente\""' _ "$out"
+# TYPES_FILE still accepts only the English words.
+printf '{"id":"s20","question":"Next?","type":"Sesión"}\n' > "$tmp/types_es.jsonl"
+out=$(CLAUDE_PLUGIN_DATA=$tmp/sp sh "$script" /p/s "$tmp/types_es.jsonl" 2>/dev/null)
+when "TYPES_FILE ignores a Spanish word" sh -c 'printf "%s\n" "$1" | grep -qF -- "\"id\":\"s20\""' _ "$out"
+
 # Errors.
 if sh "$script" 2>"$tmp/err" >/dev/null; then bad "no PROJECT_DIR exits 1"; else when "no PROJECT_DIR exits 1" [ -s "$tmp/err" ]; fi
 if env -u CLAUDE_PLUGIN_DATA sh "$script" /p/b 2>"$tmp/err" >/dev/null; then bad "unset data exits 1"; else when "unset data exits 1" [ -s "$tmp/err" ]; fi

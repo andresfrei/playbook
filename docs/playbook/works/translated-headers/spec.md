@@ -31,4 +31,4 @@ Risk, accepted: "Configuración" has 13 characters and the tool describes the he
 
 | Unit | What | Check | State |
 |------|------|-------|-------|
-| spanish-types | The script accepts the Spanish words and maps them to the English type; its test and its reference page say so | The check above | Pending |
+| spanish-types | The script accepts the Spanish words and maps them to the English type; its test and its reference page say so | The check above | Done |
