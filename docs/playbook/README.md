@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-[audit-plugin-updates](works/audit-plugin-updates/spec.md): the audit checks playbook's version and the marketplaces' automatic update. Next: unit update-findings, built with `builder`.
+[audit-plugin-updates](works/audit-plugin-updates/spec.md): the audit checks playbook's version and the marketplaces' automatic update. Next: close the work with `/playbook:close`, then release.
 
 Last audit: 2026-11-30, after work driven-self-answer. Contradictions: 1 found, 1 resolved.
 

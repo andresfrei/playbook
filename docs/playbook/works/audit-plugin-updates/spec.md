@@ -34,4 +34,4 @@ When `gh` is missing, not signed in, or offline, the explorer says the version c
 
 | Unit | What | Check | State |
 |------|------|-------|-------|
-| update-findings | The tools part of the audit checks playbook's version and the marketplaces' automatic update; the reference and README say so | The check above | Pending |
+| update-findings | The tools part of the audit checks playbook's version and the marketplaces' automatic update; the reference and README say so | The check above | Done |

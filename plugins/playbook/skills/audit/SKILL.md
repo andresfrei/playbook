@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Audit what sets up Claude in a project, on the owner's request. On its first run it adopts the project. Then `auditor` agents read the wiki against the code, what loads into context against the documentation's limits, and the tools for collisions; one table of findings follows, for the owner to resolve. Argument: wiki, setup, or tools runs that part alone; none runs all.
+description: Audit what sets up Claude in a project, on the owner's request. On its first run it adopts the project. Then `auditor` agents read the wiki against the code, what loads into context against the documentation's limits, and the tools for collisions and updates; one table of findings follows, for the owner to resolve. Argument: wiki, setup, or tools runs that part alone; none runs all.
 argument-hint: "[wiki|setup|tools]"
 ---
 
@@ -75,18 +75,22 @@ For skills never used of the user, the project, or claude.ai sync, it proposes h
 
 The explorer:
 
-1. Lists what is on for this repository: the plugins, with `claude plugin list`; the MCP servers and their status, with `claude mcp list`; `.mcp.json`; the skills, agents, and hooks under `.claude/`; and the rules files of other coding tools. Leaves out the playbook and what Claude Code has built in.
+1. Lists what is on for this repository: the plugins, with `claude plugin list`; the MCP servers and their status, with `claude mcp list`; `.mcp.json`; the skills, agents, and hooks under `.claude/`; and the rules files of other coding tools. Leaves out the playbook and what Claude Code has built in, for collisions; steps 4 and 5 are the exception and do look at the playbook.
 2. Reads what each one says it does: its description, its instructions, and its hooks. A tool collides when it:
    - keeps the project's decisions or knowledge somewhere other than the wiki;
    - defines, closes, audits, or releases work in its own way, as a skill with the job of one of the playbook's;
    - gives instructions that contradict the playbook's rules or the project's;
    - asks or blocks at the same moments, such as a hook on commit or push.
 3. Reports each collision with the quote of what the tool does, what of the playbook it collides with, and a suggestion: turn it off for this repository, keep both with the jobs split, or leave it. Reports each server that does not connect.
+4. **Playbook behind.** Reads the installed playbook's version from `claude plugin list --json`: the object whose `id` starts with `playbook@`, its `version`. Finds that marketplace's `source.repo` in `~/.claude/plugins/known_marketplaces.json` and reads its latest release with `gh release view --repo <repo> --json tagName`. Reports "playbook behind" when the installed version is lower than the release tag, with a leading `v` stripped. When `gh` is missing, not signed in, or offline, says the version could not be checked and goes on with the part (audit-plugin-updates-1, audit-plugin-updates-2).
+5. **Automatic update off.** For each marketplace in `known_marketplaces.json`, decides whether automatic update is on, in the documentation's order: `autoUpdate` on its `extraKnownMarketplaces` entry in a settings file (`~/.claude/settings.json`, `.claude/settings.json`, `.claude/settings.local.json`); then `autoUpdate` on its `known_marketplaces.json` entry; then the default, which is on for Anthropic's official marketplaces (such as `claude-plugins-official`) and those added from claude.ai, and off for the rest. Reports each one that is off. When `DISABLE_UPDATES`, `DISABLE_AUTOUPDATER`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` is set, in the environment or in `env` of a settings file, without `FORCE_AUTOUPDATE_PLUGINS`, reports one finding that the whole pass is off, instead of one per marketplace (audit-plugin-updates-1).
 
 The main session asks the owner about each collision, one at a time, and applies the answer. A split of jobs is a line in the project's `CLAUDE.md` and, when the project has a wiki, a decision: in the open work's `decisions.md`, or in `docs/playbook/works/audit-<date>/decisions.md` when none is open.
 
+On playbook behind, it offers to run `claude plugin marketplace update <marketplace>` and `claude plugin update playbook@<marketplace>`, runs them on the owner's yes, then recommends `/reload-plugins`. On a marketplace with automatic update off, it tells the owner to turn it on in `/plugin`, Marketplaces tab, since no CLI command toggles it. Both are of the user's level; the owner's yes to the offer is the explicit request one-audit-5 asks for (audit-plugin-updates-3).
+
 ## Output
 
-- The check's result, the one table of findings (contradictions, definitions missing, limits passed, on-demand proposals, skills never used, tools that collide, servers that do not connect), a note for each part that failed, how the owner resolved each, what changed and in which file, the lines proposed, and the line "Last audit".
+- The check's result, the one table of findings (contradictions, definitions missing, limits passed, on-demand proposals, skills never used, tools that collide, servers that do not connect, playbook behind, automatic update off), a note for each part that failed, how the owner resolved each, what changed and in which file, the lines proposed, and the line "Last audit".
 - The table of categories from `/context` when the setup part ran; otherwise the advice to run `/context`.
 - A first run ends with the offer of the permissions wizard and the owner's answer.
