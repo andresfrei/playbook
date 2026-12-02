@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-- Open work: [translated-headers](works/translated-headers/spec.md), accepted (translated-headers-3). Next step: build the unit spanish-types with the agent `builder`.
+No open work.
 
 Last audit: 2026-11-30, after work driven-self-answer. Contradictions: 1 found, 1 resolved.
 
