@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-No open work.
+[ask-gh-api](works/ask-gh-api/spec.md): the hook `ask` also asks before a `gh api` call that delivers, and R18 says what covers each heavy action. Next: build the unit gh-api-ask with `builder`.
 
 Last audit: 2026-12-02, after work audit-plugin-updates. Contradictions: 0 found, 0 resolved.
 
