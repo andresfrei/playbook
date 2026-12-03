@@ -13,7 +13,7 @@ The skill `/playbook:audit` audits what sets up Claude in a project. On its firs
 - First run: the project's README files, `docs/` (including a 4.x wiki in `docs/wiki/`), `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `.claude/skills/`, records of decisions, and other coding tools' rules or memory files. Outside the repository it only reports `~/.claude/CLAUDE.md` and the auto memory index.
 - Wiki part: the shared pages of `docs/playbook/` against the code, the other pages, and the newest decision on each subject; it also runs the [wiki](wiki.md) check and looks for the missing definitions (product and owner, technology and versions, how a change is checked, `Versioning:`, `Delivery default:`).
 - Setup part: the output of `startup-context.sh`, `claude -p "/skill-doctor"`, and `claude -p "/context"`, and the files they list, against the documentation's limits.
-- Tools part: `claude plugin list`, `claude mcp list`, `.mcp.json`, and the skills, agents, and hooks under `.claude/`, for collisions with the playbook.
+- Tools part: `claude plugin list`, `claude mcp list`, `.mcp.json`, and the skills, agents, and hooks under `.claude/`, for collisions with the playbook. It also names the installed playbook's version against its latest GitHub release (`gh release view`) and each marketplace's automatic update.
 - Each part is explored by an [auditor](auditor.md) agent; the main session reads every `decisions.md` to cross each finding with decisions already taken.
 
 ## What it writes
@@ -28,7 +28,7 @@ The skill `/playbook:audit` audits what sets up Claude in a project. On its firs
 ## What it asks the owner
 
 - On the first run, the order for each file (keep, merge, move into the wiki, delete), one topic at a time, and each reason it proposes to record as a decision.
-- Then one question per finding, one at a time, after the single table of findings is shown: which side of a contradiction is right, whether to define a missing item or leave it Open, what to do with each collision or limit passed, and whether to hide skills never used.
+- Then one question per finding, one at a time, after the single table of findings is shown: which side of a contradiction is right, whether to define a missing item or leave it Open, what to do with each collision or limit passed, and whether to hide skills never used. When playbook is behind its latest release, whether to update it now. A marketplace with automatic update off is pointed to `/plugin`, since no command toggles it.
 
 ## Connects to
 

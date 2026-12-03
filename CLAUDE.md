@@ -12,6 +12,7 @@
 
 ## Conventions
 
+- The user skill `pause` saves where a unit stopped midway, in the line "Open work" of `docs/playbook/README.md` and the unit's row of `spec.md`; `/playbook:close` closes a finished unit or work (audit-2026-12-02-1).
 - Every piece added or kept is justified by Claude Code's documentation, quoted from its `.md` pages listed at `https://code.claude.com/docs/llms.txt` (basics-2).
 - The owner delegates delivery: after a confirmed version, Claude runs the push, the pull request, the merge (`gh pr merge --admin`), the tag, and the release, and checks the pull request is MERGED before tagging (one-audit-13). A change with no version is pushed, opened as a pull request, and merged the same way, with no tag (audit-2026-11-24-1).
 - Do not install, move, or delete skills on the owner's machine until the owner asks for that step.
