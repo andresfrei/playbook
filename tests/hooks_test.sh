@@ -65,12 +65,24 @@ for c in 'git push origin main' 'cd x && git push' 'git -C ../a push -u origin b
   'timeout 120 git push origin main' 'timeout -s KILL 5m git push' 'nohup git push' 'nice -n 10 git push' \
   'stdbuf -oL git push' 'command git push' 'echo main | xargs git push origin' 'git --no-pager push' \
   'git -c push.default=current push' 'FOO=1 git push' 'if git push; then echo ok; fi' \
-  "git -C 'my repo' push" 'git -C \"my own repo\" push origin main' 'git -C my\\ repo push' "gh -R 'o/r' pr merge 3"; do
+  "git -C 'my repo' push" 'git -C \"my own repo\" push origin main' 'git -C my\\ repo push' "gh -R 'o/r' pr merge 3" \
+  'gh api repos/o/r/pulls -f title=x' 'gh api -X PUT repos/o/r/pulls/5/merge' 'gh api repos/o/r/releases -f tag_name=v1' \
+  'gh api --method POST repos/o/r/pulls' 'gh api repos/o/r/merges -f base=main' \
+  "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: 1}) }'" \
+  'gh api -XPUT repos/o/r/pulls/5/merge' 'gh api --method=POST repos/o/r/releases' 'gh -R o/r api repos/o/r/pulls -f title=x' \
+  'gh api -H \"Accept: x\" repos/o/r/pulls/5/merge -X PUT' 'gh api repos/o/r/pulls --input body.json' \
+  'gh api graphql --input q.json' 'gh api graphql -F query=@m.graphql' 'gh api repos/o/r/labels; gh api repos/o/r/pulls -f title=x' \
+  'bash -c \"gh api repos/o/r/releases -f tag_name=v1\"' 'gh api repos/o/r/pulls?draft=1 -f title=x'; do
   case $(ask "$c") in *'"permissionDecision":"ask"'*) ok "ask: $c" ;; *) bad "ask: $c" "did not ask" ;; esac
 done
 for c in 'for f in $(ls); do cat $f; done' 'git status --porcelain' 'echo git push' 'gh release view v1' \
   'cat "$f" | grep push' 'git log -n 3' 'git stash push -u -m wip' 'git commit -m \"fix: ask before push\"' \
-  'command -v git' 'gh issue create --title \"pr create\"' 'git log --grep push' "git -C 'my repo' stash push"; do
+  'command -v git' 'gh issue create --title \"pr create\"' 'git log --grep push' "git -C 'my repo' stash push" \
+  'gh api repos/o/r/pulls' 'gh api repos/o/r/releases/latest' 'gh api repos/o/r/issues/1/labels -f labels[]=bug' \
+  "gh api graphql -f query='query { viewer { login } }'" 'gh api -X GET repos/o/r/pulls -f state=open' \
+  'gh api -X GET repos/o/r/pulls -F per_page=5' 'gh api repos/o/r/issues -f title=x' 'gh api user' \
+  'gh api repos/o/r/issues/1/comments -f body=\"see pulls/5\"' 'gh api repos/o/r/pulls | jq .' \
+  'echo gh api repos/o/r/pulls -f title=x' 'gh api graphql -f query=\"query { viewer { login } }\"'; do
   out=$(ask "$c")
   [ -z "$out" ] && ok "silent: $c" || bad "silent: $c" "$out"
 done
@@ -114,6 +126,32 @@ git push 2>&1 | tail -3
 timeout \"$T\" git push
 time -p git push
 command -p git push
+gh api graphql -f query='\n  mutation { mergePullRequest(input: {pullRequestId: 1}) }'
+gh api graphql -f query=\"$(cat <<'EOF'\nmutation { mergePullRequest(input: {}) }\nEOF\n)\"
+gh api graphql -f query=\"$(cat m.graphql)\"
+gh api graphql -f query=\"$Q\"
+gh api graphql -f query=$Q
+gh api graphql -f query=`cat m.graphql`
+gh api -X PUT \"$ep\"
+gh api \"$ep\" -f x=1
+gh api repos/$o/$r/issues/1 -X PUT
+xargs gh api -X PUT
+echo repos/o/r/pulls/5/merge | xargs gh api -X PUT
+gh api -iXPUT repos/o/r/pulls/5/merge
+gh api repos/o/r/pulls -if title=x
+gh api repos/o/r/pulls -ifx=1
+gh api repos/o/r/pulls/5/merge 2>&1 -X PUT
+gh api repos/o/r/pulls -f title=x &>/dev/null
+gh api repos/o/r/pulls -f title=x >/dev/null 2>&1
+echo repos/o/r/pulls | xargs -I{} gh api {} -f title=x
+xargs -I EP gh api -X POST EP
+xargs -i gh api {} -X PUT
+xargs --replace=EP gh api EP --input body.json
+echo repos/o/r/pulls | xargs gh api -f title=x
+sudo xargs -n 1 gh api -X PUT
+gh api graphql -f query=$'\\x6dutation{x}'
+gh api -X POST $'repos/o/r/\\x70ulls'
+gh api -X POST $'repos/o/r/pulls' 
 CASES
 while IFS= read -r c; do
   out=$(ask "$c")
@@ -131,6 +169,20 @@ ls # git push
 # git push\nls
 env | grep GIT
 sudo -u deploy git status
+gh api repos/o/r/issues/1/labels -f labels[]=bug graphql
+gh api repos/o/r/issues/1/labels -f labels[]=bug > out/graphql
+gh api graphql -f query='query($o: String!) { repository(owner: $o) { id } }' -f o=x
+gh api graphql -f query='query { viewer { login } }' -f owner=\"$o\"
+gh api repos/o/r/issues -f title=\"$t\"
+gh api -X GET \"$ep\"
+gh api \"$ep\"
+gh api repos/o/r/pulls 2>&1
+gh api repos/o/r/pulls > pulls.json
+gh api repos/o/r/issues/1/labels -f labels[]=bug 2>&1 | tail -3
+xargs gh api repos/o/r/pulls
+echo repos/o/r/pulls | xargs gh api
+xargs -I{} gh api {} -X GET
+gh api repos/o/r/issues -X GET $'x'
 CASES
 
 # When the hook cannot read the command, it asks; and a hook that fails blocks.

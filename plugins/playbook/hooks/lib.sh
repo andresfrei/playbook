@@ -38,10 +38,27 @@ field() {
 # sudo; and into the command a shell runs, as in bash -c "git push". The "if" filters of hooks.json are best-effort:
 # Claude Code runs a hook for any command holding $(), backticks, or $VAR, so
 # each hook checks the command itself.
-has() {
-  printf '%s\n' "$command" | awk -v want="$*" -v q="'" '
-    function flush() { if (inword) { n++; tok[n] = cur; kind[n] = "w"; cur = ""; inword = 0 } }
-    function sep() { flush(); n++; tok[n] = ""; kind[n] = "s" }
+has() { scan_command 0 "$@"; }
+
+# argsof <program> <word>...: as has, and prints the words that follow the
+# match in each simple command that runs it, one word a line, each command's
+# words ended by a line holding the character \001. A newline inside a word
+# becomes a space, and \002 stands where the shell would put a value (a command
+# substitution, backticks, or $VAR). The status is has's.
+argsof() { scan_command 1 "$@"; }
+
+# scan_command <emit> <program> <word>...: the reader behind has and argsof.
+scan_command() {
+  emit=$1; shift
+  printf '%s\n' "$command" | awk -v emit="$emit" -v want="$*" -v q="'" '
+    # A word that a shell would expand holds \002 where the value is: a command
+    # substitution, backticks, or $VAR. The target word of a redirection is dropped.
+    function flush() {
+      if (!inword) return
+      if (redir) { redir = 0; cur = ""; inword = 0; return }
+      n++; tok[n] = cur; kind[n] = "w"; cur = ""; inword = 0
+    }
+    function sep() { flush(); redir = 0; n++; tok[n] = ""; kind[n] = "s" }
 
     # heredocs: the text without the body of each heredoc whose last line is
     # found. A body that a shell reads goes to subs, to be read as commands.
@@ -66,7 +83,7 @@ has() {
     # scan: adds the words and separators of text to tok and kind, and each
     # command substitution to subs. Returns 0 when a quote or a substitution
     # stays open.
-    function scan(text,    L, i, j, k, c, d, depth, dq, ok) {
+    function scan(text,    L, i, j, k, c, d, op, depth, dq, ok) {
       L = length(text); ok = 1; i = 1; dq = 0
       while (i <= L) {
         c = substr(text, i, 1)
@@ -83,7 +100,7 @@ has() {
         if (c == "`") {
           j = index(substr(text, i + 1), "`")
           if (!j) { ok = 0; i++; continue }
-          subs[++ns] = substr(text, i + 1, j - 1); cur = cur "x"; inword = 1; i += j + 1; continue
+          subs[++ns] = substr(text, i + 1, j - 1); cur = cur "\002"; inword = 1; i += j + 1; continue
         }
         if (c == "$" && substr(text, i + 1, 1) == "(") {
           depth = 1; k = i + 2
@@ -95,12 +112,29 @@ has() {
           }
           if (depth > 0) ok = 0
           subs[++ns] = substr(text, i + 2, k - i - 2 - (depth == 0))
-          cur = cur "x"; inword = 1; i = k; continue
+          cur = cur "\002"; inword = 1; i = k; continue
         }
+        if (c == "$" && !dq && substr(text, i + 1, 1) == q) {
+          # ANSI-C quoting (dollar and a single quote): its escapes are not decoded, so the word is unreadable
+          k = i + 2
+          while (k <= L && substr(text, k, 1) != q) k += (substr(text, k, 1) == "\\") ? 2 : 1
+          if (k > L) ok = 0
+          cur = cur "\002"; inword = 1; i = k + 1; continue
+        }
+        if (c == "$" && substr(text, i + 1, 1) ~ /[A-Za-z_{0-9@*#?!$-]/) { cur = cur "\002"; inword = 1; i++; continue }
         if (dq) { cur = cur c; i++; continue }
         if (c == "#" && !inword) {
           j = index(substr(text, i), "\n")
           i = j ? i + j - 1 : L + 1; continue
+        }
+        if (c == "&" && substr(text, i + 1, 1) == ">") { flush(); i++; continue }
+        if ((c == ">" || c == "<") && substr(text, i + 1, 1) != "(") {
+          # a redirection: its fd number and its target are not words of the command
+          if (inword && cur ~ /^[0-9]+$/) { cur = ""; inword = 0 } else flush()
+          op = c; i++
+          while ((d = substr(text, i, 1)) == ">" || d == "<" || d == "&" || d == "|") { op = op d; i++ }
+          if (op ~ /^<<$/ && substr(text, i, 1) == "-") i++
+          redir = 1; continue
         }
         if (c == " " || c == "\t" || c == ">" || c == "<") { flush(); i++; continue }
         if (c == "\n" || c == ";" || c == "&" || c == "|" || c == "(" || c == ")") { sep(); i++; continue }
@@ -130,13 +164,23 @@ has() {
       return t ~ /^-[A-Za-z]$/ && index(argflags[wrap], substr(t, 2, 1)) > 0
     }
 
+    # grab: when emitting, adds the words after the match at i, up to the end
+    # of its simple command, to args, and ends them with \001.
+    function grab(i,    j, word) {
+      # a command run by xargs gets arguments from its input: its endpoint is unreadable
+      if (viaxargs) args = args "\002\n"
+      for (j = i + 1; j <= n && kind[j] == "w"; j++) { word = tok[j]; gsub(/\n/, " ", word); args = args word "\n" }
+      args = args "\001\n"; hit = 1
+    }
+
     # runs: whether a simple command among the words, from the word at "from",
-    # runs the program wanted. The words a shell or eval runs go to subs.
+    # runs the program wanted. The words a shell or eval runs go to subs. When
+    # emitting, it grabs each match and goes on, and returns 0.
     function runs(from,    i, t, p, state, k, wrap, skip) {
-      state = "first"; k = 0; wrap = ""; skip = 0
+      state = "first"; k = 0; wrap = ""; skip = 0; viaxargs = 0
       for (i = from; i <= n; i++) {
         t = tok[i]
-        if (kind[i] == "s") { state = "first"; k = 0; wrap = ""; skip = 0; continue }
+        if (kind[i] == "s") { state = "first"; k = 0; wrap = ""; skip = 0; viaxargs = 0; continue }
         if (skip) { skip = 0; continue }
         if (state == "shell") { if (t !~ /^-/) subs[++ns] = t; continue }
         if (state == "first") {
@@ -147,15 +191,15 @@ has() {
           if (t ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t ~ /^(do|then|else|elif|if|while|until|!|nohup|builtin|noglob|[{]|[}])$/) continue
           p = t; sub(/^.*\//, "", p)
           if (p == "command" && tok[i + 1] ~ /^-[vV]$/) { state = "other"; continue }
-          if (p ~ /^(timeout|nice|stdbuf|time|command|env|sudo|xargs)$/) { wrap = p; continue }
+          if (p ~ /^(timeout|nice|stdbuf|time|command|env|sudo|xargs)$/) { wrap = p; if (p == "xargs") viaxargs = 1; continue }
           if (p ~ /^(bash|sh|zsh|dash|eval)$/) { state = "shell"; continue }
           state = (p == w[1]) ? "match" : "other"; k = 1
-          if (state == "match" && k == nw) return 1
+          if (state == "match" && k == nw) { if (emit) { grab(i); state = "other" } else return 1 }
           continue
         }
         if (state != "match") continue
         if (t ~ /^-/) { if (t ~ /^(-C|-c|-R|--repo|--git-dir|--work-tree|--namespace)$/) skip = 1; continue }
-        if (t == w[k + 1]) { k++; if (k == nw) return 1 } else state = "other"
+        if (t == w[k + 1]) { k++; if (k == nw) { if (emit) { grab(i); state = "other" } else return 1 } } else state = "other"
       }
       return 0
     }
@@ -174,6 +218,10 @@ has() {
         if (runs(from)) { found = 1; break }
         from = n + 1
         if (read == ns) break
+      }
+      if (emit) {
+        if (!ok) { naive(text); runs(1) }
+        printf "%s", args; exit !hit
       }
       if (!found && !ok) { naive(text); found = runs(1) }
       exit !found

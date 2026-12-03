@@ -32,4 +32,4 @@ R18's heavy weight becomes the text of ask-gh-api-2, which says what covers each
 
 | Unit | What | Check | State |
 |------|------|-------|-------|
-| gh-api-ask | `ask.sh` and `hooks.json` ask before a `gh api` call that delivers; R18 and `docs/reference/ask.md` say what covers each heavy action | The check above | Pending |
+| gh-api-ask | `ask.sh` and `hooks.json` ask before a `gh api` call that delivers; R18 and `docs/reference/ask.md` say what covers each heavy action | The check above | Done |
