@@ -31,7 +31,7 @@ Last version evaluated: 2.1.336
 | 2026-12-01 | none (2.1.333 still installed) | 0 new; Pending network.hosts answered | network.hosts: done in fix network-hosts, `plugin.json` declares `github.com` and `api.github.com` (plugins-reference: "The hosts your plugin reaches ... The field doesn't allow or block any host. Requires Claude Code v2.1.328 or later") |
 | 2026-12-01 | 2.1.334 | None: 12 entries touch plugin hooks, options, install, and rule paths; each is a fix the plugin needs no change for | |
 | 2026-12-03 | 2.1.335 | 1: check `rules.md` with `/claude-api prompt-audit`, which now flags broad ask-first, always-delegate, and "treat earlier answers as done" lines (it flagged none); 3 found by it: R18 says "a hook asks" for secrets and no hook does, nor for a pull request opened or merged with `gh api`; R19's "Scale the effort to the task" is filler; the resume word "seguí" is fixed in Spanish in a rule for every language. 12 other entries touch hooks, agents, skills, and the manifest with no change needed | prompt-audit check: done; R18 hooks: done in work ask-gh-api (ask-gh-api-1, ask-gh-api-2); R19: dropped; "seguí": pending |
-| 2026-12-03 | 2.1.336 | None: 13 entries touch plugin validate, plugin update and list, hooks after `/reload-plugins`, MCP, status line, and Glob; each is a fix the plugin needs no change for, or uses nothing it changes; Pending "seguí" answered | "seguí": to be done in fix resume-word |
+| 2026-12-03 | 2.1.336 | None: 13 entries touch plugin validate, plugin update and list, hooks after `/reload-plugins`, MCP, status line, and Glob; each is a fix the plugin needs no change for, or uses nothing it changes; Pending "seguí" answered | "seguí": done in fix resume-word (resume-word-1) |
 
 ### Pending
 
