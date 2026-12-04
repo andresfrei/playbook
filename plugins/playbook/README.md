@@ -21,7 +21,7 @@ A launcher that drives a session, with no person at its terminal, marks it with 
 
 ## Memory
 
-Playbook uses a memory search tool when one is present: it searches it before asking you a question, and `close` saves each decision of a finished work to it, so decisions can be found from other repositories too. `decisions.md` stays the source of truth. It needs no setting. To turn it off, disable or uninstall that MCP server, also per project from `/mcp` (memory-search-2).
+Playbook uses a memory search tool when one is present: `define` searches it before interviewing you about a change, and `close` saves each decision of a finished work to it, so decisions can be found from other repositories too. `decisions.md` stays the source of truth. It needs no setting. To turn it off, disable or uninstall that MCP server, also per project from `/mcp` (memory-search-2).
 
 ## Data it keeps
 
