@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Open work: [release-cadence](works/release-cadence/spec.md), accepted (release-cadence-2).
 
-Next step: build the units close-pending and release-notes of release-cadence; they change different files, so propose building both at the same time, one `builder` each (builder-load-3).
+Next step: both units are built and pass the live check; run `/playbook:close` for the whole work release-cadence.
 
 Last audit: 2026-12-03, after work review-5-8. Contradictions: 0 found, 0 resolved.
 

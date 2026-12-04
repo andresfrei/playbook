@@ -30,5 +30,5 @@ With a declared `version`, pushed commits do not reach users until the version c
 
 | Unit | What | Check | State |
 |------|------|-------|-------|
-| close-pending | Change 1 | The close half of the live check | Pending |
-| release-notes | Change 2 | The release half of the live check | Pending |
+| close-pending | Change 1 | The close half of the live check | Done |
+| release-notes | Change 2 | The release half of the live check | Done |
