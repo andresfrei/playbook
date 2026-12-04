@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-Work: [review-5-8](works/review-5-8/spec.md). Next: build the unit capture-redact with `builder`.
+Work: [review-5-8](works/review-5-8/spec.md). Next: build the unit capture-off with `builder`.
 
 Last audit: 2026-12-02, after work audit-plugin-updates. Contradictions: 0 found, 0 resolved.
 

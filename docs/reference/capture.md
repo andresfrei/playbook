@@ -12,8 +12,23 @@ The hook `capture` stores each dialog the owner answers, so the plugin can learn
 
 ## What it writes
 
-- One line per answered dialog in `dialogs.jsonl`, in the plugin's data folder (`CLAUDE_PLUGIN_DATA`): the UTC time and the input, with raw newlines removed. It parses nothing. With no data folder it writes nothing. It prints nothing and always exits 0, so it never blocks an answer.
-- The lines hold the text of questions and answers of every project, and stay on the machine.
+- One line per answered dialog in `dialogs.jsonl`, at `$CLAUDE_PLUGIN_DATA/dialogs.jsonl`: the plugin's data folder, under `~/.claude/plugins/data/<plugin id>/`. A line holds the UTC time and the hook's input, with raw newlines removed: the text of the questions, their options, and the answers, of every project. The file stays on the machine.
+- It parses nothing. With no data folder it writes nothing. It prints nothing and always exits 0, so it never blocks an answer.
+
+## The filter
+
+- Before it writes a line, it covers what looks like a secret with `[redacted]` and keeps the rest, so the line stays valid JSON (review-5-8-1). `import-dialogs.sh` applies the same filter. It is the sed script [redact.sed](../../plugins/playbook/scripts/redact.sed), which replaces only the characters of the secret, never a quote or a backslash escape.
+- These patterns are covered:
+  - Token prefixes: `sk-`, `ghp_` and the other GitHub prefixes `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `AKIA` and `ASIA` (AWS access key ids), and `xoxb-`, `xoxp-`, `xoxa-`, `xoxr-`, `xoxs-` (Slack). A prefix counts after a character that is not a letter, a digit, or `_`, and only with a minimum token length, so words such as `task-` or `skill` are kept.
+  - `-----BEGIN … PRIVATE KEY-----` blocks, up to `-----END … PRIVATE KEY-----`, or to the end of the text when there is no END line.
+  - The value after `password=`, `token=`, `secret=`, and `api_key=` (also `api-key=`), in any case.
+- It is best-effort: a secret of a shape not in the list is kept, and so is a secret written in a way the patterns do not read, such as a password after `:` or one with spaces in it. Do not rely on it to keep a secret out of the file.
+- If the filter file is missing, the hook writes nothing, since a line with a secret is worse than a missing line; `import-dialogs.sh` says so and exits 1.
+
+## How long it keeps them
+
+- `dialogs.jsonl` keeps every dialog with no limit (review-5-8-2): it grows with no limit and nothing deletes or shortens it.
+- Deleting it is safe. It loses only the history `audit-learning` reads; the hook starts a new file at the next answer, and `audit-learning` can import the transcripts again once the marker `imported` is deleted.
 
 ## The import
 

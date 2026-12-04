@@ -15,6 +15,11 @@
 #     in dialogs.jsonl, or repeated in the transcripts, is skipped, so a second run
 #     adds none. Prints how many were imported and how many were already present.
 #
+# Before appending, each line goes through scripts/redact.sed, the filter of the
+# capture hook (review-5-8-1): what looks like a secret becomes [redacted] and
+# the line stays valid JSON. It is best-effort; a secret of an unknown shape is
+# kept. With the filter missing it says so and writes nothing.
+#
 # The transcript format "is internal to Claude Code and changes between versions"
 # (sessions.md). When transcripts exist and none holds an answered dialog, it
 # says so on stderr and writes nothing, since the import may need updating.
@@ -24,6 +29,8 @@ die() { printf 'import-dialogs: %s\n' "$*" >&2; exit 1; }
 
 command -v jq >/dev/null 2>&1 || die "jq is required and was not found on PATH; nothing was written"
 [ -n "${CLAUDE_PLUGIN_DATA:-}" ] || die "CLAUDE_PLUGIN_DATA is not set; nothing was written"
+filter=$(dirname "$0")/redact.sed
+[ -r "$filter" ] || die "the filter '$filter' was not found; nothing was written"
 
 dir=${1:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects}
 out=$CLAUDE_PLUGIN_DATA/dialogs.jsonl
@@ -78,7 +85,9 @@ imported=$(jq -r '.new | length' "$tmp/result")
 present=$(jq -r '.present' "$tmp/result")
 
 if [ "$imported" -gt 0 ]; then
-  jq -c '.new[]' "$tmp/result" >> "$out" || die "cannot write '$out'"
+  # Filter into a temporary file first, so a failed filter appends nothing.
+  jq -c '.new[]' "$tmp/result" | LC_ALL=C sed -E -f "$filter" > "$tmp/redacted" || die "cannot filter the dialogs"
+  cat "$tmp/redacted" >> "$out" || die "cannot write '$out'"
 fi
 
 printf 'imported %s dialogs, %s already present\n' "$imported" "$present"
