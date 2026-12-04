@@ -11,7 +11,7 @@ Each piece is described in the [reference](../../docs/reference/README.md).
 
 ## Clean sessions
 
-When a task is done and the next one differs, Claude asks whether to close and go on in a clean session; on a yes it writes the next step, commits it, and tells you to type `/clear` and then "seguí". It follows Claude Code's best practices: "`/clear` between unrelated tasks. It costs nothing, and it means the next task doesn't keep paying for the previous one's history."
+When a task is done and the next one differs, Claude asks whether to close and go on in a clean session; on a yes it writes the next step, commits it, and tells you to type `/clear` and then a word to go on in your language, such as "continue" or "seguí". It follows Claude Code's best practices: "`/clear` between unrelated tasks. It costs nothing, and it means the next task doesn't keep paying for the previous one's history."
 
 To keep working in the same context and never be asked, turn it off in the playbook plugin's row of `/config`, option "Clean sessions". It applies to every project. A line in `CLAUDE.md` does not work: the plugin's rule wins over it (clean-sessions-switch-1).
 
