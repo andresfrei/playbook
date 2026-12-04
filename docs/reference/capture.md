@@ -17,13 +17,13 @@ The hook `capture` stores each dialog the owner answers, so the plugin can learn
 
 ## The filter
 
-- Before it writes a line, it covers what looks like a secret with `[redacted]` and keeps the rest, so the line stays valid JSON (review-5-8-1). `import-dialogs.sh` applies the same filter. It is the sed script [redact.sed](../../plugins/playbook/scripts/redact.sed), which replaces only the characters of the secret, never a quote or a backslash escape.
+- Before it writes a line, it covers what looks like a secret with `[redacted]` and keeps the rest, so the line stays valid JSON (review-5-8-1). `import-dialogs.sh` applies the same filter. It is the sed script [redact.sed](../../plugins/playbook/scripts/redact.sed), which replaces only the characters of the secret (for a private key, the whole block from its `BEGIN` line to its `END` line), never a quote or a backslash escape.
 - These patterns are covered:
   - Token prefixes: `sk-`, `ghp_` and the other GitHub prefixes `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `AKIA` and `ASIA` (AWS access key ids), and `xoxb-`, `xoxp-`, `xoxa-`, `xoxr-`, `xoxs-` (Slack). A prefix counts after a character that is not a letter, a digit, or `_`, and only with a minimum token length, so words such as `task-` or `skill` are kept.
   - `-----BEGIN … PRIVATE KEY-----` blocks, up to `-----END … PRIVATE KEY-----`, or to the end of the text when there is no END line.
   - The value after `password=`, `token=`, `secret=`, and `api_key=` (also `api-key=`), in any case.
-- It is best-effort: a secret of a shape not in the list is kept, and so is a secret written in a way the patterns do not read, such as a password after `:` or one with spaces in it. Do not rely on it to keep a secret out of the file.
-- If the filter file is missing, the hook writes nothing, since a line with a secret is worse than a missing line; `import-dialogs.sh` says so and exits 1.
+- It is best-effort: a secret of a shape not in the list is kept, and so is a secret written in a way the patterns do not read, such as a password after `:`, one with spaces in it, the part of a value after `'`, `,`, `;`, `&`, or a quote, or a PGP private key block. Do not rely on it to keep a secret out of the file.
+- If the filter file is missing, the hook writes no line, since a line with a secret is worse than a missing line; `import-dialogs.sh` says so and exits 1.
 
 ## The switch
 
