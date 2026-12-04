@@ -34,4 +34,4 @@ After it writes the spec and before it asks for acceptance, `define` recommends 
 
 | Unit | What | Check | State |
 |------|------|-------|-------|
-| recommend | Changes 1 to 5 | The check above | Pending |
+| recommend | Changes 1 to 5 | The check above | Done |
