@@ -8,8 +8,12 @@
 # best-effort: a secret of an unknown shape is kept. If the filter file is
 # missing or sed fails, it writes nothing, since a line with a secret is worse
 # than a missing line. With no data folder it writes nothing.
+# With the variable PLAYBOOK_CAPTURE exactly `off` (set in the env key of a
+# settings file) it writes nothing, not even the data folder, and exits 0
+# before it reads the input (review-5-8-3); any other value or none keeps it on.
 # It always exits 0 and prints nothing, so it never blocks an answer. Two
 # sessions answering at the same moment may interleave a long line (dialog-learning-8).
+[ "${PLAYBOOK_CAPTURE:-}" = off ] && exit 0
 dir=${CLAUDE_PLUGIN_DATA:-}
 filter=$(dirname "$0")/../scripts/redact.sed
 [ -r "$filter" ] || filter=${CLAUDE_PLUGIN_ROOT:-}/scripts/redact.sed

@@ -407,4 +407,16 @@ cp "$hooks/capture.sh" "$tmp/nofilter/hooks/capture.sh"
 out=$(printf '%s' "$fixture" | CLAUDE_PLUGIN_ROOT=$tmp/nofilter CLAUDE_PLUGIN_DATA=$tmp/nofilter-data sh "$tmp/nofilter/hooks/capture.sh" 2>&1); rc=$?
 [ "$rc" -eq 0 ] && [ -z "$out" ] && [ ! -s "$tmp/nofilter-data/dialogs.jsonl" ] && ok "capture: filter missing, nothing written, exit 0" || bad "capture: filter missing" "$rc $out"
 
+# capture: PLAYBOOK_CAPTURE=off writes nothing; any other value keeps it on (review-5-8-3).
+odata=$tmp/off-data
+out=$(printf '%s' "$fixture" | PLAYBOOK_CAPTURE=off CLAUDE_PLUGIN_DATA=$odata sh "$hooks/capture.sh" 2>&1); rc=$?
+[ "$rc" -eq 0 ] && [ -z "$out" ] && [ ! -e "$odata" ] && ok "capture off: silent, exit 0, no folder, no file" || bad "capture off: fresh folder" "$rc $out"
+before=$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')
+out=$(printf '%s' "$fixture" | PLAYBOOK_CAPTURE=off CLAUDE_PLUGIN_DATA=$data sh "$hooks/capture.sh" 2>&1); rc=$?
+[ "$rc" -eq 0 ] && [ -z "$out" ] && [ "$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')" -eq "$before" ] && ok "capture off: existing file unchanged" || bad "capture off: existing file" "$rc $out"
+printf '%s' "$fixture" | PLAYBOOK_CAPTURE=on CLAUDE_PLUGIN_DATA=$data sh "$hooks/capture.sh"; rc=$?
+[ "$rc" -eq 0 ] && [ "$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')" -eq $((before + 1)) ] && ok "capture on: still writes" || bad "capture on" "$rc"
+printf '%s' "$fixture" | PLAYBOOK_CAPTURE=OFF CLAUDE_PLUGIN_DATA=$data sh "$hooks/capture.sh"; rc=$?
+[ "$rc" -eq 0 ] && [ "$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')" -eq $((before + 2)) ] && ok "capture: only exactly off turns it off" || bad "capture: OFF is not off" "$rc"
+
 exit $failed

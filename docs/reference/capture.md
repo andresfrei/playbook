@@ -25,6 +25,18 @@ The hook `capture` stores each dialog the owner answers, so the plugin can learn
 - It is best-effort: a secret of a shape not in the list is kept, and so is a secret written in a way the patterns do not read, such as a password after `:` or one with spaces in it. Do not rely on it to keep a secret out of the file.
 - If the filter file is missing, the hook writes nothing, since a line with a secret is worse than a missing line; `import-dialogs.sh` says so and exits 1.
 
+## The switch
+
+- `PLAYBOOK_CAPTURE=off` turns the hook off (review-5-8-3): it writes nothing, creates no file or folder, prints nothing, and exits 0. Any other value, or none, leaves it on.
+- Set it in the `env` key of a settings file: `~/.claude/settings.json` for every project, or `.claude/settings.local.json` for one project. Claude Code's settings reference says `env` "Set environment variables for every session and for the subprocesses Claude Code starts from it."
+
+```json
+{"env": {"PLAYBOOK_CAPTURE": "off"}}
+```
+
+- It stops new lines only: what `dialogs.jsonl` already holds stays. To remove it, delete the file (see the next section).
+- It does not touch `import-dialogs.sh`, which still fills the file from the transcripts when `audit-learning` runs it.
+
 ## How long it keeps them
 
 - `dialogs.jsonl` keeps every dialog with no limit (review-5-8-2): it grows with no limit and nothing deletes or shortens it.
