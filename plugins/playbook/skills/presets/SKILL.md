@@ -1,6 +1,7 @@
 ---
 name: presets
 description: Saves a preset (signal files, permission rules, skills, and agents) from the current project, and applies a saved preset to another project of the same stack, asking the owner at each step.
+background: false
 ---
 
 ## When to use

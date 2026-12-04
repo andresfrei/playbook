@@ -1,6 +1,7 @@
 ---
 name: close
 description: Close a work when it is built, or a unit of it. Checks the build against its spec, has the reviewer read a risky change, proposes one line for each repeated mistake or decision, and updates the wiki's shared pages.
+background: false
 ---
 
 ## When to use

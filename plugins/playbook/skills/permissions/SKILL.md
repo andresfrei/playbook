@@ -1,6 +1,7 @@
 ---
 name: permissions
 description: A wizard that offers the saved presets that fit the project, then asks the owner, one question at a time, about attribution and allow, ask, and deny permission rules, and writes the accepted ones into Claude Code's settings.
+background: false
 ---
 
 ## When to use

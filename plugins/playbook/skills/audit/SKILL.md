@@ -2,6 +2,7 @@
 name: audit
 description: Audit what sets up Claude in a project, on the owner's request. On its first run it adopts the project. Then `auditor` agents read the wiki against the code, what loads into context against the documentation's limits, and the tools for collisions and updates; one table of findings follows, for the owner to resolve. Argument: wiki, setup, or tools runs that part alone; none runs all.
 argument-hint: "[wiki|setup|tools]"
+background: false
 ---
 
 ## When to use
