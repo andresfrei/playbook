@@ -12,7 +12,9 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-None.
+Open work: [builder-recommendation](works/builder-recommendation/spec.md), accepted (builder-recommendation-4).
+
+Next step: build the unit recommend of builder-recommendation with the agent `builder`.
 
 Last audit: 2026-12-03, after work review-5-8. Contradictions: 0 found, 0 resolved.
 
