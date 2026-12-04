@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-None.
+From the 2.1.337 evaluation (technology.md): fix skill-background, check whether a skill run in the background can still ask, else add `background: false`; then work install-update, to define, `/plugin install andresfrei/playbook` in one step and a playbook-update option.
 
 Last audit: 2026-12-03, after work review-5-8. Contradictions: 0 found, 0 resolved.
 
