@@ -13,7 +13,7 @@ Do not use it for a small change, one that could be finished from the request an
 ## Rules
 
 - Ask one question at a time, with a recommendation, then stop and wait. Ask it with `AskUserQuestion` when available, one question per dialog, recommended option first; ask in text a question that has no options to offer. Its `header` is the question's type, one of these words copied as they are in any language: Session, Accept, Delivery, Load, Record, Finding, Remote, Setup, Product, Technical, Design, Scope, Problem, Clarify; the question and its options stay in the owner's language. When a question asks the owner to approve or judge something they have not seen in this conversation, such as a file, an image, or a list of steps, put its full path or link, or its content, in the question.
-- Only the owner decides. Before each question, search `docs/playbook/works/*/decisions.md`; when a decision already answers it, cite it instead of asking.
+- Only the owner decides. Before each question, search `docs/playbook/works/*/decisions.md`, and a memory search tool, such as `mem_search`, when one is loaded; when a decision already answers it, cite it instead of asking.
 - Record an answer as a decision only when the owner chose between real options or set a limit you could not infer, the code does not say it, and someone would ask why in six months. Going ahead with a step is not a decision.
 - Write only what the code does not say: what, why, the decisions, and how to check it. Do not describe files or architecture that Claude can read.
 - No code, scaffold, or dependency until the owner accepts the spec.
@@ -30,7 +30,7 @@ Do not use it for a small change, one that could be finished from the request an
    | New project | Define, Technology, Skills, and Design when it has an interface |
 
 3. Choose the work's name, lowercase words with hyphens, and create `docs/playbook/works/<name>/` with `spec.md` and `decisions.md`.
-4. **Define.** Interview the owner until the spec can be written: what the change does, for whom, what is out of scope, and how it will be checked. Read the code first so you ask only what the code cannot answer.
+4. **Define.** When a memory search tool, such as `mem_search`, is loaded, first call it with the change's topic; a result is a hint to check against `decisions.md` (memory-search-8). Then interview the owner until the spec can be written: what the change does, for whom, what is out of scope, and how it will be checked. Read the code first so you ask only what the code cannot answer.
 5. **Technology**, when the type has it. List what the change needs from its technology. For each need, propose the simplest candidate, check it in its current documentation (version, limits, price), and write the link and the date. Say when something is recalled and not checked. Ask the owner to decide each one. For a new project, also offer the two optional lines of `technology.md`, and the owner may leave either Open (delivery-versioning-1, -3):
    - `Delivery default:` one of three forms, or the owner's words: one branch and one pull request per work; one per unit; a worktree of its own for parallel sessions (delivery-versioning-2).
    - `Versioning:` what carries a version, where it is declared, and when a tag is made: after the merge of each work, when `close` recommends it; after several works together, when the owner asks; never (delivery-versioning-3).
