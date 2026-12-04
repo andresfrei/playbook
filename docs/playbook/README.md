@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-None.
+Next: evaluate Claude Code 2.1.336 with the skill `evaluate-cli-releases` (2.1.335 is the last evaluated). Then define a work from the owner's review of 5.8 (2026-12-03): filter secrets before `capture` stores a dialog and document its path, content, retention, and how to turn it off; state the small-change criterion ("finished from the request and the diff alone") in the root README; document in `docs/reference/` what happens when two parallel builders need the same file, and how long the wiki check of `commit-check` takes (about 0.4 s). The website's wording (the small-change criterion, the 2026-11-22 measurement) lives in `~/dev/neuralmind`, outside this plugin.
 
 Last audit: 2026-12-02, after work audit-plugin-updates. Contradictions: 0 found, 0 resolved.
 
