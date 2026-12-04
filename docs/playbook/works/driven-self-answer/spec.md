@@ -1,6 +1,8 @@
 # Spec of the work driven-self-answer
 
 Status: Accepted (driven-self-answer-3)
+
+Learned: 2026-12-04
 Type: feature on the project's technology.
 Delivery: one branch and one pull request per work (delivery-versioning-2).
 
