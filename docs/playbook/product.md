@@ -34,7 +34,7 @@ A Claude Code plugin, `playbook`, for Claude Code only (basics-3). It helps a pe
 | `auditor` | A read-only agent with no `CLAUDE.md` in its context, one per part of `audit` (one-audit-8) |
 | `startup-context.sh` | A script that prints the table of what loads at startup, for the setup part of `audit` (one-audit-4); its skill rows follow `skillOverrides`, and the skills synced from claude.ai have their own row (skill-overrides-1) |
 | `Explore.md` | A search agent on `haiku`, which the person copies to `~/.claude/agents/` to make searches cheaper (basics-7). Read-only as Claude Code's own Explore: no Write or Edit, and Bash kept for searching, held by its instruction (basics-22) |
-| A hook before delivery | Asks before push, pull request, merge, and release |
+| A hook before delivery | Asks before push, pull request, merge, and release, also through a `gh api` call that writes to an endpoint of pull requests, merges, or releases, or holds a GraphQL mutation; other `gh api` calls pass, and a call it cannot read asks (ask-gh-api-1, basics-23) |
 | `capture` | A `PostToolUse` hook on `AskUserQuestion` that appends each answered dialog, as it arrives, to `dialogs.jsonl` in the plugin's data folder; it parses nothing and never blocks an answer (dialog-learning-2, dialog-learning-6) |
 | The check of the wiki | Run by `define`, `close`, `audit`, `audit-learning`, and on commit |
 | `PLAYBOOK_DRIVEN_BY` | A variable a launcher sets, `PLAYBOOK_DRIVEN_BY=<session name>`, in its environment or in the `env` of a settings file passed with `--settings`, to mark a session no person answers. The session-start hook then prints the rules without the question to clear, and a block: the session answers by itself, with the recommended option, what the project's decisions, rules, and the playbook support, recording a decision (R7) in `decisions.md` with "Who decided" naming the driven session, and sends in text with SendMessage only Product, Scope, Clarify, or Remote questions, any question it cannot answer that way, push, pull request, merge, release, secrets, and writes outside the project's folder; it asks no language. A value with a newline, a double quote, or over 200 characters is ignored (dialog-learning-5, driven-mode-2, driven-mode-4, driven-self-answer-1, driven-self-answer-2, driven-self-answer-3, driven-self-answer-5) |
@@ -56,7 +56,7 @@ In `docs/playbook/` (basics-16), flat, one page per step of `define`, holding on
 
 - Only the person decides; the agent records each decision with their words (idea 2, kept by basics-1).
 - Push, pull requests, merges, and releases are the person's decisions (idea 8, kept by basics-1).
-- Every action has a weight that says whether the person is asked: light is done, medium is asked once, heavy is asked by a hook; when unsure, medium (basics-13).
+- Every action has a weight that says whether the person is asked: light is done, medium is asked once, heavy is asked first: the hook `ask` covers push, pull request, merge, and release, the `deny` rules of `permissions` keep secrets, and R24 covers another machine; when unsure, medium (basics-13, ask-gh-api-2).
 - The owner's rules in `~/.claude/CLAUDE.md` and a project's own rules win over the plugin's; the hooks that ask before heavy actions ask anyway (basics-15, audit-2026-11-29-1, audit-2026-11-29-2).
 - One job, one skill (D6).
 - Every piece added or kept is justified by Claude Code's documentation, quoted (basics-2).
