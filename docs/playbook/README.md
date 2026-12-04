@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-None.
+[memory-search](works/memory-search/spec.md): next is U1, the memory search line in R6. U1 and U2 can be built at the same time.
 
 Last audit: 2026-12-03, after work review-5-8. Contradictions: 0 found, 0 resolved.
 
