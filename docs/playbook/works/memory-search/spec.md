@@ -14,12 +14,12 @@ The owner wants playbook to use a memory search tool when one is available, and 
 - Decided (memory-search-8): only `define` and `close` use the memory; R6 has no memory line, since it made 0 of 6 sessions search in the live check.
 - Decided (memory-search-7): Claude detects the tool, since tool names load at session start even when tool search defers the tools (mcp.md), and a hook sees no MCP server (hooks.md). When no such tool is loaded, the rule does nothing and costs only its words. The session-start hook does not change.
 - Decided (memory-search-8): step 4 of `define` first calls a memory search tool, such as `mem_search`, when one is loaded, with the change's topic; a result is a hint to check against `decisions.md`.
-- Decided (memory-search-3, memory-search-4): `close` saves each new decision of the work to the memory when a memory tool is available. Each decision is one entry: its ID, the decision, and the owner's words. Its stable key is `project/<repo>/<decision-id>`, so a second close updates the entry instead of duplicating it. A tool with no keys gets the key as the title.
+- Decided (memory-search-3, memory-search-4): `close` saves each new decision of the work to the memory when a memory tool is available. Each decision is one entry: its ID, the decision, and the owner's words. Its stable key is `project/<repo>/<decision-id>`, so a second close updates the entry instead of duplicating it. A tool with no keys gets the key as the title. `<repo>` is the name of the remote `origin`, or with no remote the main checkout's folder (memory-search-9).
 
 ## Out of scope
 
 - Anything in memorycard or in any other memory tool, its plugin included.
-- `define` searching past works, and `audit-learning` searching repetitions across projects (memory-search-6, memory-search-8). These stay an open idea.
+- `audit-learning` searching repetitions across projects in the memory (memory-search-6). It stays an open idea.
 - A hook part: the hook reads no MCP server.
 
 ## Units
