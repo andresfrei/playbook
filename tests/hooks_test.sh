@@ -357,4 +357,66 @@ printf 'x' > "$tmp/afile"
 out=$(printf '%s' "$fixture" | CLAUDE_PLUGIN_DATA=$tmp/afile/sub sh "$hooks/capture.sh" 2>&1); rc=$?
 [ "$rc" -eq 0 ] && [ -z "$out" ] && ok "capture: unwritable folder, exit 0" || bad "capture: unwritable folder" "$rc $out"
 
+# capture: what looks like a secret is stored as [redacted] and the line stays valid JSON (review-5-8-1).
+# redact_case <name> <secret> <text around it with SECRET>: one captured line holds [redacted], not the secret.
+redact_case() {
+  rdata=$tmp/redact-$1
+  body=$(printf '%s' "$3" | sed "s|SECRET|$2|")
+  printf '{"session_id":"s","tool_name":"AskUserQuestion","tool_response":{"answers":{"Q?":"%s"}}}' "$body" | CLAUDE_PLUGIN_DATA=$rdata sh "$hooks/capture.sh"; rc=$?
+  rline=$(cat "$rdata/dialogs.jsonl" 2>/dev/null)
+  case $rline in
+    *'[redacted]'*) ;;
+    *) bad "capture redacts $1" "no [redacted]: $rline"; return ;;
+  esac
+  case $rline in *"$2"*) bad "capture redacts $1" "secret kept: $rline"; return ;; esac
+  [ "$rc" -eq 0 ] && [ "$(wc -l < "$rdata/dialogs.jsonl" | tr -d ' ')" -eq 1 ] && printf '%s' "$rline" | jq -e . >/dev/null 2>&1 && ok "capture redacts $1" || bad "capture redacts $1" "invalid JSON or rc $rc: $rline"
+}
+redact_case sk sk-abcdefghijklmnopqrstuvwx1234 'my key is SECRET ok'
+redact_case ghp ghp_abcdefghijklmnopqrstuvwxyz0123456789 'token SECRET.'
+redact_case gho gho_abcdefghijklmnopqrstuvwxyz0123456789 'SECRET'
+redact_case github_pat github_pat_11ABCDEFG0abcdefghijklmnop 'pat SECRET end'
+redact_case AKIA AKIAIOSFODNN7EXAMPLE 'aws SECRET end'
+redact_case xox xoxb-123456789012-abcdefABCDEF 'slack SECRET end'
+redact_case password hunter2secret 'login password=SECRET and more'
+redact_case PASSWORD-case hunter2secret 'PASSWORD=SECRET'
+redact_case token tok3nvalue99 'curl token=SECRET&x=1'
+redact_case secret s3cr3tvalue 'secret=SECRET, next'
+redact_case api_key apikeyvalue123 'api_key=SECRET'
+redact_case quoted-value quotedsecret9 'password=\"SECRET\" next'
+redact_case after-newline sk-abcdefghijklmnopqrstuvwx1234 'line one\nSECRET\nline two'
+redact_case private-key 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASC' '-----BEGIN PRIVATE KEY-----\nSECRET\nabcd==\n-----END PRIVATE KEY-----\nafter'
+redact_case rsa-private-key 'MIIEowIBAAKCAQEAxyz123' 'a \"k\": -----BEGIN RSA PRIVATE KEY-----\nSECRET\n-----END RSA PRIVATE KEY-----'
+
+# No false positive: ordinary words stay as they were.
+plain='task-abcdefghijklmnopqrstuvwxyz1234 skill-abcdefghijklmnopqrstuvwx risk-management a token is a word and password rules'
+printf '{"tool_response":{"answers":{"Q?":"%s"}}}' "$plain" | CLAUDE_PLUGIN_DATA=$tmp/redact-plain sh "$hooks/capture.sh"
+rline=$(cat "$tmp/redact-plain/dialogs.jsonl")
+case $rline in
+  *'[redacted]'*) bad "capture keeps ordinary words" "$rline" ;;
+  *"$plain"*) printf '%s' "$rline" | jq -e . >/dev/null 2>&1 && ok "capture keeps ordinary words" || bad "capture keeps ordinary words" "invalid JSON" ;;
+  *) bad "capture keeps ordinary words" "$rline" ;;
+esac
+
+# A string ending in a keyword with "=" keeps the closing quote and braces: the line stays valid JSON.
+printf '%s' '{"tool_response":{"answers":{"set token=":"x password="}}}' | CLAUDE_PLUGIN_DATA=$tmp/redact-trailing sh "$hooks/capture.sh"
+printf '%s' "$(cat "$tmp/redact-trailing/dialogs.jsonl")" | jq -e '.input.tool_response.answers["set token="] == "x password="' >/dev/null 2>&1 && ok "capture: keyword at the end of a string, valid JSON" || bad "capture: keyword at the end of a string" "$(cat "$tmp/redact-trailing/dialogs.jsonl")"
+
+# With the filter missing, nothing is written and the exit is 0.
+mkdir -p "$tmp/nofilter/hooks"
+cp "$hooks/capture.sh" "$tmp/nofilter/hooks/capture.sh"
+out=$(printf '%s' "$fixture" | CLAUDE_PLUGIN_ROOT=$tmp/nofilter CLAUDE_PLUGIN_DATA=$tmp/nofilter-data sh "$tmp/nofilter/hooks/capture.sh" 2>&1); rc=$?
+[ "$rc" -eq 0 ] && [ -z "$out" ] && [ ! -s "$tmp/nofilter-data/dialogs.jsonl" ] && ok "capture: filter missing, nothing written, exit 0" || bad "capture: filter missing" "$rc $out"
+
+# capture: PLAYBOOK_CAPTURE=off writes nothing; any other value keeps it on (review-5-8-3).
+odata=$tmp/off-data
+out=$(printf '%s' "$fixture" | PLAYBOOK_CAPTURE=off CLAUDE_PLUGIN_DATA=$odata sh "$hooks/capture.sh" 2>&1); rc=$?
+[ "$rc" -eq 0 ] && [ -z "$out" ] && [ ! -e "$odata" ] && ok "capture off: silent, exit 0, no folder, no file" || bad "capture off: fresh folder" "$rc $out"
+before=$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')
+out=$(printf '%s' "$fixture" | PLAYBOOK_CAPTURE=off CLAUDE_PLUGIN_DATA=$data sh "$hooks/capture.sh" 2>&1); rc=$?
+[ "$rc" -eq 0 ] && [ -z "$out" ] && [ "$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')" -eq "$before" ] && ok "capture off: existing file unchanged" || bad "capture off: existing file" "$rc $out"
+printf '%s' "$fixture" | PLAYBOOK_CAPTURE=on CLAUDE_PLUGIN_DATA=$data sh "$hooks/capture.sh"; rc=$?
+[ "$rc" -eq 0 ] && [ "$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')" -eq $((before + 1)) ] && ok "capture on: still writes" || bad "capture on" "$rc"
+printf '%s' "$fixture" | PLAYBOOK_CAPTURE=OFF CLAUDE_PLUGIN_DATA=$data sh "$hooks/capture.sh"; rc=$?
+[ "$rc" -eq 0 ] && [ "$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')" -eq $((before + 2)) ] && ok "capture: only exactly off turns it off" || bad "capture: OFF is not off" "$rc"
+
 exit $failed
