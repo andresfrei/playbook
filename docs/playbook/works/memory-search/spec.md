@@ -26,8 +26,8 @@ The owner wants playbook to use a memory search tool when one is available, and 
 
 | Unit | What | Check | State |
 |------|------|-------|-------|
-| U1 | R6 in `plugins/playbook/rules.md` gains the memory search line, worded as short as possible. | Every test passes. `rules.md` plus the wiki README stay under the 9,000-character budget (`tests/startup-context_test.sh`, `tests/hooks_test.sh`). | Pending |
-| U2 | `close` step 4 saves the work's new decisions to the memory tool when one is available, with the key of memory-search-4. The plugin's README gains a short section "Memory", saying a memory search tool is used when present and how to turn it off (memory-search-2). | Every test passes, and `sh plugins/playbook/scripts/check-wiki.sh docs/playbook` is clean. | Pending |
+| U1 | R6 in `plugins/playbook/rules.md` gains the memory search line, worded as short as possible. | Every test passes. `rules.md` plus the wiki README stay under the 9,000-character budget (`tests/startup-context_test.sh`, `tests/hooks_test.sh`). | Done |
+| U2 | `close` step 4 saves the work's new decisions to the memory tool when one is available, with the key of memory-search-4. The plugin's README gains a short section "Memory", saying a memory search tool is used when present and how to turn it off (memory-search-2). | Every test passes, and `sh plugins/playbook/scripts/check-wiki.sh docs/playbook` is clean. | Done |
 
 U1 and U2 change different files and neither uses what the other builds.
 

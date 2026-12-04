@@ -19,6 +19,10 @@ To keep working in the same context and never be asked, turn it off in the playb
 
 A launcher that drives a session, with no person at its terminal, marks it with `PLAYBOOK_DRIVEN_BY=<session name>`, in its environment or in the `env` of a settings file passed with `--settings`. The session answers by itself, with the recommended option, what the project's decisions, rules, and the playbook support, and records a decision (R7) in `decisions.md` with "Who decided" naming the driven session. It sends to the driving session, in text with SendMessage, only Product, Scope, Clarify, or Remote questions, any question it cannot answer that way, push, pull request, merge, release, secrets, and writes outside the project's folder, and opens no dialog. Without the variable nothing changes.
 
+## Memory
+
+Playbook uses a memory search tool when one is present: it searches it before asking you a question, and `close` saves each decision of a finished work to it, so decisions can be found from other repositories too. `decisions.md` stays the source of truth. It needs no setting. To turn it off, disable or uninstall that MCP server, also per project from `/mcp` (memory-search-2).
+
 ## Data it keeps
 
 The plugin keeps one line per answered dialog, with the question and answer text of every project, in `~/.claude/plugins/data/<id>/dialogs.jsonl` on your machine, never in a repository. `claude plugin uninstall` deletes that folder unless you pass `--keep-data`.
