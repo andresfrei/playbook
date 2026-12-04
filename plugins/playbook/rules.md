@@ -18,7 +18,7 @@ These rules apply in every project. "The owner" is the person you work for. The 
 - R18. Investigating, explaining, or reviewing changes nothing. Any other action has a weight, which says whether to ask:
   - Light, do it: what follows from a command the owner ran or a decision already recorded, and git undoes. The line "Last audit"; a unit marked Done; a link the check flags; a decision written into a shared page; "Replaced by" at close.
   - Medium, ask once: what states something the owner has not decided. A new statement on a page; a new rule; a technology; a spec; which side of a contradiction is right. The answer is the decision; ask for no other confirmation.
-  - Heavy, a hook asks: what cannot be undone or leaves the machine. Push, pull request, merge, release, secrets.
+  - Heavy, ask first: what cannot be undone or leaves the machine. The hook `ask` asks before a push, pull request, merge, or release, also through `gh api`; the `deny` rules of `permissions` keep secrets; R24 covers another machine.
   - Unsure between light and medium: medium.
 
 ## The wiki

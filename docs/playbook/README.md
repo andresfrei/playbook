@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-No open work.
+None.
 
 Last audit: 2026-12-02, after work audit-plugin-updates. Contradictions: 0 found, 0 resolved.
 
