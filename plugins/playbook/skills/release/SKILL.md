@@ -2,6 +2,7 @@
 name: release
 description: Release a new version of the project. Sets the version, commits, and drafts the release notes; tagging, pushing, and publishing are left to the owner.
 argument-hint: "[version]"
+background: false
 ---
 
 ## When to use

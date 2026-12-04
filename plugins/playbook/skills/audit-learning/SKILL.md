@@ -1,6 +1,7 @@
 ---
 name: audit-learning
 description: Find what repeats across the project's works, such as the same answer, the same correction, or the same procedure in two works, and read the dialogs the owner answered, by type, with the answers that departed from the recommendation; propose a delegation, a rule, a skill, or an agent for the owner to accept. On the owner's request, or offered by close when a whole work closes.
+background: false
 ---
 
 ## When to use

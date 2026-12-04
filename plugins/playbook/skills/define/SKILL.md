@@ -1,6 +1,7 @@
 ---
 name: define
 description: Define a change with the owner before code, such as a feature, a new technology, or a new project. Names the type of change, interviews the owner until the spec can be written, and records each decision in their words.
+background: false
 ---
 
 ## When to use
