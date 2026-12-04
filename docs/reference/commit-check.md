@@ -11,7 +11,7 @@ The hook `commit-check` stops a `git commit` when the wiki has changes and its c
 ## What it reads
 
 - The hook's input (the command and the session's folder) and the state of `docs/playbook/` in git.
-- The result of [wiki](wiki.md)'s check, `check-wiki.sh`, run on the repository's `docs/playbook`.
+- The result of [wiki](wiki.md)'s check, `check-wiki.sh`, run on the repository's `docs/playbook`. The check takes about half a second on this repository's wiki (measured 2026-12-03).
 
 ## What it writes
 

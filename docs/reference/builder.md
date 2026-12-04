@@ -4,7 +4,7 @@ The agent `builder` builds one unit of an accepted spec from a brief. It runs on
 
 ## When it runs
 
-- When the line `Build mode: builder` is set, the main session writes a brief and runs it to build a unit, while the main session keeps defining and verifying. When two or more pending units change different files and none uses what another builds, one `builder` per unit may run at the same time, on the owner's yes.
+- When the line `Build mode: builder` is set, the main session writes a brief and runs it to build a unit, while the main session keeps defining and verifying. When two or more pending units change different files and none uses what another builds, one `builder` per unit may run at the same time, on the owner's yes. When two pending units would change the same file, they are not built at the same time but one after the other.
 - Its tools are Read, Glob, Grep, Edit, Write, and Bash.
 
 ## What it reads

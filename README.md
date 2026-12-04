@@ -27,7 +27,7 @@ It adds only what Claude Code does not already do. Writing stays in your session
 
    | Type of change | Steps |
    |----------------|-------|
-   | Small change | None: Claude just does it |
+   | Small change, one that could be finished from your request and the diff alone | None: Claude just does it |
    | Feature on your current technology | Define |
    | Feature that adds or replaces a technology | Define, Technology, Skills |
    | New project | Define, Technology, Skills, and Design when it has an interface |
