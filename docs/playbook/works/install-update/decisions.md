@@ -1,0 +1,9 @@
+# Decisions of the work install-update
+
+| ID | Date | Decision | Who decided | Their words |
+|----|------|----------|-------------|-------------|
+| install-update-1 | 2026-12-04 | The work install-update also covers declaring the Claude Code version playbook needs, so that a person with an older Claude Code does not run it unknowingly. | Andres Frei | "pero para comprobar si instalan playbook y no tienen la version correcta de claude code"; chose "Dentro de install-update (Recomendado)" |
+| install-update-2 | 2026-12-04 | `plugin.json` declares `"engines": { "claude-code": ">=2.1.337" }`, the version last evaluated, which brings skills' `background: false` and the one-step `/plugin install owner/repo`. Per the changelog of 2.1.323, a plugin outside its range is not installed, updated, or loaded; 2.1.76 to 2.1.322 do not know the field. | Andres Frei | Chose ">=2.1.337 (Recomendado)" |
+| install-update-3 | 2026-12-04 | A new skill `/playbook:update` does one job: it compares the installed playbook with the latest release, runs the marketplace and plugin update on the person's yes, and recommends `/reload-plugins`. The audit drops its own copy of that procedure (audit-plugin-updates-3) and, on playbook behind, offers `/playbook:update`. | Andres Frei | Chose "Skill /playbook:update, audit la usa (Recomendado)" |
+| install-update-4 | 2026-12-04 | The README shows the one-step `/plugin install andresfrei/playbook` first only if a live check confirms that `/playbook:update` and the marketplace's automatic update still work on a plugin installed that way; otherwise it keeps the two steps and records why. | Andres Frei | Chose "Un paso si actualiza igual (Recomendado)" |
+| install-update-5 | 2026-12-04 | The spec is accepted, with three units built one after the other: engines, update-skill, one-step-install. | Andres Frei | Chose "Acepto (Recomendado)" |
