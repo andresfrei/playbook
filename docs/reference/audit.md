@@ -28,7 +28,7 @@ The skill `/playbook:audit` audits what sets up Claude in a project. On its firs
 ## What it asks the owner
 
 - On the first run, the order for each file (keep, merge, move into the wiki, delete), one topic at a time, and each reason it proposes to record as a decision.
-- Then one question per finding, one at a time, after the single table of findings is shown: which side of a contradiction is right, whether to define a missing item or leave it Open, what to do with each collision or limit passed, and whether to hide skills never used. When playbook is behind its latest release, whether to update it now. A marketplace with automatic update off is pointed to `/plugin`, since no command toggles it.
+- Then one question per finding, one at a time, after the single table of findings is shown: which side of a contradiction is right, whether to define a missing item or leave it Open, what to do with each collision or limit passed, and whether to hide skills never used. When playbook is behind its latest release, whether to run [update](update.md) now. A marketplace with automatic update off is pointed to `/plugin`, since no command toggles it.
 
 ## Connects to
 

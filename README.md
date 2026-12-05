@@ -11,7 +11,7 @@
 
 - Playbook is a Claude Code plugin: it defines each change with the owner before code, records decisions in the owner's words, and proposes rules from repeated mistakes.
 - Install: `/plugin marketplace add andresfrei/playbook`, then `/plugin install playbook@playbook`. It needs Claude Code 2.1.337 or later.
-- Commands: `/playbook:define`, `/playbook:close`, `/playbook:audit`, `/playbook:audit-learning`, `/playbook:release`, `/playbook:permissions`, `/playbook:presets`.
+- Commands: `/playbook:define`, `/playbook:close`, `/playbook:audit`, `/playbook:audit-learning`, `/playbook:release`, `/playbook:update`, `/playbook:permissions`, `/playbook:presets`.
 - It writes `docs/playbook/` in the project, and lines it proposes for `CLAUDE.md`, `.claude/rules/`, or a skill, which the owner accepts or not. On the owner's yes, `permissions` writes permission rules to the project's `.claude/settings.json` and attribution to `~/.claude/settings.json`; `presets` keeps presets and their registry in `~/.claude/playbook/`, and applying one writes its rules to `.claude/settings.json` and copies its skills and agents into `.claude/skills/` and `.claude/agents/`.
 - The source is `plugins/playbook/`. Each piece has a page in [docs/reference/README.md](docs/reference/README.md).
 
@@ -67,7 +67,7 @@ Then start a new session in your project and run [`/playbook:audit`](docs/refere
 
 ## Updates
 
-To get new versions, turn on auto-update: run `/plugin`, open the **Marketplaces** tab, select `playbook`, and turn auto-update on. Claude Code then installs each new version in the background and shows `Plugin updated: playbook · Run /reload-plugins to apply`; without the reload, the new version loads on the next launch. It is off by default for marketplaces other than Anthropic's, and a plugin cannot turn it on for you. `/playbook:audit` (its tools part) reports a playbook behind its latest release and every marketplace with auto-update off.
+To get new versions, turn on auto-update: run `/plugin`, open the **Marketplaces** tab, select `playbook`, and turn auto-update on. Claude Code then installs each new version in the background and shows `Plugin updated: playbook · Run /reload-plugins to apply`; without the reload, the new version loads on the next launch. It is off by default for marketplaces other than Anthropic's, and a plugin cannot turn it on for you. To check and update now, run [`/playbook:update`](docs/reference/update.md): it compares the installed version with the latest release and, on your yes, runs the update. `/playbook:audit` (its tools part) reports every marketplace with auto-update off and, when playbook is behind its latest release, offers `/playbook:update`.
 
 ## Reference
 

@@ -88,7 +88,7 @@ The explorer:
 
 The main session asks the owner about each collision, one at a time, and applies the answer. A split of jobs is a line in the project's `CLAUDE.md` and, when the project has a wiki, a decision: in the open work's `decisions.md`, or in `docs/playbook/works/audit-<date>/decisions.md` when none is open.
 
-On playbook behind, it offers to run `claude plugin marketplace update <marketplace>` and `claude plugin update playbook@<marketplace>`, runs them on the owner's yes, then recommends `/reload-plugins`. On a marketplace with automatic update off, it tells the owner to turn it on in `/plugin`, Marketplaces tab, since no CLI command toggles it. Both are of the user's level; the owner's yes to the offer is the explicit request one-audit-5 asks for (audit-plugin-updates-3).
+On playbook behind, it offers `/playbook:update` and, on the owner's yes, follows the skill `update`, which runs the marketplace and plugin update and recommends `/reload-plugins`; the audit keeps no copy of those commands (install-update-3). On a marketplace with automatic update off, it tells the owner to turn it on in `/plugin`, Marketplaces tab, since no CLI command toggles it. Both are of the user's level; the owner's yes to the offer is the explicit request one-audit-5 asks for.
 
 ## Output
 
