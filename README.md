@@ -42,7 +42,7 @@ Everything lives in `docs/playbook/` ([wiki](docs/reference/wiki.md)): the produ
 
 ## Install
 
-Playbook needs Claude Code 2.1.337 or later; check with `claude --version`. Its `plugin.json` declares `"engines": { "claude-code": ">=2.1.337" }`, and since Claude Code 2.1.323 a plugin outside its stated range is not installed or updated. Older versions of Claude Code do not read the field, so update Claude Code first.
+Playbook needs Claude Code 2.1.337 or later; check with `claude --version`. Its `plugin.json` declares `"engines": { "claude-code": ">=2.1.337" }`, and since Claude Code 2.1.323 a plugin outside its stated range is not installed or updated. When it refuses, Claude Code says `it needs Claude Code >=2.1.337, this is <your version>. Run `claude update`.` Older versions of Claude Code do not read the field, so update Claude Code first.
 
 In a Claude Code session:
 

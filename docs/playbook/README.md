@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-Work [install-update](works/install-update/spec.md), accepted: engines and update-skill done; next unit one-step-install.
+Work [install-update](works/install-update/spec.md), accepted: all three units built (engines, update-skill, one-step-install); next: close the work with `/playbook:close`.
 
 Last audit: 2026-12-03, after work review-5-8. Contradictions: 0 found, 0 resolved.
 
