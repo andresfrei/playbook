@@ -59,7 +59,7 @@ The installer asks where to turn it on:
 | Project | Everyone who works in this repository | `.claude/settings.json`, which you commit; each collaborator installs it once with `--scope project` |
 | Local | You, in this repository only | `.claude/settings.local.json` |
 
-From your shell, `claude plugin install playbook@playbook` installs it for you in every project; add `--scope project` or `--scope local` to choose another.
+From your shell, `claude plugin install playbook --marketplace andresfrei/playbook` adds the marketplace and installs it in one command; once the marketplace is added, `claude plugin install playbook@playbook` does the same. Either installs it for you in every project; add `--scope project` or `--scope local` to choose another.
 
 The `/playbook:permissions` wizard, `/playbook:presets`, and the reading of answered dialogs in `/playbook:audit-learning` need `jq` on your PATH.
 

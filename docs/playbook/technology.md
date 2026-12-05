@@ -12,7 +12,7 @@ Delivery default: one branch and one pull request per work (delivery-versioning-
 
 Versioning: the plugin's version in `plugins/playbook/.claude-plugin/plugin.json` only; after the merge of each work, `close` recommends whether it needs a tag and the owner decides (delivery-versioning-3, TD22, github-release-2). PATCH when a work only changes rules, skills, the README text of the plugin, or the behaviour of an existing hook or script; MINOR for a new skill, agent, hook, or script; removing or renaming a skill is MINOR, not MAJOR (audit-2026-11-24-7, audit-2026-11-24-16).
 
-Install: `claude plugin marketplace add andresfrei/playbook`, then `claude plugin install playbook@playbook`. A marketplace added from a local clone loads the plugin in place: a change applies to the next session, or after `/reload-plugins`.
+Install: `claude plugin marketplace add andresfrei/playbook`, then `claude plugin install playbook@playbook`; or in one command, `claude plugin install playbook --marketplace andresfrei/playbook` (install-update-7). A marketplace added from a local clone loads the plugin in place: a change applies to the next session, or after `/reload-plugins`.
 
 Minimum Claude Code: `plugin.json` declares `"engines": { "claude-code": ">=2.1.337" }` (install-update-2), the version last evaluated, which brings skills' `background: false` and the one-step `/plugin install owner/repo`. The changelog of 2.1.323: "plugins outside their stated Claude Code version range are not installed, updated or loaded, and install and update pick the newest version that fits"; versions 2.1.76 to 2.1.322 do not know the field, and 2.0.15 to 2.1.75 reject the manifest with `Unrecognized key` (plugins-reference). Both READMEs say the requirement.
 
