@@ -7,6 +7,8 @@ claude plugin marketplace add andresfrei/playbook
 claude plugin install playbook@playbook
 ```
 
+It needs Claude Code 2.1.337 or later (`engines` in `plugin.json`). Since Claude Code 2.1.323 a plugin outside its stated range is not installed or updated; older versions do not read the field, so update Claude Code first.
+
 Each piece is described in the [reference](../../docs/reference/README.md).
 
 ## Clean sessions

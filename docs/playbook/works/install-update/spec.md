@@ -30,7 +30,7 @@ The evaluation of Claude Code 2.1.337 (technology.md) left two items: whether `/
 
 | Unit | What | Check | Status |
 |------|------|-------|--------|
-| engines | `engines` in `plugin.json`; the requirement in the root README, the plugin README, and technology.md, with what Claude Code shows when it refuses | validate passes; the live refusal is recorded | Pending |
+| engines | `engines` in `plugin.json`; the requirement in the root README, the plugin README, and technology.md, with what Claude Code shows when it refuses | validate passes; the live refusal is recorded | Done |
 | update-skill | `skills/update/SKILL.md`, `docs/reference/update.md`, the reference index, the README's Updates section; the audit's tools part offers `/playbook:update` | `reference_test.sh` and the live `/playbook:update` run | Pending |
 | one-step-install | The live install check, then the README's install lines per install-update-4 | The live install check, its result in technology.md | Pending |
 

@@ -10,7 +10,7 @@
 ## For AI agents
 
 - Playbook is a Claude Code plugin: it defines each change with the owner before code, records decisions in the owner's words, and proposes rules from repeated mistakes.
-- Install: `/plugin marketplace add andresfrei/playbook`, then `/plugin install playbook@playbook`.
+- Install: `/plugin marketplace add andresfrei/playbook`, then `/plugin install playbook@playbook`. It needs Claude Code 2.1.337 or later.
 - Commands: `/playbook:define`, `/playbook:close`, `/playbook:audit`, `/playbook:audit-learning`, `/playbook:release`, `/playbook:permissions`, `/playbook:presets`.
 - It writes `docs/playbook/` in the project, and lines it proposes for `CLAUDE.md`, `.claude/rules/`, or a skill, which the owner accepts or not. On the owner's yes, `permissions` writes permission rules to the project's `.claude/settings.json` and attribution to `~/.claude/settings.json`; `presets` keeps presets and their registry in `~/.claude/playbook/`, and applying one writes its rules to `.claude/settings.json` and copies its skills and agents into `.claude/skills/` and `.claude/agents/`.
 - The source is `plugins/playbook/`. Each piece has a page in [docs/reference/README.md](docs/reference/README.md).
@@ -41,6 +41,8 @@ It adds only what Claude Code does not already do. Writing stays in your session
 Everything lives in `docs/playbook/` ([wiki](docs/reference/wiki.md)): the product, each work's spec, and its decisions with who decided and their words. Its `README.md` loads at the start of every session ([session-start](docs/reference/session-start.md)).
 
 ## Install
+
+Playbook needs Claude Code 2.1.337 or later; check with `claude --version`. Its `plugin.json` declares `"engines": { "claude-code": ">=2.1.337" }`, and since Claude Code 2.1.323 a plugin outside its stated range is not installed or updated. Older versions of Claude Code do not read the field, so update Claude Code first.
 
 In a Claude Code session:
 

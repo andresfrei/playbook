@@ -14,6 +14,10 @@ Versioning: the plugin's version in `plugins/playbook/.claude-plugin/plugin.json
 
 Install: `claude plugin marketplace add andresfrei/playbook`, then `claude plugin install playbook@playbook`. A marketplace added from a local clone loads the plugin in place: a change applies to the next session, or after `/reload-plugins`.
 
+Minimum Claude Code: `plugin.json` declares `"engines": { "claude-code": ">=2.1.337" }` (install-update-2), the version last evaluated, which brings skills' `background: false` and the one-step `/plugin install owner/repo`. The changelog of 2.1.323: "plugins outside their stated Claude Code version range are not installed, updated or loaded, and install and update pick the newest version that fits"; versions 2.1.76 to 2.1.322 do not know the field, and 2.0.15 to 2.1.75 reject the manifest with `Unrecognized key` (plugins-reference). Both READMEs say the requirement.
+
+Live check of 2026-12-05, on Claude Code 2.1.337, with `--plugin-dir` only (install from the marketplace was not tested here): a copy of the plugin with `"claude-code": ">=2.1.400"` was **not refused**. `claude plugin validate <copy>` printed `✔ Validation passed` with no mention of `engines`; `claude -p --plugin-dir <copy> "/playbook:define"` ran the skill and asked its first question; and a listing of the skills showed all seven. A copy renamed to a unique plugin name, with the range above and with the range `>=2.1.337`, behaved the same, so the copy loaded, not the installed playbook. Claude Code printed no error or warning. So this outcome differs from the changelog's wording for `--plugin-dir`: the range is not enforced for a plugin loaded that way, and what Claude Code shows when install or update refuses stays unrecorded.
+
 The product is not listed in Anthropic's plugin directory, which accepts command hooks only from a Verified organization (plugin-directory-9).
 
 ## Claude Code versions
