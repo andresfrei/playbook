@@ -12,7 +12,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-None.
+Next: run `/playbook:audit` (all three parts), the first since works closed after 2026-12-03, on the branch `chore/audit-2026-12-05`.
 
 Last audit: 2026-12-03, after work review-5-8. Contradictions: 0 found, 0 resolved.
 
