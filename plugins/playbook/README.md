@@ -7,6 +7,10 @@ claude plugin marketplace add andresfrei/playbook
 claude plugin install playbook@playbook
 ```
 
+Or in one command: `claude plugin install playbook --marketplace andresfrei/playbook`.
+
+It needs Claude Code 2.1.337 or later (`engines` in `plugin.json`). Since Claude Code 2.1.323 a plugin outside its stated range is not installed or updated; in a check of a copy cloned from a URL, Claude Code refused with `` it needs Claude Code >=2.1.337, this is <your version>. Run `claude update`. ``. Claude Code 2.1.76 to 2.1.322 ignores the field, and versions before 2.1.76 reject the manifest with an `Unrecognized key` error, so update Claude Code first.
+
 Each piece is described in the [reference](../../docs/reference/README.md).
 
 ## Clean sessions
