@@ -8,7 +8,6 @@
 - `claude plugin validate .`
 - A live check: `claude -p --plugin-dir plugins/playbook "<request>"` in a throwaway repository.
 - The live check writes the plugin's data to `~/.claude/plugins/data/playbook-inline/`, the owner's own; remove what it creates there.
-- An instruction meant to make Claude call a tool lives in a skill's rules and steps, not only in `rules.md`, and its live check runs at least three sessions and counts how many call the tool (memory-search-8).
 - A line the plugin's documentation tells users to write to change the plugin's behaviour is verified with the live check before release (audit-2026-11-29-1, clean-sessions-switch-1).
 
 ## Conventions
