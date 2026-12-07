@@ -32,7 +32,7 @@ The product is not listed in Anthropic's plugin directory, which accepts command
 
 The project skill `.claude/skills/evaluate-cli-releases/` reads and writes this section when the owner asks to evaluate Claude Code (claude-code-versions-5).
 
-Last version evaluated: 2.1.337
+Last version evaluated: 2.1.339
 
 | Date | Versions read | Proposals | Where each went |
 |------|---------------|-----------|-----------------|
@@ -45,6 +45,7 @@ Last version evaluated: 2.1.337
 | 2026-12-03 | 2.1.335 | 1: check `rules.md` with `/claude-api prompt-audit`, which now flags broad ask-first, always-delegate, and "treat earlier answers as done" lines (it flagged none); 3 found by it: R18 says "a hook asks" for secrets and no hook does, nor for a pull request opened or merged with `gh api`; R19's "Scale the effort to the task" is filler; the resume word "seguí" is fixed in Spanish in a rule for every language. 12 other entries touch hooks, agents, skills, and the manifest with no change needed | prompt-audit check: done; R18 hooks: done in work ask-gh-api (ask-gh-api-1, ask-gh-api-2); R19: dropped; "seguí": pending |
 | 2026-12-03 | 2.1.336 | None: 13 entries touch plugin validate, plugin update and list, hooks after `/reload-plugins`, MCP, status line, and Glob; each is a fix the plugin needs no change for, or uses nothing it changes; Pending "seguí" answered | "seguí": done in fix resume-word (resume-word-1) |
 | 2026-12-04 | 2.1.337 | 2: check whether a skill run in the background (new "Run in background", `background: false` keeps it in the conversation) can still ask with `AskUserQuestion`, for define, close, permissions, presets, audit, and audit-learning; check whether `/plugin install andresfrei/playbook` installs in one step, and the owner added "ademas de una opcion playbook-update". 9 other entries touch hooks' MCP details, worktree paths, plugin loading, `/plugin`, `claude -p` exit codes, MCP after compaction, desktop rules, `userConfig`, and `allowedMcpServers`, with no change needed | skill background: done in fix skill-background (skill-background-1); one-step install and playbook-update: work install-update |
+| 2026-12-07 | 2.1.339 (no 2.1.338 heading) | 3: check the README's install section, since `/plugin install <name>@<marketplace>` now installs at user scope at once; check whether an update, not only a new install, loads in open sessions without `/reload-plugins`, recommended in update's step 6, `CLAUDE.md`, `README.md`, and this page; check the shape of `answers` when the owner types on an option, which `dialog-table.sh` may count as "Own words" instead of "First option". 10 other entries touch option previews, imports with trailing punctuation, Stop hooks, subagent model choice, auto mode, local marketplaces, Windows temp paths, worktrees, and HTTP hooks, with no change needed | README install: fix install-scope; reload after update: fix reload-after-update; typed option answers: fix typed-option-answers |
 
 ### Pending
 
