@@ -51,7 +51,7 @@ In a Claude Code session:
 /plugin install playbook@playbook
 ```
 
-The installer asks where to turn it on:
+Typed in a session, `/plugin install playbook@playbook` installs it at user scope, for you in every project on this machine, and loads it in the open session at once. For another scope, install it from the **Discover** tab of `/plugin`, which asks where to turn it on, or from your shell with `--scope`:
 
 | Scope | Who gets it | Where it is recorded |
 |-------|-------------|----------------------|
