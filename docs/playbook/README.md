@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-05, after work install-update. Contradictions: 3 found, 3 resolved.
 
-Next: three fixes from the evaluation of Claude Code 2.1.339 (the row of 2026-12-07 in [technology.md](technology.md)), each checked live first: install-scope, rewrite the README's install section, since `/plugin install <name>@<marketplace>` now installs at user scope at once; reload-after-update, drop or soften `/reload-plugins` after an update if an update now loads in open sessions on its own; typed-option-answers, see how `answers` arrives when the owner types on an option and adjust "First option" and "Own words" in `dialog-table.sh`, with tests.
+Next: none.
 
 ## Pages
 
