@@ -18,6 +18,8 @@
 # rules without the line of ask-to-clear-2, then one line saying not to ask to
 # close and not to tell the person to type /clear (clean-sessions-switch-3).
 # Any other value, or none, changes nothing; a driven session is unchanged.
+# shellcheck disable=SC1091 # lib.sh is sourced at run time.
+. "${CLAUDE_PLUGIN_ROOT}/hooks/lib.sh"
 rules="${CLAUDE_PLUGIN_ROOT}/rules.md"
 # The language comes first and last: the rules, the wiki, the skills and the
 # agents' reports are English, and a single line at the end faded in long
@@ -68,7 +70,7 @@ else
 fi
 # The wiki lives at the root of the repository, also for a session started in
 # one of its folders.
-dir=${CLAUDE_PROJECT_DIR:-.}
+dir=$(project_dir)
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
 readme=$root/docs/playbook/README.md
 if [ -f "$readme" ]; then
