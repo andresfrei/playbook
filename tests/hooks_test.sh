@@ -3,6 +3,8 @@
 # shellcheck disable=SC2015,SC2016
 CLAUDE_PLUGIN_ROOT=$(pwd)/plugins/playbook; export CLAUDE_PLUGIN_ROOT
 hooks=$CLAUDE_PLUGIN_ROOT/hooks
+# The hooks read their input from stdin; a run with no input gets an empty one.
+exec </dev/null
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 failed=0
@@ -309,6 +311,17 @@ esac
 mkdir -p "$repo/packages/x"
 out=$(CLAUDE_PROJECT_DIR=$repo/packages/x sh "$hooks/session-start.sh")
 case $out in *'# The wiki: docs/playbook/README.md'*) ok "session start: from a subfolder" ;; *) bad "session start: from a subfolder" "missing" ;; esac
+
+# After /cd the input's "cwd" is the new folder and CLAUDE_PROJECT_DIR the old.
+start() { printf '{"cwd":"%s","source":"clear"}' "$1" | CLAUDE_PROJECT_DIR=$2 sh "$hooks/session-start.sh"; }
+mkdir -p "$tmp/moved/docs/playbook" && git -C "$tmp/moved" init -q
+printf '# Moved\n\nLast audit: 2026-12-10.\n' > "$tmp/moved/docs/playbook/README.md"
+out=$(start "$tmp/moved" "$repo")
+case $out in *'[x](gone.md)'*) bad "session start: after /cd" "the old wiki" ;; *'# Moved'*) ok "session start: after /cd" ;; *) bad "session start: after /cd" "missing" ;; esac
+out=$(start "$tmp/gone" "$tmp/moved")
+case $out in *'# Moved'*) ok "session start: cwd is no folder, the project's" ;; *) bad "session start: cwd is no folder" "missing" ;; esac
+out=$(printf '{"cwd":"%s"}' "$tmp/moved" | CLAUDE_PROJECT_DIR=$repo sh "$hooks/adopt.sh")
+[ -z "$out" ] && ok "adopt: after /cd" || bad "adopt: after /cd" "$out"
 
 # Adoption: a systemMessage inside a git repository not yet adopted.
 adopt() { CLAUDE_PROJECT_DIR=$1 sh "$hooks/adopt.sh"; }

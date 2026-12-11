@@ -1,6 +1,6 @@
 # shellcheck shell=sh
 # shellcheck disable=SC2154 # $command is set by the hook that sources this.
-# Shared by the PreToolUse hooks; sourced, not run. Reads the hook's JSON
+# Shared by the SessionStart and PreToolUse hooks; sourced, not run. Reads the hook's JSON
 # input once into $input.
 input=$(cat)
 
@@ -25,6 +25,15 @@ field() {
       }
       print out
     }'
+}
+
+# project_dir: the folder the session works in. The input's "cwd" follows
+# Claude, while CLAUDE_PROJECT_DIR keeps the folder the session started in after
+# /cd (session-cwd-1), so it is used only when "cwd" is missing or no folder.
+project_dir() {
+  folder=$(field cwd)
+  [ -d "$folder" ] || folder=${CLAUDE_PROJECT_DIR:-.}
+  printf '%s\n' "$folder"
 }
 
 # has <program> <word>...: whether one of the simple commands in $command runs

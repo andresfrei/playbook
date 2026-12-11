@@ -3,7 +3,9 @@
 # project has no playbook wiki, or its wiki has no line "Last audit:". The
 # message goes out as a systemMessage, which the person sees, and as context
 # for Claude. Outside a git repository it prints nothing.
-dir=${CLAUDE_PROJECT_DIR:-.}
+# shellcheck disable=SC1091 # lib.sh is sourced at run time.
+. "${CLAUDE_PLUGIN_ROOT}/hooks/lib.sh"
+dir=$(project_dir)
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
 readme=$root/docs/playbook/README.md
 if [ ! -f "$readme" ]; then
