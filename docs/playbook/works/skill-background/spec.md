@@ -2,6 +2,8 @@
 
 Status: Accepted (skill-background-1)
 
+Learned: 2026-12-13
+
 Delivery: one branch and one pull request per work (delivery-versioning-2).
 
 ## What and why

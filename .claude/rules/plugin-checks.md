@@ -9,4 +9,4 @@ paths:
 
 - The live check of a skill that reads `docs/playbook/works/` includes a work in the format before `basics` (no `spec.md`) and a spec with no `Status:` line, as this repository holds both.
 - A script that derives a path from the project's folder is also run with the plugin installed from its marketplace, from Claude Code's plugin cache.
-- An instruction meant to make Claude call a tool lives in a skill's rules and steps, not only in `rules.md`, and its live check runs at least three sessions and counts how many call the tool (memory-search-8).
+- An instruction meant to make Claude call a tool lives in a skill's rules and steps, not only in `rules.md`, and its live check runs at least three sessions and counts how many call the tool (memory-search-8). The same live check, three sessions counted, holds for any instruction meant to make Claude do or avoid something, such as saving to a memory tool (memory-scope-8, subagent-learning-8, audit-2026-12-13-8).

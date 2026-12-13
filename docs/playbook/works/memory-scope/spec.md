@@ -2,6 +2,8 @@
 
 Status: Accepted (memory-scope-10)
 
+Learned: 2026-12-13
+
 Delivery: one branch and one pull request per work (delivery-versioning-2).
 
 ## What and why
