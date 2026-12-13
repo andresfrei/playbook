@@ -11,7 +11,7 @@
 
 - Playbook is a Claude Code plugin: it defines each change with the owner before code, records decisions in the owner's words, and proposes rules from repeated mistakes.
 - Install: `/plugin marketplace add andresfrei/playbook`, then `/plugin install playbook@playbook`. It needs Claude Code 2.1.337 or later.
-- Commands: `/playbook:define`, `/playbook:close`, `/playbook:audit`, `/playbook:audit-learning`, `/playbook:release`, `/playbook:update`, `/playbook:permissions`, `/playbook:presets`.
+- Commands: `/playbook:define`, `/playbook:close`, `/playbook:audit`, `/playbook:audit-learning`, `/playbook:release`, `/playbook:update`, `/playbook:suggest`, `/playbook:permissions`, `/playbook:presets`.
 - It writes `docs/playbook/` in the project, and lines it proposes for `CLAUDE.md`, `.claude/rules/`, or a skill, which the owner accepts or not. On the owner's yes, `permissions` writes permission rules to the project's `.claude/settings.json` and attribution to `~/.claude/settings.json`; `presets` keeps presets and their registry in `~/.claude/playbook/`, and applying one writes its rules to `.claude/settings.json` and copies its skills and agents into `.claude/skills/` and `.claude/agents/`.
 - The source is `plugins/playbook/`. Each piece has a page in [docs/reference/README.md](docs/reference/README.md).
 
@@ -61,7 +61,7 @@ Typed in a session, `/plugin install playbook@playbook` installs it at user scop
 
 From your shell, `claude plugin install playbook --marketplace andresfrei/playbook` adds the marketplace and installs it in one command; once the marketplace is added, `claude plugin install playbook@playbook` does the same. Either installs it for you in every project; add `--scope project` or `--scope local` to choose another.
 
-The `/playbook:permissions` wizard, `/playbook:presets`, and the reading of answered dialogs in `/playbook:audit-learning` need `jq` on your PATH.
+The `/playbook:permissions` wizard, `/playbook:presets`, and the reading of answered dialogs in `/playbook:audit-learning` need `jq` on your PATH. GitHub's `gh`, signed in, is optional: `/playbook:update` and the version check of `/playbook:audit` read the latest release with it, and `/playbook:suggest` sends with it; without it, `update` stops, `audit` goes on, and `suggest` gives you a link.
 
 Then start a new session in your project and run [`/playbook:audit`](docs/reference/audit.md). On its first run it adopts the project: it reads the documentation and rules the project already has, proposes how to order them, builds the wiki in `docs/playbook/`, cleans `CLAUDE.md`, and checks the repository's tools, asking you each choice. It starts from a clean git tree, so all it changes is one diff. Until a project is adopted, each session in its git repository recommends it ([adopt](docs/reference/adopt.md)).
 
