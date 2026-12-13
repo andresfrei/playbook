@@ -1,0 +1,7 @@
+- A live check that counts sessions which "do not call" a tool passes on a session that stopped early; the criterion must require the session to reach a named point, such as the acceptance text.
+- `claude -p` has no `AskUserQuestion` and denies Edit and Bash without `--permission-mode` or `--allowedTools`, so a live check of `define` stops at its first question or write unless the command names them (`technology.md` line 49, `question-dialog/spec.md` line 18).
+- `.claude/rules/plugin-checks.md` asks for three counted sessions for every instruction meant to make Claude do or avoid something, and for an old-format work and a spec with no `Status:` line in the live check of any skill that reads `docs/playbook/works/`; a spec's checks are read against that file too.
+- The line `Versioning:` of `technology.md` names rules, skills, the README text, and an existing hook or script as PATCH; a change to an existing agent is not named.
+- `define` searches the works' `decisions.md` before each question but not the wiki's shared pages, so nothing in `define` catches a spec that contradicts `technology.md` or `product.md`.
+- When `define` runs the reviewer the work is not yet the open work in `docs/playbook/README.md` (step 11 sets it), so the brief must name the work for the "Learned" heading to point at the work's `learned.md`.
+- The brief used for this spec review held two cases the spec's five points lack: a check that cannot work as written, and a unit that needs something no unit builds.
