@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-05, after work install-update. Contradictions: 3 found, 3 resolved.
 
-Open work: [memory-scope](works/memory-scope/spec.md), playbook decides what goes to the memory (issue #128). Next unit: close-no-decisions; memory-rule changes other files and can be built at the same time.
+Open work: [memory-scope](works/memory-scope/spec.md), playbook decides what goes to the memory (issue #128). Next unit: memory-rule.
 
 ## Pages
 

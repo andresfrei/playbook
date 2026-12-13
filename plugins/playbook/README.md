@@ -25,7 +25,7 @@ A launcher that drives a session, with no person at its terminal, marks it with 
 
 ## Memory
 
-Playbook uses a memory search tool when one is present: `define` searches it before interviewing you about a change, and `close` saves each decision of a finished work to it, and each learned line it sorts as "what happened and the cause found" (subagent-learning-2), so decisions can be found from other repositories too. `decisions.md` stays the source of truth. It needs no setting. To turn it off, disable or uninstall that MCP server, also per project from `/mcp` (memory-search-2).
+Playbook uses a memory search tool when one is present: `define` searches it before interviewing you about a change, and `close` saves to it only each learned line it sorts as "what happened and the cause found". Decisions are not saved to the memory; they live only in `decisions.md` (memory-scope-7). It needs no setting. To turn it off, disable or uninstall that MCP server, also per project from `/mcp` (memory-search-2).
 
 ## Data it keeps
 
