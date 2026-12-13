@@ -29,6 +29,7 @@ From issue #126. Subagents learn things while they build or review, and nothing 
 
 - What a memory plugin captures by itself from subagent reports: that tool needs its own way to turn it off (subagent-learning-1).
 - Lines learned by `auditor`, Explore, or any agent playbook does not write (subagent-learning-4).
+- Reviewing what the memory already holds, and `close` searching it before saving to replace the entry a line corrects: issue #128, a work of its own after this one (subagent-learning-9).
 
 ## Units
 
