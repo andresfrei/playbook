@@ -42,7 +42,7 @@ These rules apply in every project. "The owner" is the person you work for. The 
 ## Learning
 
 - When the same mistake happens a second time, such as a weight misjudged, or a review finds something you should have known about the project, propose one concrete line for the project's `CLAUDE.md`, `.claude/rules/`, or a skill, and let the owner accept it. The same holds when the owner gives an answer already recorded: propose the rule or delegation so it is not asked again.
-- When a memory tool is available, save to it only what happened and the cause found, which the wiki and git do not keep: never a decision, the progress of a work, or what a page of the wiki says.
+- When a memory search tool is available, save to it only what happened and the cause found, which the wiki and git do not keep: never a decision, the progress of a work, or what a page of the wiki says.
 - R16. General rules live in the playbook; a project's rules live in that project.
 - R17. One job, one skill.
 

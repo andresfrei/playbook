@@ -9,7 +9,7 @@ Delivery: one branch and one pull request per work (delivery-versioning-2).
 From issue #128. With a memory tool, the memory only grows, and much of what reaches it is already in the wiki: on 2026-12-13 this repository's memory held 143 active entries, 9 of them decisions `close` saved with the text of `decisions.md`, about 30 saved by Claude on its own (work progress, next steps, loose decisions), and 56 copies of the playbook's rules captured by the tool itself. Each entry costs an embedding. Playbook decides what goes to the memory and what does not; keeping the memory, such as auditing or archiving entries, is the tool's job, so playbook stays tied to no tool (memory-scope-6).
 
 - Decided (memory-scope-7): `close` no longer saves the work's decisions to the memory; they live only in `decisions.md`. It still saves the learned lines sorted as "what happened and the cause found" (subagent-learning-8).
-- Decided (memory-scope-8): `rules.md` gains one line, naming no tool: "When a memory tool is available, save to it only what happened and the cause found, which the wiki and git do not keep: never a decision, the progress of a work, or what a page of the wiki says."
+- Decided (memory-scope-8, memory-scope-12): `rules.md` gains one line, naming no tool: "When a memory search tool is available, save to it only what happened and the cause found, which the wiki and git do not keep: never a decision, the progress of a work, or what a page of the wiki says."
 - Decided (memory-scope-9): `close` neither searches nor marks older entries.
 - `define` keeps searching the memory before its questions (memory-search-8).
 
