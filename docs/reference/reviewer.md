@@ -15,7 +15,7 @@ The agent `reviewer` is a read-only second reader of a change: it checks the cha
 ## What it writes
 
 - Nothing: it changes no file.
-- It reports only gaps that affect correctness: a requirement not met, a case that fails, data lost, a security hole, a broken interface. For each, the file and line, the failing case (input or state, then the wrong result), and how sure it is. It skips style. When nothing affects correctness, it says "no findings".
+- It reports only gaps that affect correctness: a requirement not met, a case that fails, data lost, a security hole, a broken interface. For each, the file and line, the failing case (input or state, then the wrong result), and how sure it is. It skips style. When nothing affects correctness, it says "no findings". It ends with a list "Learned" naming the work's `learned.md`, or `docs/playbook/learned.md` with no open work, which the main session writes and [close](close.md) sorts, or "Learned: none" (subagent-learning-4, subagent-learning-5).
 
 ## What it asks the owner
 

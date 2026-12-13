@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-05, after work install-update. Contradictions: 3 found, 3 resolved.
 
-Next: close the work [subagent-learning](works/subagent-learning/spec.md) with `/playbook:close`; both units are built and their live checks passed. After it, define issue #128 (subagent-learning-9).
+Next: define issue #128, a `memory` part of `audit` (subagent-learning-9).
 
 ## Pages
 
