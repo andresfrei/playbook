@@ -12,9 +12,9 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-Last audit: 2026-12-05, after work install-update. Contradictions: 3 found, 3 resolved.
+Last audit: 2026-12-13, after work memory-scope. Contradictions: 3 found, 3 resolved.
 
-Next: define issue #128, a `memory` part of `audit` (subagent-learning-9).
+Open work: none.
 
 ## Pages
 

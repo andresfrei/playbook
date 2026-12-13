@@ -32,9 +32,9 @@ What is decided about the product is in [docs/playbook/](docs/playbook/README.md
 
 The plugin declares its version in its manifest, `plugins/playbook/.claude-plugin/plugin.json`, with [Semantic Versioning](https://semver.org/). Only the owner changes it, when a release is made, and tags that commit `v<version>`:
 
-- **MAJOR**: a change that breaks an existing installation, such as removing or renaming a skill, a command, or an agent.
-- **MINOR**: something new that breaks nothing, such as a new skill or a new rule.
-- **PATCH**: a fix to text or behaviour.
+- **MAJOR**: a change that breaks an existing installation.
+- **MINOR**: a new skill, agent, hook, or script; removing or renaming a skill is MINOR, not MAJOR.
+- **PATCH**: a change only to rules, skills, the README text of the plugin, or the behaviour of an existing hook or script.
 
 Then create the release on GitHub for that tag, titled `playbook <version>`, with notes on what changed and, for a MAJOR version, how to move from the one before. A tag alone is not listed under "Releases":
 
