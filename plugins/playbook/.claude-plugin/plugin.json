@@ -5,6 +5,7 @@
   "author": {
     "name": "Andres Frei"
   },
+  "repository": "https://github.com/andresfrei/playbook",
   "engines": {
     "claude-code": ">=2.1.337"
   },

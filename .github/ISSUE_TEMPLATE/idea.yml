@@ -1,17 +1,45 @@
 name: Idea
 description: Propose a change to a rule, a skill, or an agent.
+title: "Idea: "
 labels: [idea]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Put no code, paths, names, or data of your own project in this issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The concrete case.
+    validations:
+      required: true
+  - type: textarea
+    id: piece
+    attributes:
+      label: The piece of playbook it is about
+      description: A rule, skill, hook, or agent, quoted.
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
-      label: What problem it solves
-      description: The situation where the current rules or skills fall short.
+      label: Why it is a problem
+      description: What it cost.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: What you propose
+      label: What you propose and what it solves
     validations:
-      required: false
+      required: true
+  - type: checkboxes
+    id: before-sending
+    attributes:
+      label: Before sending
+      options:
+        - label: It holds for any project, not only mine.
+          required: true
+        - label: It is one subject.
+          required: true

@@ -27,6 +27,10 @@ A launcher that drives a session, with no person at its terminal, marks it with 
 
 Playbook uses a memory search tool when one is present: `define` searches it before interviewing you about a change, and `close` saves to it only each learned line it sorts as "what happened and the cause found". Decisions are not saved to the memory; they live only in `decisions.md` (memory-scope-7). It needs no setting. To turn it off, disable or uninstall that MCP server, also per project from `/mcp` (memory-search-2).
 
+## Suggestions
+
+`/playbook:suggest` sends a suggestion or a bug about playbook to its repository as a GitHub issue, only when you ask for it. Nothing of your project goes in it, no code, paths, names, or data, and nothing is sent without your yes to the full text, shown with a translation into your language.
+
 ## Data it keeps
 
 The plugin keeps one line per answered dialog, with the question and answer text of every project, in `~/.claude/plugins/data/<id>/dialogs.jsonl` on your machine, never in a repository. `claude plugin uninstall` deletes that folder unless you pass `--keep-data`.

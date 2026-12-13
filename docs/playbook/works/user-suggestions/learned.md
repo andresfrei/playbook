@@ -1,0 +1,2 @@
+- `tests/suggest_test.sh` matches the skill's headings written in backticks, so a heading reworded or moved out of its backticks in `SKILL.md` fails the test.
+- The `reference_test.sh` check needs a page in `docs/reference/` and a link in its README for each new skill, so a new skill fails until both exist.

@@ -1,24 +1,58 @@
 name: Bug
 description: Something does not work as described.
+title: "Bug: "
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Put no code, paths, names, or data of your own project in this issue.
   - type: textarea
     id: what-happened
     attributes:
       label: What happened
-      description: What you did and what you saw. Include exact error text.
+      description: The concrete case. Include the exact error text.
     validations:
       required: true
   - type: textarea
-    id: expected
+    id: piece
     attributes:
-      label: What you expected
+      label: The piece of playbook it is about
+      description: A rule, skill, hook, or agent, quoted.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Why it is a problem
+      description: What it cost.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose and what it solves
     validations:
       required: true
   - type: input
-    id: tool
+    id: playbook-version
     attributes:
-      label: Tool and version
-      placeholder: Claude Code 2.x
+      label: Playbook version
     validations:
       required: true
+  - type: input
+    id: claude-version
+    attributes:
+      label: Claude Code version
+      placeholder: Output of claude --version
+    validations:
+      required: true
+  - type: checkboxes
+    id: before-sending
+    attributes:
+      label: Before sending
+      options:
+        - label: It holds for any project, not only mine.
+          required: true
+        - label: It is one subject.
+          required: true
