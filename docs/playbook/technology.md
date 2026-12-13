@@ -32,7 +32,7 @@ The product is not listed in Anthropic's plugin directory, which accepts command
 
 The project skill `.claude/skills/evaluate-cli-releases/` reads and writes this section when the owner asks to evaluate Claude Code (claude-code-versions-5).
 
-Last version evaluated: 2.1.345
+Last version evaluated: 2.1.346
 
 | Date | Versions read | Proposals | Where each went |
 |------|---------------|-----------|-----------------|
@@ -49,6 +49,7 @@ Last version evaluated: 2.1.345
 | 2026-12-08 | 2.1.340 | 1: check whether accept edits mode, which now asks before every `mv`, stops `settings-write.sh` and `presets.sh`, whose writes end in `mv`. 3 other entries touch hooks that change input, HTTP and SessionStart hooks, and the 64 KB frontmatter limit, with no change needed | `mv` in scripts: dropped after the live check of 2026-12-08: in `claude -p --permission-mode acceptEdits --allowedTools "Bash(sh *)"` in a throwaway repository, `sh settings-write.sh rule ...` exited 0 and wrote the rule, while a bare `mv a.txt b.txt` was denied with "This command requires approval"; only the outer `sh` command is checked |
 | 2026-12-09 | 2.1.341 | None: the sandbox now hides saved logins by default, but `gh`, which `update` and `audit` run, keeps its own (sandboxing: "Credentials for npm, the GitHub CLI, Git over HTTPS, Docker, and Kubernetes stay readable"). 18 other entries touch settings edits, `claude -p`, plugin loading and installs, the `sonnet` alias, hooks, worktrees, folder trust, and questions, with no change needed | |
 | 2026-12-10 | 2.1.345 (no 2.1.342 to 2.1.344 headings) | 1: check whether the fix of `$CLAUDE_PROJECT_DIR` after `/cd`, which names only hooks in a project's settings, reaches plugin hooks. 10 other entries touch auto memory, saved skills, `/model` in VS Code, hook input, questions, auto mode, `async` hooks, plan mode, and `/changelog`, with no change needed | `/cd`: it does not reach them; done in work session-cwd (session-cwd-1) |
+| 2026-12-13 | 2.1.346 | 1: check whether the new warning of `claude plugin uninstall`, when a plugin's saved options or secrets may not have been deleted, calls for a line about `language` and `clean_sessions` next to the README's sentence on uninstall. 11 other entries touch auto mode and hook scripts, `AGENTS.md` after `/cd`, `UserPromptSubmit`, `context: fork`, `claude -p` exit codes, Monitor in subagents, `cp` and `sed` prompts, built-in command names, `bin/` in validate, and marketplace errors, with no change needed | uninstall warning: dropped after the live check of 2026-12-13: a throwaway plugin with one plain and one `sensitive` option, both set with `claude plugin configure --values-stdin`, was uninstalled with `✔ Successfully uninstalled plugin` and no warning, and its options were gone from `~/.claude/settings.json`; the warning shows only when deleting them fails |
 
 ### Pending
 
