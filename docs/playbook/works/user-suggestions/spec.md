@@ -2,6 +2,8 @@
 
 Status: Accepted (user-suggestions-9)
 
+Learned: 2026-12-13
+
 Delivery: one branch and one pull request per work (delivery-versioning-2).
 
 ## What and why
