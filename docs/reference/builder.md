@@ -20,7 +20,7 @@ The agent `builder` builds one unit of an accepted spec from a brief. It runs on
 
 ## What it asks the owner
 
-- Nothing. It reports in a few lines: the files changed, the check's command and result, and anything the spec leaves open. It reports no result it did not run.
+- Nothing. It reports in a few lines: the files changed, the check's command and result, and anything the spec leaves open. It reports no result it did not run. It ends with a list "Learned" naming the work's `learned.md`, which the main session writes and [close](close.md) sorts, or "Learned: none" (subagent-learning-3, subagent-learning-4).
 
 ## Connects to
 

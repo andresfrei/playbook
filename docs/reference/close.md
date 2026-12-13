@@ -12,12 +12,14 @@ The skill `/playbook:close` closes a work, or a unit of it, once it is built: it
 - The work's `spec.md`, including its line `Delivery:`, and the check it names.
 - For a risky change (stored data, security, an interface others use, concurrency, delivery, untested code), the diff, which it writes to a file for [reviewer](reviewer.md).
 - The mistakes and corrections of the work, and its `decisions.md`.
+- The work's `learned.md` and `docs/playbook/learned.md`, the lines the agents [builder](builder.md) and [reviewer](reviewer.md) learned (subagent-learning-6).
 - `docs/playbook/README.md` (the line "Last audit") and `docs/playbook/technology.md` (the line `Versioning:`).
 
 ## What it writes
 
 - Fixes for each reviewer finding that breaks the spec or a recorded decision.
 - Each line the owner accepts: in the project's `CLAUDE.md`, in `.claude/rules/<topic>.md` with `paths:`, or in a skill's gotchas.
+- The reviewer's learned lines into the work's `learned.md`; then each learned line in its place (a shared page, `decisions.md`, a rule, the memory search tool, or nowhere), and both `learned.md` files emptied (subagent-learning-2, subagent-learning-7).
 - For a unit: the unit marked done in `spec.md`, and the next unit in the line "Open work" of `docs/playbook/README.md`.
 - For the whole work: what it decided, written into the shared pages (`product.md`, `technology.md`, `skills.md`, `design.md`) with each statement citing its decision; the open work cleared; "Replaced by <ID>" on each replaced decision, with the shared pages' citations moved to the new one.
 - It runs the [wiki](wiki.md) check and fixes what it lists.
@@ -26,6 +28,7 @@ The skill `/playbook:close` closes a work, or a unit of it, once it is built: it
 
 - One question at a time, with a recommendation.
 - Each proposed line for the project's rules, accepted or not.
+- One table of the learned lines, each with its place, accepted in one dialog or with some rows changed (subagent-learning-7).
 - Each contradiction it finds between a shared page and the decisions.
 - After a unit, whether to close the session here and continue in a clean one.
 - For a whole work: whether to run [audit](audit.md) (when works closed since the last audit, there is none, or it found a contradiction), whether to run [audit-learning](audit-learning.md), and whether the work needs a new version, which it recommends as MAJOR, MINOR, or PATCH with the number. It recommends none when `Versioning:` says never. On a yes it runs [release](release.md).
