@@ -1,8 +1,9 @@
 #!/bin/sh
 # Tests that plugin.json names the plugin's repository, that every input and
 # textarea label of the issue templates is a heading of the skill suggest,
-# written there in backticks as "### <label>", and that no template or link
-# carries labels= (user-suggestions-4, -6, -9).
+# written there in backticks as "### <label>", that no template or link
+# carries labels=, and that the skill passes no label flag and no title typed
+# into the command (user-suggestions-4, -6, -7, -9).
 # Run from the repository root. PLUGIN, TEMPLATES, and SKILL override the inputs.
 PLUGIN=${PLUGIN:-plugins/playbook/.claude-plugin/plugin.json}
 TEMPLATES=${TEMPLATES:-.github/ISSUE_TEMPLATE}
@@ -21,6 +22,8 @@ problems() {
     grep -q 'labels=' "$f" && printf 'labels= in %s.yml\n' "$t"
   done
   grep -q 'labels=' "$SKILL" 2>/dev/null && echo 'labels= in the skill'
+  grep -q -e '--label' "$SKILL" 2>/dev/null && echo 'a label flag in the skill'
+  grep -q -e "--title [\"']<" "$SKILL" 2>/dev/null && echo 'the title typed into the command in the skill'
 }
 
 failed=0
@@ -50,5 +53,11 @@ selftest labels-in-template 'labels= in bug.yml'
 cp "$TEMPLATES/bug.yml" "$tmp/t/bug.yml"
 echo 'issues/new?labels=bug' >> "$tmp/SKILL.md"
 selftest labels-in-skill 'labels= in the skill'
+cp "$SKILL" "$tmp/SKILL.md"
+echo 'gh issue create --label bug' >> "$tmp/SKILL.md"
+selftest label-flag-in-skill 'a label flag in the skill'
+cp "$SKILL" "$tmp/SKILL.md"
+echo 'gh issue create --title "<title>"' >> "$tmp/SKILL.md"
+selftest title-typed 'the title typed into the command in the skill'
 
 exit $failed

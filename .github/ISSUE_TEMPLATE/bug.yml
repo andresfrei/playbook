@@ -11,7 +11,7 @@ body:
     id: what-happened
     attributes:
       label: What happened
-      description: The concrete case. Include the exact error text.
+      description: The concrete case. Include the exact error text, with your project's paths and names replaced by placeholders.
     validations:
       required: true
   - type: textarea
