@@ -21,3 +21,4 @@
 - When a decision removes a piece, a tool, or a path, run `git grep` for its name and update or delete each mention outside `docs/playbook/works/` in the same commit.
 - The lines of open ideas in the project's `MEMORY.md` stay; the audit does not ask about them (audit-2026-11-24-19, audit-2026-11-25-4).
 - A rare loss in the plugin's files on the owner's machine when two sessions write at the same moment is accepted when the fix would change how they are stored: record it as a decision and the code's comment, do not ask (presets-10, dialog-learning-8, dialog-learning-9).
+- A finding of the reviewer at close about a rare case, whose recommendation is to leave it as it is because the fix costs more than the case, is left: record it as a decision and report it, do not ask, unless it breaks the spec or a recorded decision (spec-review-5, dialog-learning-8, review-5-8-6, audit-2026-12-13-17).
