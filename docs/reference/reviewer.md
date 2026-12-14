@@ -1,11 +1,11 @@
 # reviewer
 
-The agent `reviewer` is a read-only second reader of a change: it checks the change against its spec from a context that did not write it.
+The agent `reviewer` is a read-only second reader of a change or of a spec: it checks the change against its spec, or the spec against the decisions and the code, from a context that did not write it.
 
 ## When it runs
 
 - On a risky change before delivery: stored data, security, an interface others use, concurrency, delivery, or untested code. [close](close.md) runs it for a risky change, The rules ask for it on a risky change (R20).
-- On a risky spec with no diff, before its acceptance (spec-review-1).
+- On a risky spec with no diff, before its acceptance: [define](define.md) runs it once, after writing the spec (spec-review-1, spec-review-4).
 - Its tools are Read, Glob, and Grep. It opens no documentation on the web (spec-review-2).
 
 ## What it reads
@@ -27,7 +27,8 @@ The agent `reviewer` is a read-only second reader of a change: it checks the cha
 
 ## Connects to
 
-- [close](close.md), which runs it and shows its findings.
+- [close](close.md), which runs it on a risky change and shows its findings.
+- [define](define.md), which runs it on a risky spec and shows its findings.
 - [builder](builder.md), whose work it may read, and [build-mode](build-mode.md).
 - [rules](rules.md).
 

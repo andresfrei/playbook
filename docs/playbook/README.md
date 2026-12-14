@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-13, after work user-suggestions. Contradictions: 2 found, 2 resolved.
 
-Open work: [spec-review](works/spec-review/spec.md), a second reading of a risky spec. Next: unit `define-review`.
+Open work: [spec-review](works/spec-review/spec.md), a second reading of a risky spec. Next: `/playbook:close`.
 
 ## Pages
 
