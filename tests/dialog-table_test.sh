@@ -118,6 +118,33 @@ mkdir -p "$tmp/h"
 out=$(CLAUDE_PLUGIN_DATA=$tmp/h sh "$script" /u/app 2>/dev/null)
 has "subfolders and worktrees count as one project" "| Session | 4 | 100% | 2 |"
 
+# A container (a folder with no .git) absorbs nothing; a folder with .git (a directory
+# or a file, as a worktree has) or one gone from the disk absorbs what is under it.
+mkdir -p "$tmp/c/app/.git" "$tmp/c/app/web" "$tmp/c/lib" "$tmp/sp ace/proj"
+printf 'gitdir: x\n' > "$tmp/c/lib/.git"
+cdir=$tmp/cd
+mkdir -p "$cdir"
+cwds() { # cwds FILE CWD...: one Session line per cwd
+  cf=$1; shift; cn=0; : > "$cf"
+  for cw in "$@"; do
+    cn=$((cn + 1))
+    line 2026-11-01T01:00:00Z "" "$cw" "c$cn" "$(q 'Go on?' Session Yes No)" '"Go on?":"Yes"' >> "$cf"
+  done
+}
+mkdir -p "$cdir/a" "$cdir/b" "$cdir/d" "$cdir/e"
+cwds "$cdir/a/dialogs.jsonl" "$tmp/c" "$tmp/c/app" "$tmp/c/app/web" "$tmp/c/lib" "$tmp/c/gone" "$tmp/c/gone/x"
+out=$(CLAUDE_PLUGIN_DATA=$cdir/a sh "$script" "$tmp/c" 2>/dev/null)
+has "a container counts itself; projects absorb their subfolders" "| Session | 6 | 100% | 4 |"
+cwds "$cdir/b/dialogs.jsonl" "$tmp/c/app" "$tmp/c/app/web" "$tmp/c/lib" "$tmp/c/gone" "$tmp/c/gone/x"
+out=$(CLAUDE_PLUGIN_DATA=$cdir/b sh "$script" "$tmp/c" 2>/dev/null)
+has "without the container the count is 3" "| Session | 5 | 100% | 3 |"
+cwds "$cdir/d/dialogs.jsonl" "$tmp/c" "$tmp/c/app"
+out=$(CLAUDE_PLUGIN_DATA=$cdir/d sh "$script" "$tmp/c" 2>/dev/null)
+has "a container and one project under it are 2" "| Session | 2 | 100% | 2 |"
+cwds "$cdir/e/dialogs.jsonl" "$tmp/sp ace" "$tmp/sp ace/proj"
+out=$(CLAUDE_PLUGIN_DATA=$cdir/e sh "$script" "$tmp" 2>/dev/null)
+has "a container with a space in its name absorbs nothing" "| Session | 2 | 100% | 2 |"
+
 # A multiSelect whose chosen label holds a comma is made of labels, not own words.
 k=$tmp/k/dialogs.jsonl
 mkdir -p "$tmp/k"

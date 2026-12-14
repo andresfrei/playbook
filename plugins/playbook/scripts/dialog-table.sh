@@ -34,8 +34,12 @@
 #      | Type | Asked | First option | Projects |
 #      the fourteen types in order, then untyped; rows with Asked > 0 only;
 #      First option is a rounded percent; Projects counts the distinct cwd
-#      values that are under no other cwd of the row, so a subfolder or a
-#      worktree inside a project is that project.
+#      values of the row that are under no other cwd of the row that is not a
+#      container, so a subfolder or a worktree inside a project is that project.
+#      A container is a cwd that exists as a folder and holds no .git entry
+#      (such as /home/me or /home/me/dev, that hold many projects): it absorbs
+#      nothing and counts as one itself. A cwd with .git, or one gone from the
+#      disk, absorbs the cwd values under it.
 #      The counts cover every project in the file.
 #   2. "Own-words answers in PROJECT_DIR: N"
 #   3. "Departures in PROJECT_DIR" (PROJECT_DIR only, in time order), each:
@@ -45,6 +49,9 @@
 #   4. When any question of any project is untyped: "Untyped questions", then a
 #      fenced block of JSON lines {id, question, header, options, answer}, one per
 #      untyped question, for the subagent to classify into TYPES_FILE.
+#
+# The script reads the disk only to test those folders; it writes nothing outside
+# its temporary folder.
 #
 # Errors go to stderr with exit 1: no jq, CLAUDE_PLUGIN_DATA unset, no
 # dialogs.jsonl, no PROJECT_DIR, or an unreadable TYPES_FILE.
@@ -70,7 +77,14 @@ fi
 
 jq -R -c 'fromjson? // empty | select(type == "object")' "$file" > "$tmp/lines" 2>/dev/null
 
-jq -r -s --arg dir "$dir" --slurpfile typed "$tmp/types" '
+# Containers: cwd values that exist as folders and hold no .git entry, as JSON strings.
+: > "$tmp/containers.raw"
+jq -r '.input.cwd? | strings' "$tmp/lines" 2>/dev/null | sort -u | while IFS= read -r c; do
+  if [ -d "$c" ] && [ ! -e "$c/.git" ]; then printf '%s\n' "$c" >> "$tmp/containers.raw"; fi
+done
+jq -R '.' "$tmp/containers.raw" > "$tmp/containers" 2>/dev/null
+
+jq -r -s --arg dir "$dir" --slurpfile typed "$tmp/types" --slurpfile cont "$tmp/containers" '
   ["Session","Accept","Delivery","Load","Record","Finding","Remote","Setup",
    "Product","Technical","Design","Scope","Problem","Clarify"] as $words
   | {"Sesión":"Session","Aceptar":"Accept","Entrega":"Delivery","Carga":"Load",
@@ -116,7 +130,7 @@ jq -r -s --arg dir "$dir" --slurpfile typed "$tmp/types" '
     ( $order[] as $t
       | [$rows[] | select(.type == $t)] as $r
       | select(($r | length) > 0)
-      | "| \($t) | \($r | length) | \((($r | map(select(.first)) | length) * 100 / ($r | length) + 0.5 | floor))% | \($r | map(.cwd) | unique | . as $c | map(select(. as $x | $c | any(. as $p | $p != $x and ($x | startswith($p + "/"))) | not)) | length) |" ),
+      | "| \($t) | \($r | length) | \((($r | map(select(.first)) | length) * 100 / ($r | length) + 0.5 | floor))% | \($r | map(.cwd) | unique | . as $c | map(select(. as $x | $c | any(. as $p | $p != $x and ($x | startswith($p + "/")) and ($p | IN($cont[]) | not)) | not)) | length) |" ),
     "",
     "Own-words answers in \($dir): \([$rows[] | select(.in and .own)] | length)",
     "",
