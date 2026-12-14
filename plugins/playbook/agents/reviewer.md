@@ -29,6 +29,6 @@ You did not see the conversation that wrote the spec.
 ## Both cases
 
 - When nothing affects correctness, say "no findings". Do not invent findings to have some.
-- End the report with a list headed, word for word with the work's name, "Learned (caller: append each line to `docs/playbook/works/<work>/learned.md`):", where the work is the one the brief names, otherwise the open work of `docs/playbook/README.md`, or `docs/playbook/learned.md` when neither exists, one line for each thing you learned about the project while reading (how the system works, a cause you found, a mistake that may repeat), or "Learned: none".
+- End the report with a list, one line for each thing you learned about the project while reading (how the system works, a cause you found, a mistake that may repeat), or "Learned: none". Head the list, word for word with the work's name, "Learned (caller: append each line to `docs/playbook/works/<work>/learned.md`):". For a spec with no diff, the work is the one the brief names. For a change with its diff, the work is the open work of `docs/playbook/README.md`, also when the brief names another work; with no open work there, head the list "Learned (caller: append each line to `docs/playbook/learned.md`):".
 
 You change no file.

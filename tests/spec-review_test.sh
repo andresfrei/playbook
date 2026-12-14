@@ -1,6 +1,6 @@
 #!/bin/sh
 # Tests that the agent reviewer keeps the line "tools: Read, Glob, Grep"
-# exactly, so it stays read-only and opens no documentation on the web
+# exactly in its frontmatter, so it stays read-only and opens no documentation on the web
 # (spec-review-2), and that the skill define names the agent reviewer
 # (spec-review-1).
 # Run from the repository root. AGENT and SKILL override the inputs.
@@ -10,7 +10,7 @@ MENTION="agent \`reviewer\`"
 
 # problems: prints one line per check that fails.
 problems() {
-  grep -qx 'tools: Read, Glob, Grep' "$AGENT" 2>/dev/null || echo 'the line "tools: Read, Glob, Grep" of the agent is missing or changed'
+  awk '/^---$/{n++; next} n==1' "$AGENT" 2>/dev/null | grep -qx 'tools: Read, Glob, Grep' || echo 'the line "tools: Read, Glob, Grep" of the agent is missing or changed'
   grep -qF "$MENTION" "$SKILL" 2>/dev/null || echo 'the skill define does not name the agent reviewer'
 }
 
@@ -30,6 +30,8 @@ selftest() {
 }
 sed 's/^tools: .*/&, WebFetch/' "$AGENT" > "$tmp/agent.md"
 selftest tool-added 'tools: Read, Glob, Grep'
+{ sed 's/^tools: .*/&, WebFetch/' "$AGENT"; echo 'tools: Read, Glob, Grep'; } > "$tmp/agent.md"
+selftest tools-line-only-in-body 'tools: Read, Glob, Grep'
 grep -v '^tools:' "$AGENT" > "$tmp/agent.md"
 selftest tools-line-removed 'tools: Read, Glob, Grep'
 cp "$AGENT" "$tmp/agent.md"
