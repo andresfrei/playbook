@@ -21,6 +21,7 @@ Do not use it to update Claude Code, to answer how a Claude Code feature works, 
 
 - Claude Code skips version numbers, such as 2.1.324: compare the recorded version with the changelog's headings, never by counting.
 - `awk` prints the whole changelog when the recorded heading is missing, and a shell variable does not survive between calls: run step 3 as one call and print the file it writes.
+- The `awk` of step 3 reads the version with `$NF`, never with a `$` and a digit: Claude Code replaces a `$` and a digit in a skill's text with a word of the arguments the skill is called with, and the cut came out empty on 2026-12-14.
 
 ## Steps
 
@@ -33,7 +34,7 @@ Do not use it to update Claude Code, to answer how a Claude Code feature works, 
    curl -fsSL https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md -o "$f" || { echo "fetch failed"; exit 1; }
    grep -qx "## $rec" "$f" || { echo "recorded $rec missing"; exit 1; }
    grep -qx "## $inst" "$f" || { echo "installed $inst missing"; exit 1; }
-   awk -v from="$rec" -v to="$inst" '/^## /{ if ($2 == from) exit; if ($2 == to) on = 1 } on' "$f" > "$f.new"
+   awk -v from="$rec" -v to="$inst" '/^## /{ if ($NF == from) exit; if ($NF == to) on = 1 } on' "$f" > "$f.new"
    grep "^## " "$f.new"; echo "$f.new"
    ```
 
