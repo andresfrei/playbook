@@ -34,7 +34,7 @@ The plugin declares its version in its manifest, `plugins/playbook/.claude-plugi
 
 - **MAJOR**: a change that breaks an existing installation.
 - **MINOR**: a new skill, agent, hook, or script; removing or renaming a skill is MINOR, not MAJOR.
-- **PATCH**: a change only to rules, skills, the README text of the plugin, or the behaviour of an existing hook or script.
+- **PATCH**: a change only to rules, skills, the README text of the plugin, or the behaviour of an existing hook, script, or agent.
 
 Then create the release on GitHub for that tag, titled `playbook <version>`, with notes on what changed and, for a MAJOR version, how to move from the one before. A tag alone is not listed under "Releases":
 
