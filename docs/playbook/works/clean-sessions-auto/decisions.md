@@ -1,0 +1,6 @@
+# Decisions of the work clean-sessions-auto
+
+| ID | Date | Decision | Who decided | Their words |
+|----|------|----------|-------------|-------------|
+| clean-sessions-auto-1 | 2026-12-13 | Open the work `clean-sessions-auto`, the work apart that audit-2026-12-13-20 owed: the option "Clean sessions" gets a third value, close without asking. It is built before the work `rule-promotion`, since both change `session-start.sh`, and one release follows the merge of both, not one per work. | Andres Frei | "podemos hacer ambas tareas y luego actualizar el repo/plugin?" |
+| clean-sessions-auto-2 | 2026-12-14 | The owner accepts the spec of `clean-sessions-auto`: one unit, `auto`, with its five Proposed points. The option `clean_sessions` becomes a `string` with the values `ask`, `auto`, and `off`, which replaces the boolean of clean-sessions-switch-2; the hook still reads `false` and `0` as off; with `auto` it prints the rules without the line of ask-to-clear-2 and a line that says to close without asking; a driven session is unchanged; and the README tells a user who had turned the option off to check that it shows `off` after the update. Accepted with the reviewer's findings on the checks applied. | Andres Frei | Asked "¿Aceptás el spec de clean-sessions-auto ...?": "Acepto (Recomendado)" |

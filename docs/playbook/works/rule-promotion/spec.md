@@ -1,0 +1,74 @@
+# Spec of the work rule-promotion
+
+Status: Accepted (rule-promotion-4)
+
+Delivery: one branch and one pull request per work (delivery-versioning-2). It is built after `clean-sessions-auto` is merged, since both change `session-start.sh`; one release follows the merge of both (rule-promotion-1). Its notes carry the sentence of the plugin's README for a user who had turned "Clean sessions" off (clean-sessions-auto-2).
+
+## What and why
+
+Most of what the playbook teaches Claude is text: the plugin's `rules.md`, and the lines that `close` and `audit-learning` propose for a project's `CLAUDE.md`. Two facts of this repository say where text falls short:
+
+- Text that applies only sometimes loads always. The two rules of `rules.md` for `Build mode: builder`, 786 characters, load in every session (audit-2026-11-24-4, left "for the idea rule-promotion"), and `rules.md` with this repository's README takes 8,428 of the hook's 9,000 characters.
+- Text does not always hold. A delegation the owner wrote on 2026-11-28 was still asked 29 times (audit-2026-12-13-20), and today `audit-learning` can only answer a line that failed with another line. Claude Code's documentation: "Claude treats CLAUDE.md files as context, not enforced configuration" (memory.md); "Permission rules are enforced by Claude Code, not by the model. Instructions in your prompt or `CLAUDE.md` shape what Claude tries to do, but they don't change these rules." (permissions.md).
+
+Decided (rule-promotion-2): the work covers these two, A and B below. A line that repeats across the owner's projects going up a level is out.
+
+### A. The builder rules load in builder mode
+
+- Decided (rule-promotion-4): `session-start.sh` prints the two lines of `rules.md` that end in `(builder-load-2)` and `(builder-load-3)` only when the Build mode is `builder`. The line that defines the mode (build-mode-2) stays in every session.
+- Decided (rule-promotion-4): the hook reads the mode as that line says: the line `Build mode: builder` or `Build mode: main` in `CLAUDE.local.md` at the root of the repository, where it already looks for the wiki, and else in `~/.claude/CLAUDE.md`; the local line wins, and with no line, or no file, the mode is `main`. Replaces, for this line only, the reason of clean-sessions-switch-2 against a hook that reads those files: the mode is already defined as a line of them (build-mode-2).
+- Decided (rule-promotion-4): the two lines are left out the same way in a driven session and with any value of "Clean sessions". The README's budget counts what is printed, so a project in `main` gains their 786 characters. `startup-context.sh`, the audit's table, reads the mode the same way and counts the rules without the two lines in `main`; it still does not see "Clean sessions" or a driven session, whose values reach only the hook, as today.
+- Decided (rule-promotion-4), a limit accepted: a session in which the mode changes to `builder`, as step 10 of `define` can do, gets the two rules at its next start. `SessionStart` runs again on `/clear` and after a compaction (hooks.md, the field `source`: "`\"clear\"` after `/clear`, `\"compact\"` after compaction"), and step 11 of `define` sends the owner to `/clear` before the first unit. A session that goes on without it builds its units one after the other until then.
+
+### B. A line that did not hold is not answered with another line
+
+- Decided (rule-promotion-4): `audit-learning` finds the lines that did not hold, in its two readings.
+  - In the works (steps 2 and 3): a correction that repeats in a work dated after the line of `CLAUDE.md` or `.claude/rules/` that already covers it.
+  - In the dialogs (step 10): for each delegation line of the project's `CLAUDE.md` and of `~/.claude/CLAUDE.md`, a subagent counts the questions that the line answers and that were asked after the line's date, by project, and returns the counts and the first and last day, never the questions (dialog-learning-6). The date is the one written in the line, or the date of the decision whose ID it names; a line with neither is skipped and named in the output.
+- Decided (rule-promotion-4): for a line that did not hold, the skill proposes no second line of text. It proposes by what the line covers:
+
+  | What the line covers | What to propose |
+  |----------------------|-----------------|
+  | A command or a path that a permission rule can match | An `ask` or `deny` rule in the project's `.claude/settings.json`, written with `settings-write.sh`, where the skill `permissions` writes them (permissions-wizard-3) |
+  | A question or a step that a rule or a skill of the playbook makes | Nothing to write: a decision with the counts that names the plugin's rule as the cause, since a line of `CLAUDE.md` lost to the plugin's rule before (clean-sessions-switch-1). The skill does not offer `suggest` (user-suggestions-1, rule-promotion-3) |
+  | Neither | Nothing to write: a decision with the counts and "cause not known" |
+
+- The owner answers each proposal as today, one at a time, and each answer is recorded as a decision.
+
+## Out of scope
+
+- A line that repeats in the `CLAUDE.md` of several projects going up to `~/.claude/CLAUDE.md` or to the plugin (rule-promotion-2): the dialogs already propose `~/.claude/CLAUDE.md` (dialog-learning-4), and `suggest` already sends an idea to the plugin.
+- Writing a hook for a project. The documentation offers it ("To block an action regardless of what Claude decides, use a PreToolUse hook instead", memory.md), but it is a new piece per project, and a permission rule covers a command or a path with what the plugin already writes.
+- `allow` rules: they remove a prompt ("**Allow** rules let Claude Code use the specified tool without manual approval", permissions.md); they do not make a line hold.
+- A hook that denies `AskUserQuestion` for a delegated question: matching a question to a delegation is reading by meaning, not a pattern.
+- Moving any other line of `rules.md`, and loading the two rules in a session that changed its mode without a new start.
+
+## Technology
+
+Pages of Claude Code's documentation read on 2026-12-13, from `https://code.claude.com/docs/en/`.
+
+| Need | Technology | Why |
+|------|------------|-----|
+| Rules that load by mode | The existing `session-start.sh`, which already prints `rules.md` without a line for a driven session and for "Clean sessions" off | hooks-guide.md: "Claude Code runs them at specific points in its lifecycle, which gives you deterministic control: certain actions always happen rather than relying on the LLM to choose to run them." |
+| A line made to hold | Permission rules, through the existing `settings-write.sh` | permissions.md: "**Ask** rules prompt for confirmation when Claude tries to use the specified tool."; "**Deny** rules prevent Claude Code from using the specified tool."; "Rules are evaluated in order: deny, then ask, then allow." |
+| The cap of the hook's output | The hook's own budget of 9,000 characters | hooks.md: "A hook's `additionalContext`, `systemMessage`, and `initialUserMessage` strings, and its plain stdout, are capped at 10,000 characters" |
+
+Skills: none needed; the hook is plain shell (audit-2026-11-25-1), and the change of `audit-learning` is text.
+
+## Check
+
+- Unit builder-rules, offline, in `tests/hooks_test.sh`. Every case of that file, the ones that exist too, runs with a home folder and a repository of the test, since the owner's `~/.claude/CLAUDE.md` and this repository's `CLAUDE.local.md` hold `Build mode: builder` and the result must not depend on the machine; `CLAUDE_PLUGIN_ROOT` is outside the project. The cases: with no `Build mode:` line anywhere the hook prints `rules.md` without the two lines and nothing else changed; with `Build mode: builder` in the user's `CLAUDE.md`, or in the repository's `CLAUDE.local.md`, it prints the whole `rules.md`; with `Build mode: main` in `CLAUDE.local.md` and `builder` in the user's, it prints it without them. The same holds in a driven session and with "Clean sessions" `auto` and `off`. A README that fits only without the two lines loads in `main` and not in `builder`. `tests/startup-context_test.sh`: in `main` and in `builder`, the table shows for the rules the number of characters the hook prints in a person's session with "Clean sessions" `ask`; the script is also run from a copy of the plugin outside the repository, as from Claude Code's plugin cache (`.claude/rules/plugin-checks.md`).
+- Unit builder-rules, live: in a throwaway repository, one `claude -p --plugin-dir plugins/playbook` session with `Build mode: builder` in its `CLAUDE.local.md`, asked for the rule that ends in `(builder-load-3)`, quotes it; one with `Build mode: main` there, which wins over the owner's own `builder` line, says it has no such rule.
+- Unit unheld-rules, live, as `.claude/rules/plugin-checks.md` asks: two throwaway repositories, each read once by the agent `reviewer` before any session is counted, and each holding also a work in the format before `basics`, with no `spec.md`, and a spec with no `Status:` line. In the first, two works hold the same correction about a command, the later dated after a line of `CLAUDE.md` that covers it. In the second, `CLAUDE.md` holds a dated delegation about the playbook's question to close the session, and the dialogs file holds that question asked after the date. Three `claude -p --plugin-dir plugins/playbook "/playbook:audit-learning"` sessions on each. Count only the sessions that reach the text of a proposal: each proposes the permission rule in the first; in the second each reports the delegation as not held, with its counts and the plugin's rule as the cause, and offers no `suggest`; none proposes a new line of text for it.
+- The live check's dialogs file goes in `~/.claude/plugins/data/playbook-inline/`, the owner's own: what is there is moved aside before and put back after, and what the check creates is removed (`CLAUDE.md`). The fixture's folder holds the marker `imported`, so step 7 of the skill does not import the owner's transcripts into it.
+- `docs/reference/session-start.md`, `docs/reference/rules.md`, `docs/reference/build-mode.md`, and `docs/reference/audit-learning.md` say what changed.
+- Every check of `CLAUDE.md` passes.
+
+## Units
+
+The two units change different files and neither uses what the other builds; `product.md` is updated at the close, not by a unit.
+
+| Unit | What it delivers | Check | Status |
+|------|------------------|-------|--------|
+| builder-rules | Part A: the hook's reading of the mode, `startup-context.sh`, their tests, and the pages `session-start.md`, `rules.md`, and `build-mode.md` of `docs/reference/`. | The two checks of builder-rules above. | Pending |
+| unheld-rules | Part B: the text of `skills/audit-learning/SKILL.md` and its page `docs/reference/audit-learning.md`. | The live check of unheld-rules above. | Pending |
