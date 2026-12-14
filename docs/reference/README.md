@@ -17,7 +17,7 @@ One page per piece of the Playbook plugin: what it is, when it runs, what it rea
 ## Agents
 
 - [builder](builder.md): builds one unit from a brief, on Sonnet.
-- [reviewer](reviewer.md): a read-only second reader that checks a change against its spec.
+- [reviewer](reviewer.md): a read-only second reader that checks a change against its spec, or a risky spec before it is accepted.
 - [auditor](auditor.md): a read-only explorer of one part of the audit.
 
 ## Hooks
