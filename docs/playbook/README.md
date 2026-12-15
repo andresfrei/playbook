@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-13, after work user-suggestions. Contradictions: 2 found, 2 resolved.
 
-Open work: [clean-sessions-auto](works/clean-sessions-auto/spec.md). Next: unit `auto`, then `rule-promotion`.
+Open work: [rule-promotion](works/rule-promotion/spec.md). Next: unit `builder-rules`, on a new branch from `main`.
 
 ## Pages
 

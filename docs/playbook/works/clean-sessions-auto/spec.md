@@ -52,4 +52,4 @@ Skills: none needed; the hook is plain shell (audit-2026-11-25-1).
 
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
-| auto | The option as a `string` with its three values in `plugin.json`, the hook's branch for `auto` and `off`, its tests, the README section, and the reference pages. | The work's check above. | Pending |
+| auto | The option as a `string` with its three values in `plugin.json`, the hook's branch for `auto` and `off`, its tests, the README section, and the reference pages. | The work's check above. | Done |

@@ -1,5 +1,0 @@
-- `.claude/rules/plugin-checks.md` has `paths:` for `skills/**`, `scripts/**`, and `rules.md` only, so it does not load for a work that changes only `hooks/session-start.sh` and `plugin.json`; such a spec must cite it for the live-check rules to reach the builder.
-- On 2026-12-13 `rules.md` is 6,958 bytes and the wiki README 1,470 (8,428 of the hook's 9,000); the `auto` line (444 bytes) replaces the 384-byte line of ask-to-clear-2, so `auto` prints 62 bytes more than plain `rules.md`.
-- `close` step 1 runs the spec's check and stops until it passes, and step 4 writes `product.md`; a work check that names `product.md` cannot pass at step 1 unless a unit writes that page.
-- `technology.md` records that a plugin loaded with `--plugin-dir` or from a local-folder marketplace is treated differently from one cloned into the cache (`engines` is not enforced); a live check about what an update does to stored options should use an install cloned into the cache.
-- `startup-context.sh` counts `rules.md` whole, not what the hook prints for off, auto, or a driven session, so the audit's README budget differs from the hook's by the size of the added line or block.
