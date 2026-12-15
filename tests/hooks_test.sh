@@ -15,10 +15,12 @@ mkdir -p "$tmp/home/.claude" "$tmp/project"
 HOME=$tmp/home; export HOME
 unset CLAUDE_CONFIG_DIR CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS
 cd "$tmp/project" || exit 1
-# This repository's README, in a repository of the test.
+# This repository's README, in a repository of the test, in Build mode builder:
+# the mode this repository uses and the one with the least room for the README.
 thisrepo=$tmp/thisrepo
 mkdir -p "$thisrepo/docs/playbook"
 cp "$real/docs/playbook/README.md" "$thisrepo/docs/playbook/README.md"
+printf 'Build mode: builder\n' > "$thisrepo/CLAUDE.local.md"
 # main_rules: rules.md as the hook prints it without Build mode builder.
 main_rules() { grep -v -e '(builder-load-2)' -e '(builder-load-3)' "$CLAUDE_PLUGIN_ROOT/rules.md"; }
 failed=0
@@ -260,7 +262,7 @@ case $out in *"is over $want characters"*) ok "driven: ignored line counted in t
 name200=$(awk 'BEGIN { for (i = 0; i < 200; i++) printf "x" }')
 out=$(PLAYBOOK_DRIVEN_BY=$name200 sh "$hooks/session-start.sh" | grep -c 'This session is driven')
 [ "$out" = 1 ] && ok "driven: a 200-character name is used" || bad "driven: 200 characters" "$out"
-# rules (filtered) + this repository's README + the block fit the hook's 9,000 budget (the README is
+# The whole rules (Build mode builder) + this repository's README + the block fit the hook's 9,000 budget (the README is
 # loaded), and with the two language lines the output stays under the 10,000 of hooks.md.
 out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$thisrepo CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
 total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')

@@ -4,6 +4,9 @@ script=$PWD/plugins/playbook/scripts/startup-context.sh
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 failed=0
+# The last cases run the session-start hook: nothing of the caller's session,
+# such as a driven one, reaches it.
+unset CLAUDE_CONFIG_DIR CLAUDE_PLUGIN_DATA CLAUDE_PLUGIN_OPTION_LANGUAGE CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS PLAYBOOK_DRIVEN_BY
 
 home=$tmp/home
 proj=$home/work/app
