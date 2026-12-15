@@ -71,4 +71,16 @@ The two units change different files and neither uses what the other builds; `pr
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
 | builder-rules | Part A: the hook's reading of the mode, `startup-context.sh`, their tests, and the pages `session-start.md`, `rules.md`, and `build-mode.md` of `docs/reference/`. | The two checks of builder-rules above. | Done |
-| unheld-rules | Part B: the text of `skills/audit-learning/SKILL.md` and its page `docs/reference/audit-learning.md`. | The live check of unheld-rules above. | Pending |
+| unheld-rules | Part B: the text of `skills/audit-learning/SKILL.md` and its page `docs/reference/audit-learning.md`. | The live check of unheld-rules above. | Done |
+
+## Left for the close
+
+Both live checks passed on 2026-12-14, on Claude Code 2.1.347: the two sessions of `builder-rules`, and three of three sessions on each fixture of `unheld-rules`. Open, for the owner at the close:
+
+- A `Build mode:` line written as a list item, `- Build mode: builder`, is no line for the hook, which then reads `main`, while Claude reads it as builder mode. The spec says "the line", and `define` writes it bare.
+- Steps 3 and 4 of `audit-learning` set no order among several repetitions, and step 3 does not leave out the acceptance of a spec, which every work records in the same words. Both are older than this work.
+- A line "did not hold" in the works only for a correction, as part B says; a pair the subagent labels "the same answer to the same question" is not covered by those words.
+- For a clean-session delegation that did not hold, the skill does not name the plugin's option "Clean sessions", whose value `auto` does what the line asks.
+- `rules.md` says a project's rules "add to these and win over them", while the skill says a line "lost to the plugin's rule".
+- In one of three live sessions, step 8 of `audit-learning` counted the three `Sesión` headers as untyped, while `dialog-table.sh` typed them. Older than this work.
+- Choices of the builder of `unheld-rules` that part B does not settle: `ask` when the line says to ask first or to take care, `deny` when it says never; a covering line with no date is not judged in the works and is named as skipped; one subagent counts for all the delegation lines; the permission rule goes to the project's `.claude/settings.json` also for a line of `~/.claude/CLAUDE.md`; the project's lines are proposed before those of `~/.claude/CLAUDE.md`; no delegation for a type is proposed for a question a delegation line already answers.

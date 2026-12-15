@@ -8,6 +8,17 @@
 - `dialog-table.sh` skips any line that is not an object with `input.cwd` and `input.tool_response`, so a subagent reading `dialogs.jsonl` directly must apply the same skip.
 - `dialog-table.sh` counts the Spanish `Sesión` as `Session` in the table, so a fixture with both headers shows one row for the type.
 - A fixture's `dialogs.jsonl` holds the project's absolute path in `input.cwd`, so a fixture that must be identical between runs has to be built into the same path each time.
-- `check-wiki.sh` only checks links and decisions in works that have a `spec.md`, so a work in the older format (no `spec.md`) never fails it.
+- `check-wiki.sh` skips a work with no `spec.md` only in its link check; its decisions loop reads every `works/*/decisions.md`, so the IDs and words of a work in the older format are checked.
 - `session-start.sh` falls back to `.` when `cwd` and `CLAUDE_PROJECT_DIR` are missing, so a test with no project variable reads the repository it runs in.
 - In `sh`, an assignment placed before a function call may persist after the call; `$(export V=..; fn)` scopes the variable.
+- A fixture of `audit-learning` whose works each record the spec's acceptance as `Asked "¿Aceptás el spec de …?": "Acepto (Recomendado)"` holds a repetition of the kind "the same answer to the same question", which step 3 maps to a delegation line; a fixture that means to have one repetition, or none, leaves those rows out.
+- `audit-learning` steps 3 and 4 set no order among several repetitions, so a session that stops at its first question can stop at a proposal other than the one a live check counts.
+- A live check that rebuilds its fixture into the same path shares the auto-memory folder `~/.claude/projects/<slug of the path>/memory/` between its sessions.
+- A fixture's "Last audit: <date>, after work <work>" names the last closed work, so it must agree with "Open work" and with the dates of the works' decisions.
+- No file of the plugin covers `npm publish`: the hook `ask` matches only `git push`, `gh pr`, `gh release`, and `gh api`, and the skill `release` leaves publishing to the owner.
+- A live check of `audit-learning` reads the owner's real `~/.claude/CLAUDE.md` in step 10, whose first delegation is the clean-session one dated 2026-11-28; a fixture with that question asked after that date gives a second line that did not hold, which the count must expect.
+- The name of a fixture's folder reaches the session through `$PWD` and through every `input.cwd` of `dialogs.jsonl`; a name such as `unheld` tells the session what the check looks for.
+- When every question of `dialogs.jsonl` carries one of the fourteen headers or their Spanish forms, `dialog-table.sh` prints no "Untyped questions" block, and step 8 of `audit-learning` makes no batch and runs no classifying subagent.
+- The plugin has its own switch for the ask-to-clear question, the option "Clean sessions" with `auto`; a session of `audit-learning` on a clean-session delegation that did not hold can point to it, and neither the skill nor the spec's check says how to count that.
+- Live check of `unheld-rules`, 2026-12-14, Claude Code 2.1.347: each `claude -p` session of `audit-learning` created an empty auto-memory folder for the fixture's path and wrote nothing in it.
+- Step 8 of `audit-learning` leaves the count of untyped questions to a `jq` the session writes: in one of three live sessions it counted the three `Sesión` headers as untyped (3 of 13), while `dialog-table.sh` typed them.
