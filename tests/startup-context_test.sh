@@ -153,4 +153,51 @@ out=$(run)
 has ov-precedence "user skills: 3 descriptions (characters in the bytes column) | user | startup | - | 24 |"
 rm "$proj/.claude/settings.local.json" "$proj/.claude/settings.json"
 
+# The rules row shows what the hook prints in a person's session with "Clean
+# sessions" ask: in main without the two builder rules, in builder the whole file
+# (rule-promotion-4). The count is compared with a real run of session-start.sh,
+# on a copy of the plugin outside the repository, as in Claude Code's plugin
+# cache, with the script run from that copy.
+cache=$tmp/cache/playbook
+mkdir -p "$tmp/cache" && cp -R "$(dirname "$script")/.." "$cache"
+cproj=$tmp/cproj; chome=$tmp/chome
+mkdir -p "$cproj/docs/playbook" "$chome/.claude"
+printf '# W\n' > "$cproj/docs/playbook/README.md"
+cmode() { # cmode <local line or -> <user line or ->
+  rm -f "$cproj/CLAUDE.local.md" "$chome/.claude/CLAUDE.md"
+  [ "$1" = - ] || printf '%s\n' "$1" > "$cproj/CLAUDE.local.md"
+  [ "$2" = - ] || printf '%s\n' "$2" > "$chome/.claude/CLAUDE.md"
+}
+# rules_row <env>...: the lines and bytes of the rules row, from the copy's script.
+rules_row() {
+  env -u CLAUDE_PLUGIN_ROOT HOME="$chome" CLAUDE_MANAGED_MD="$tmp/managed.md" "$@" sh "$cache/scripts/startup-context.sh" "$cproj" |
+    awk -F'|' -v f="$cache/rules.md" '$2 == " " f " " { gsub(/ /, "", $5); gsub(/ /, "", $6); print $5 " " $6 }'
+}
+# hook_size: the lines and bytes of what the hook prints of the rules, with no README.
+hook_size() {
+  rm -rf "$tmp/cproj2"; mkdir -p "$tmp/cproj2"
+  [ -f "$cproj/CLAUDE.local.md" ] && cp "$cproj/CLAUDE.local.md" "$tmp/cproj2/"
+  o=$(env HOME="$chome" CLAUDE_PLUGIN_ROOT="$cache" CLAUDE_PROJECT_DIR="$tmp/cproj2" sh "$cache/hooks/session-start.sh" </dev/null)
+  printf '%s\n' "$o" | awk 'END { print NR }' | tr '\n' ' '
+  printf '%s\n' "$o" | wc -c | tr -d ' '
+}
+chk() { # chk <name> <expected> <got>
+  if [ "$2" = "$3" ]; then printf 'ok %s\n' "$1"; else printf 'not ok %s: expected %s, got %s\n' "$1" "$2" "$3"; failed=1; fi
+}
+cmode - -;                        chk rules-main "$(hook_size)" "$(rules_row)"
+cmode - 'Build mode: builder';    chk rules-builder-user "$(hook_size)" "$(rules_row)"
+cmode 'Build mode: builder' -;    chk rules-builder-local "$(hook_size)" "$(rules_row)"
+cmode 'Build mode: main' 'Build mode: builder'; chk rules-local-main "$(hook_size)" "$(rules_row)"
+mdir=$tmp/cfgdir; mkdir -p "$mdir"; printf 'Build mode: builder\n' > "$mdir/CLAUDE.md"
+cmode - 'Build mode: main'
+chk rules-config-dir "$(export CLAUDE_CONFIG_DIR="$mdir"; hook_size)" "$(rules_row CLAUDE_CONFIG_DIR="$mdir")"
+cmode - -; main_row=$(rules_row)
+cmode - 'Build mode: builder'; builder_row=$(rules_row)
+chk rules-differ-by-mode different "$([ "$main_row" != "$builder_row" ] && echo different || echo "same: $main_row")"
+# The README budget is the 9000 less those bytes.
+cmode - -
+bytes=${main_row#* }
+out=$(env -u CLAUDE_PLUGIN_ROOT HOME="$chome" CLAUDE_MANAGED_MD="$tmp/managed.md" sh "$cache/scripts/startup-context.sh" "$cproj")
+has readme-budget-main "within the hook budget of $((9000 - bytes)) (rules.md takes $bytes of 9000)"
+
 exit $failed

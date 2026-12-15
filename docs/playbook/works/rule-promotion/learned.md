@@ -4,3 +4,10 @@
 - A live check of `audit-learning` that moves `~/.claude/plugins/data/playbook-inline/` aside removes the marker `imported`, and step 7 then imports the owner's real transcripts into the fixture; the fixture needs the marker.
 - user-suggestions-1 chose, on 2026-12-13, that `audit-learning` does not offer `suggest`; `skills/suggest/SKILL.md` line 9, `docs/reference/suggest.md` line 7, and `product.md` line 31 say so, and a work that makes `audit-learning` propose `suggest` must replace that decision and change the three texts.
 - The skill `permissions` writes rules only to the project's `.claude/settings.json` (permissions-wizard-3 chose it over asking the file each time); `settings-write.sh` itself takes any file.
+- No test asserts the text of `audit-learning`, and no other page cites its step numbers, so its steps can grow without breaking anything.
+- `dialog-table.sh` skips any line that is not an object with `input.cwd` and `input.tool_response`, so a subagent reading `dialogs.jsonl` directly must apply the same skip.
+- `dialog-table.sh` counts the Spanish `Sesión` as `Session` in the table, so a fixture with both headers shows one row for the type.
+- A fixture's `dialogs.jsonl` holds the project's absolute path in `input.cwd`, so a fixture that must be identical between runs has to be built into the same path each time.
+- `check-wiki.sh` only checks links and decisions in works that have a `spec.md`, so a work in the older format (no `spec.md`) never fails it.
+- `session-start.sh` falls back to `.` when `cwd` and `CLAUDE_PROJECT_DIR` are missing, so a test with no project variable reads the repository it runs in.
+- In `sh`, an assignment placed before a function call may persist after the call; `$(export V=..; fn)` scopes the variable.

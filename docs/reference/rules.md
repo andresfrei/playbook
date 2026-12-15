@@ -1,6 +1,6 @@
 # rules
 
-The rules are a short file of about 50 lines that the playbook loads at the start of every session, in every project where it is on.
+The rules are a short file of about 50 lines that the playbook loads at the start of every session, in every project where it is on, except the two rules for `builder` mode, which load only when the Build mode is `builder`.
 
 ## What they are
 
@@ -18,6 +18,9 @@ The rules are a short file of about 50 lines that the playbook loads at the star
 ## When they load
 
 - The hook [session-start](session-start.md) prints them at the start of each session, followed by the project's `docs/playbook/README.md` when there is one.
+- The two rules for `builder` mode, the ones about evaluating the load of a brief and about building independent units at the same time, are printed only when the Build mode is `builder`, in every kind of session. The line that defines the mode is printed always. The hook reads the mode as [build-mode](build-mode.md) says.
+- The README budget counts what is printed, so a project in `main` has more room for its README.
+- A session in which the mode changes to `builder` gets those two rules at its next start; `SessionStart` runs again on `/clear` and after a compaction.
 
 ## Connects to
 

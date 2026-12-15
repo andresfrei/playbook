@@ -1,12 +1,26 @@
 #!/bin/sh
 # Tests of the hooks of plugins/playbook. Run from the repository root.
 # shellcheck disable=SC2015,SC2016
-CLAUDE_PLUGIN_ROOT=$(pwd)/plugins/playbook; export CLAUDE_PLUGIN_ROOT
+real=$(pwd)
+CLAUDE_PLUGIN_ROOT=$real/plugins/playbook; export CLAUDE_PLUGIN_ROOT
 hooks=$CLAUDE_PLUGIN_ROOT/hooks
 # The hooks read their input from stdin; a run with no input gets an empty one.
 exec </dev/null
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
+# The owner's ~/.claude/CLAUDE.md and this repository's CLAUDE.local.md hold
+# "Build mode: builder", so no case reads them: each runs with a home folder and
+# a project folder of the test, and CLAUDE_CONFIG_DIR unset (rule-promotion-4).
+mkdir -p "$tmp/home/.claude" "$tmp/project"
+HOME=$tmp/home; export HOME
+unset CLAUDE_CONFIG_DIR CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS
+cd "$tmp/project" || exit 1
+# This repository's README, in a repository of the test.
+thisrepo=$tmp/thisrepo
+mkdir -p "$thisrepo/docs/playbook"
+cp "$real/docs/playbook/README.md" "$thisrepo/docs/playbook/README.md"
+# main_rules: rules.md as the hook prints it without Build mode builder.
+main_rules() { grep -v -e '(builder-load-2)' -e '(builder-load-3)' "$CLAUDE_PLUGIN_ROOT/rules.md"; }
 failed=0
 ok() { printf 'ok %s\n' "$1"; }
 bad() { printf 'not ok %s: %s\n' "$1" "$2"; failed=1; }
@@ -224,7 +238,7 @@ person=$(CLAUDE_PLUGIN_DATA=$tmp/ddata3 sh "$hooks/session-start.sh")
 # Without the variable, the output is exactly what it was before driven-mode.
 mkdir -p "$tmp/norepo"
 out=$(CLAUDE_PROJECT_DIR=$tmp/norepo CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
-expected=$(printf 'Reply to the person in Spanish, in every message. The rules, the wiki, the skills, and the agents'"'"' reports are in English: they are input, not the language of your reply.\n\n'; cat "$CLAUDE_PLUGIN_ROOT/rules.md"; printf '\nTalk to the person in Spanish.\n')
+expected=$(printf 'Reply to the person in Spanish, in every message. The rules, the wiki, the skills, and the agents'"'"' reports are in English: they are input, not the language of your reply.\n\n'; main_rules; printf '\nTalk to the person in Spanish.\n')
 [ "$out" = "$expected" ] && ok "person: output unchanged by driven-mode" || bad "person: output unchanged" "differs"
 long=$(awk 'BEGIN { for (i = 0; i < 201; i++) printf "x" }')
 nl='a
@@ -240,7 +254,7 @@ done
 mkdir -p "$tmp/bigwiki/docs/playbook"
 awk 'BEGIN { for (i = 0; i < 9000; i++) printf "x" }' > "$tmp/bigwiki/docs/playbook/README.md"
 note='The variable PLAYBOOK_DRIVEN_BY was ignored: its value has a double quote, and it takes no newline, no double quote, and at most 200 characters.'
-want=$((9000 - $(wc -c < "$CLAUDE_PLUGIN_ROOT/rules.md" | tr -d ' ') - ${#note} - 2))
+want=$((9000 - $(main_rules | wc -c | tr -d ' ') - ${#note} - 2))
 out=$(PLAYBOOK_DRIVEN_BY='a"b' CLAUDE_PROJECT_DIR=$tmp/bigwiki sh "$hooks/session-start.sh")
 case $out in *"is over $want characters"*) ok "driven: ignored line counted in the budget" ;; *) bad "driven: ignored line in the budget" "$(printf '%s' "$out" | tail -1)" ;; esac
 name200=$(awk 'BEGIN { for (i = 0; i < 200; i++) printf "x" }')
@@ -248,7 +262,7 @@ out=$(PLAYBOOK_DRIVEN_BY=$name200 sh "$hooks/session-start.sh" | grep -c 'This s
 [ "$out" = 1 ] && ok "driven: a 200-character name is used" || bad "driven: 200 characters" "$out"
 # rules (filtered) + this repository's README + the block fit the hook's 9,000 budget (the README is
 # loaded), and with the two language lines the output stays under the 10,000 of hooks.md.
-out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$PWD CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
+out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$thisrepo CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
 total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
 case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 10000 ] && ok "driven: README loaded, output under 10,000 ($total)" || bad "driven: budget" "$total" ;; *) bad "driven: README loaded with the block" "$total" ;; esac
 
@@ -258,7 +272,7 @@ for v in off false 0; do
   out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=$v CLAUDE_PROJECT_DIR=$tmp/norepo sh "$hooks/session-start.sh")
   case $out in *'(ask-to-clear-2)'*) bad "clean sessions $v: no ask-to-clear line" "printed" ;; *) ok "clean sessions $v: no ask-to-clear line" ;; esac
   case $out in *"$off_line") ok "clean sessions $v: the line is printed" ;; *) bad "clean sessions $v: the line" "$(printf '%s' "$out" | tail -2)" ;; esac
-  expected=$(grep -v '(ask-to-clear-2)' "$CLAUDE_PLUGIN_ROOT/rules.md"; printf '\n%s' "$off_line")
+  expected=$(main_rules | grep -v '(ask-to-clear-2)'; printf '\n%s' "$off_line")
   [ "$out" = "$expected" ] && ok "clean sessions $v: rules minus the line, blank, the line" || bad "clean sessions $v: exact output" "differs"
 done
 base=$(CLAUDE_PROJECT_DIR=$tmp/norepo sh "$hooks/session-start.sh")
@@ -267,14 +281,14 @@ for v in ask true 1 yes bogus ''; do
   [ "$out" = "$base" ] && ok "clean sessions '$v': unchanged" || bad "clean sessions '$v': unchanged" "differs"
 done
 case $base in *'(ask-to-clear-2)'*) ok "clean sessions unset: the rule is printed" ;; *) bad "clean sessions unset" "no rule" ;; esac
-out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$PWD sh "$hooks/session-start.sh")
-driven=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$PWD sh "$hooks/session-start.sh")
+out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$thisrepo sh "$hooks/session-start.sh")
+driven=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$thisrepo sh "$hooks/session-start.sh")
 [ "$out" = "$driven" ] && ok "clean sessions off + driven: same as driven" || bad "clean sessions off + driven" "differs"
-out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$PWD CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
+out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$thisrepo CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
 total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
 case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "clean sessions off: rules, README, and line under 9,000 ($total)" || bad "clean sessions off: budget" "$total" ;; *) bad "clean sessions off: README loaded" "$total" ;; esac
 # The line is counted in the budget.
-want=$((9000 - $(grep -v '(ask-to-clear-2)' "$CLAUDE_PLUGIN_ROOT/rules.md" | wc -c | tr -d ' ') - ${#off_line} - 2))
+want=$((9000 - $(main_rules | grep -v '(ask-to-clear-2)' | wc -c | tr -d ' ') - ${#off_line} - 2))
 out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$tmp/bigwiki sh "$hooks/session-start.sh")
 case $out in *"is over $want characters"*) ok "clean sessions off: the line is counted in the budget" ;; *) bad "clean sessions off: budget count" "$(printf '%s' "$out" | tail -1)" ;; esac
 
@@ -283,16 +297,16 @@ auto_line='Clean sessions are automatic (the playbook option in /config): where 
 out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$tmp/norepo sh "$hooks/session-start.sh")
 case $out in *'(ask-to-clear-2)'*) bad "clean sessions auto: no ask-to-clear line" "printed" ;; *) ok "clean sessions auto: no ask-to-clear line" ;; esac
 case $out in *"$auto_line") ok "clean sessions auto: the line is printed" ;; *) bad "clean sessions auto: the line" "$(printf '%s' "$out" | tail -2)" ;; esac
-expected=$(grep -v '(ask-to-clear-2)' "$CLAUDE_PLUGIN_ROOT/rules.md"; printf '\n%s' "$auto_line")
+expected=$(main_rules | grep -v '(ask-to-clear-2)'; printf '\n%s' "$auto_line")
 [ "$out" = "$expected" ] && ok "clean sessions auto: rules minus the line, blank, the line" || bad "clean sessions auto: exact output" "differs"
-out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$PWD sh "$hooks/session-start.sh")
+out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$thisrepo sh "$hooks/session-start.sh")
 [ "$out" = "$driven" ] && ok "clean sessions auto + driven: same as driven" || bad "clean sessions auto + driven" "differs"
-out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$PWD CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
+out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$thisrepo CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
 total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
 case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "clean sessions auto: rules, README, and line under 9,000 ($total)" || bad "clean sessions auto: budget" "$total" ;; *) bad "clean sessions auto: README loaded" "$total" ;; esac
 # The line holds a non-ASCII character: count its bytes as the hook does, since
 # ${#auto_line} counts characters where sh is bash.
-want=$((9000 - $(grep -v '(ask-to-clear-2)' "$CLAUDE_PLUGIN_ROOT/rules.md" | wc -c | tr -d ' ') - $(printf '%s' "$auto_line" | wc -c | tr -d ' ') - 2))
+want=$((9000 - $(main_rules | grep -v '(ask-to-clear-2)' | wc -c | tr -d ' ') - $(printf '%s' "$auto_line" | wc -c | tr -d ' ') - 2))
 out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$tmp/bigwiki sh "$hooks/session-start.sh")
 case $out in *"is over $want characters"*) ok "clean sessions auto: the line is counted in the budget" ;; *) bad "clean sessions auto: budget count" "$(printf '%s' "$out" | tail -1)" ;; esac
 
@@ -309,7 +323,7 @@ out=$(CLAUDE_PROJECT_DIR=$tmp sh "$hooks/session-start.sh")
 case $out in *'# The wiki: docs/playbook/README.md'*) bad "session start: no wiki" "printed" ;; *) ok "session start: no wiki" ;; esac
 
 # The README and the rules share the 10,000 characters of the hook's output.
-budget=$((9000 - $(wc -c < "$CLAUDE_PLUGIN_ROOT/rules.md" | tr -d ' ')))
+budget=$((9000 - $(main_rules | wc -c | tr -d ' ')))
 readme_of() { # readme_of <dir> <characters>
   mkdir -p "$1/docs/playbook"
   awk -v n="$2" 'BEGIN { for (i = 1; i < n; i++) printf "x"; print "" }' > "$1/docs/playbook/README.md"
@@ -449,5 +463,96 @@ printf '%s' "$fixture" | PLAYBOOK_CAPTURE=on CLAUDE_PLUGIN_DATA=$data sh "$hooks
 [ "$rc" -eq 0 ] && [ "$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')" -eq $((before + 1)) ] && ok "capture on: still writes" || bad "capture on" "$rc"
 printf '%s' "$fixture" | PLAYBOOK_CAPTURE=OFF CLAUDE_PLUGIN_DATA=$data sh "$hooks/capture.sh"; rc=$?
 [ "$rc" -eq 0 ] && [ "$(wc -l < "$data/dialogs.jsonl" | tr -d ' ')" -eq $((before + 2)) ] && ok "capture: only exactly off turns it off" || bad "capture: OFF is not off" "$rc"
+
+# Build mode (rule-promotion-4, rule-promotion-5): the two builder rules print only in builder mode.
+modehome=$tmp/mhome
+moderepo=$tmp/mrepo
+setmode() { # setmode <CLAUDE.local.md content or -> <user CLAUDE.md content or ->
+  rm -rf "$modehome" "$moderepo"; mkdir -p "$modehome/.claude" "$moderepo"
+  [ "$1" = - ] || printf '%s\n' "$1" > "$moderepo/CLAUDE.local.md"
+  [ "$2" = - ] || printf '%s\n' "$2" > "$modehome/.claude/CLAUDE.md"
+}
+hook() { env HOME="$modehome" CLAUDE_PROJECT_DIR="$moderepo" "$@" sh "$hooks/session-start.sh"; }
+full=$(cat "$CLAUDE_PLUGIN_ROOT/rules.md")
+only_main=$(main_rules)
+[ "$full" != "$only_main" ] && [ "$(printf '%s\n' "$full" | grep -c -e '(builder-load-2)' -e '(builder-load-3)')" = 2 ] && ok "build mode: rules.md holds the two lines" || bad "build mode: rules.md" "the two lines are not there"
+case $only_main in *'Build mode is the line'*) ok "build mode: the line that defines the mode stays in main" ;; *) bad "build mode: the defining line" "missing" ;; esac
+setmode - -
+out=$(hook)
+[ "$out" = "$only_main" ] && ok "build mode: no line anywhere, main, nothing else changed" || bad "build mode: no line" "differs"
+setmode - 'Build mode: builder'
+out=$(hook)
+[ "$out" = "$full" ] && ok "build mode: builder in the user's CLAUDE.md, whole rules" || bad "build mode: user builder" "differs"
+setmode 'Build mode: builder' -
+out=$(hook)
+[ "$out" = "$full" ] && ok "build mode: builder in CLAUDE.local.md, whole rules" || bad "build mode: local builder" "differs"
+setmode 'Build mode: main' 'Build mode: builder'
+out=$(hook)
+[ "$out" = "$only_main" ] && ok "build mode: local main wins over the user's builder" || bad "build mode: local main wins" "differs"
+setmode 'Build mode: builder' 'Build mode: main'
+out=$(hook)
+[ "$out" = "$full" ] && ok "build mode: local builder wins over the user's main" || bad "build mode: local builder wins" "differs"
+# A line is a whole line: trailing spaces and a CR are read, anything else on the line is not.
+setmode - "Build mode: builder  "
+out=$(hook); [ "$out" = "$full" ] && ok "build mode: trailing spaces read" || bad "build mode: trailing spaces" "differs"
+rm -rf "$modehome" "$moderepo"; mkdir -p "$modehome/.claude" "$moderepo"
+printf 'one\r\nBuild mode: builder\r\n' > "$moderepo/CLAUDE.local.md"
+out=$(hook); [ "$out" = "$full" ] && ok "build mode: CR read" || bad "build mode: CR" "differs"
+for l in 'Build mode: builder now' ' Build mode: builder' '- Build mode: builder' 'build mode: builder' 'Build mode:builder' 'Build mode: Builder' 'Build mode: other'; do
+  setmode - "$l"
+  out=$(hook); [ "$out" = "$only_main" ] && ok "build mode: '$l' is no line, main" || bad "build mode: '$l'" "read as builder"
+done
+# A local line that is no line does not hide the user's.
+setmode 'Build mode: other' 'Build mode: builder'
+out=$(hook); [ "$out" = "$full" ] && ok "build mode: a local line that is no line, the user's is read" || bad "build mode: invalid local" "differs"
+# CLAUDE_CONFIG_DIR: the user's CLAUDE.md is the one of that folder.
+setmode - 'Build mode: builder'
+mkdir -p "$tmp/cfg"
+out=$(hook CLAUDE_CONFIG_DIR="$tmp/cfg")
+[ "$out" = "$only_main" ] && ok "CLAUDE_CONFIG_DIR set: builder only in ~/.claude gives main" || bad "CLAUDE_CONFIG_DIR: home line" "read"
+printf 'Build mode: builder\n' > "$tmp/cfg/CLAUDE.md"
+out=$(hook CLAUDE_CONFIG_DIR="$tmp/cfg")
+[ "$out" = "$full" ] && ok "CLAUDE_CONFIG_DIR set: builder in its CLAUDE.md gives builder" || bad "CLAUDE_CONFIG_DIR: its line" "differs"
+setmode - -
+out=$(hook CLAUDE_CONFIG_DIR="$tmp/cfg")
+[ "$out" = "$full" ] && ok "CLAUDE_CONFIG_DIR set: the other folder has no line" || bad "CLAUDE_CONFIG_DIR: no home" "differs"
+setmode 'Build mode: main' -
+out=$(hook CLAUDE_CONFIG_DIR="$tmp/cfg")
+[ "$out" = "$only_main" ] && ok "CLAUDE_CONFIG_DIR set: the local line still wins" || bad "CLAUDE_CONFIG_DIR: local" "differs"
+# Every kind of session leaves the two lines out in main and keeps them in builder.
+for v in 'PLAYBOOK_DRIVEN_BY=playbot' 'CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto' 'CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=off' 'CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=ask' 'CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish'; do
+  setmode - -
+  outm=$(hook "$v")
+  setmode - 'Build mode: builder'
+  outb=$(hook "$v")
+  case $outm in *'(builder-load-'*) bad "build mode main, $v" "a builder line printed" ;; *) ok "build mode main, $v: no builder line" ;; esac
+  case $outb in *'(builder-load-2)'*'(builder-load-3)'*) ok "build mode builder, $v: both lines" ;; *) bad "build mode builder, $v" "missing" ;; esac
+  [ "$(printf '%s\n' "$outb" | grep -v -e '(builder-load-2)' -e '(builder-load-3)')" = "$outm" ] && ok "build mode, $v: the only difference is the two lines" || bad "build mode, $v: difference" "more than the two lines"
+done
+# In builder the output is what it was: the whole rules, then the line of the option.
+setmode - 'Build mode: builder'
+out=$(hook CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=off)
+[ "$out" = "$(grep -v '(ask-to-clear-2)' "$CLAUDE_PLUGIN_ROOT/rules.md"; printf '\n%s' "$off_line")" ] && ok "build mode builder, off: as before" || bad "build mode builder, off" "differs"
+out=$(hook CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto)
+[ "$out" = "$(grep -v '(ask-to-clear-2)' "$CLAUDE_PLUGIN_ROOT/rules.md"; printf '\n%s' "$auto_line")" ] && ok "build mode builder, auto: as before" || bad "build mode builder, auto" "differs"
+# The mode is read at the root of the repository, also from a subfolder.
+setmode 'Build mode: builder' -
+git -C "$moderepo" init -q && mkdir -p "$moderepo/sub"
+out=$(env HOME="$modehome" CLAUDE_PROJECT_DIR="$moderepo/sub" sh "$hooks/session-start.sh")
+[ "$out" = "$full" ] && ok "build mode: CLAUDE.local.md at the root, session in a subfolder" || bad "build mode: subfolder" "differs"
+# The README budget counts what is printed: a README that fits only without the two lines.
+full_bytes=$(printf '%s\n' "$full" | wc -c | tr -d ' ')
+main_bytes=$(printf '%s\n' "$only_main" | wc -c | tr -d ' ')
+size=$((9000 - full_bytes + 100))
+for want in main builder; do
+  if [ "$want" = main ]; then setmode - -; else setmode - 'Build mode: builder'; fi
+  readme_of "$moderepo" "$size"
+  out=$(hook)
+  if [ "$want" = main ]; then
+    [ "$size" -le $((9000 - main_bytes)) ] && case $out in *'# The wiki: docs/playbook/README.md'*) ok "build mode main: a README that fits only without the two lines loads" ;; *) bad "build mode main: README" "not loaded" ;; esac
+  else
+    case $out in *'is over '*' characters, too long to load'*) ok "build mode builder: the same README does not load" ;; *) bad "build mode builder: README" "loaded" ;; esac
+  fi
+done
 
 exit $failed

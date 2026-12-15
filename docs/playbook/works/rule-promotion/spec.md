@@ -70,5 +70,5 @@ The two units change different files and neither uses what the other builds; `pr
 
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
-| builder-rules | Part A: the hook's reading of the mode, `startup-context.sh`, their tests, and the pages `session-start.md`, `rules.md`, and `build-mode.md` of `docs/reference/`. | The two checks of builder-rules above. | Pending |
+| builder-rules | Part A: the hook's reading of the mode, `startup-context.sh`, their tests, and the pages `session-start.md`, `rules.md`, and `build-mode.md` of `docs/reference/`. | The two checks of builder-rules above. | Done |
 | unheld-rules | Part B: the text of `skills/audit-learning/SKILL.md` and its page `docs/reference/audit-learning.md`. | The live check of unheld-rules above. | Pending |

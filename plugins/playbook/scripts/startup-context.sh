@@ -10,6 +10,8 @@
 #                     system, /etc/claude-code/CLAUDE.md or the macOS one).
 #   CLAUDE_PLUGIN_ROOT  the playbook plugin's root (rules.md, skills/, agents/);
 #                     defaults to the folder above this script.
+#   CLAUDE_CONFIG_DIR the user's Claude folder, instead of ~/.claude, for the
+#                     Build mode line below (as the session-start hook reads it).
 #
 # One row per source: path | level | loads | lines | bytes | limit passed.
 # Level is project, user, plugin, or managed. "Loads" is startup or on demand. The limit
@@ -24,6 +26,15 @@
 # 25KB (taken as 25600 bytes); the session-start hook loads the playbook's
 # rules.md and docs/playbook/README.md within 9000 characters (the hook's own
 # budget, under the 10,000 of the SessionStart cap).
+# The hook prints the two builder rules of rules.md (the lines ending in
+# (builder-load-2) and (builder-load-3)) only with Build mode builder
+# (rule-promotion-4), read as the hook reads it: the line "Build mode: builder" or
+# "Build mode: main" in CLAUDE.local.md at the project root, else in
+# ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md, the local line first, none meaning
+# main (rule-promotion-5). In main the rules row and the README budget count
+# rules.md without those two lines: what the hook prints in a person's session
+# with "Clean sessions" ask. The script does not see "Clean sessions" or a
+# driven session, whose values reach only the hook.
 root=$(cd "${1:-.}" && pwd -P) || exit 1
 home=${HOME:?}
 plugin=${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd -P)}
@@ -143,10 +154,25 @@ fi
 # --- the playbook's hook: rules.md and the wiki README -----------------------
 rules=$plugin/rules.md
 readme=$root/docs/playbook/README.md
+# build_mode: builder or main, as the session-start hook reads it.
+build_mode() {
+  for f in "$root/CLAUDE.local.md" "${CLAUDE_CONFIG_DIR:-$home/.claude}/CLAUDE.md"; do
+    [ -f "$f" ] || continue
+    m=$(grep -E '^Build mode: (builder|main)[[:space:]]*$' "$f" | head -n 1)
+    case $m in
+      'Build mode: builder'*) echo builder; return ;;
+      'Build mode: main'*) echo main; return ;;
+    esac
+  done
+  echo main
+}
 if [ -f "$rules" ]; then
-  rb=$(nbytes "$rules")
+  # What the hook prints of rules.md, kept in a file to count it.
+  if [ "$(build_mode)" = builder ]; then cat "$rules" > "$tmp/printed"
+  else grep -v -e '(builder-load-2)' -e '(builder-load-3)' "$rules" > "$tmp/printed"; fi
+  rb=$(nbytes "$tmp/printed")
   budget=$((hook_budget - rb))
-  file_row "$rules" plugin startup other
+  row "$rules" plugin startup "$(nlines "$tmp/printed")" "$rb" -
   if [ -f "$readme" ]; then
     l=$(nlines "$readme"); b=$(nbytes "$readme"); lim="within the hook budget of $budget (rules.md takes $rb of $hook_budget)"
     [ "$b" -gt "$budget" ] && lim="over the hook budget of $budget (rules.md takes $rb of $hook_budget)"
