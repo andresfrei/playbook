@@ -29,7 +29,8 @@
 # The hook prints the two builder rules of rules.md (the lines ending in
 # (builder-load-2) and (builder-load-3)) only with Build mode builder
 # (rule-promotion-4), read as the hook reads it: the line "Build mode: builder" or
-# "Build mode: main" in CLAUDE.local.md at the project root, else in
+# "Build mode: main" (also as a list item with no indentation, "- " or "* " before
+# it; rule-promotion-10) in CLAUDE.local.md at the project root, else in
 # ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md, the local line first, none meaning
 # main (rule-promotion-5). In main the rules row and the README budget count
 # rules.md without those two lines: what the hook prints in a person's session
@@ -158,7 +159,7 @@ readme=$root/docs/playbook/README.md
 build_mode() {
   for f in "$root/CLAUDE.local.md" "${CLAUDE_CONFIG_DIR:-$home/.claude}/CLAUDE.md"; do
     [ -f "$f" ] || continue
-    m=$(grep -E '^Build mode: (builder|main)[[:space:]]*$' "$f" | head -n 1)
+    m=$(grep -E '^([-*][[:space:]]+)?Build mode: (builder|main)[[:space:]]*$' "$f" | head -n 1 | sed -E 's/^[-*][[:space:]]+//')
     case $m in
       'Build mode: builder'*) echo builder; return ;;
       'Build mode: main'*) echo main; return ;;

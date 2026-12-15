@@ -500,10 +500,19 @@ out=$(hook); [ "$out" = "$full" ] && ok "build mode: trailing spaces read" || ba
 rm -rf "$modehome" "$moderepo"; mkdir -p "$modehome/.claude" "$moderepo"
 printf 'one\r\nBuild mode: builder\r\n' > "$moderepo/CLAUDE.local.md"
 out=$(hook); [ "$out" = "$full" ] && ok "build mode: CR read" || bad "build mode: CR" "differs"
-for l in 'Build mode: builder now' ' Build mode: builder' '- Build mode: builder' 'build mode: builder' 'Build mode:builder' 'Build mode: Builder' 'Build mode: other'; do
+for l in 'Build mode: builder now' ' Build mode: builder' '  - Build mode: builder' '-Build mode: builder' '- Build mode: builder now' 'build mode: builder' 'Build mode:builder' 'Build mode: Builder' 'Build mode: other'; do
   setmode - "$l"
   out=$(hook); [ "$out" = "$only_main" ] && ok "build mode: '$l' is no line, main" || bad "build mode: '$l'" "read as builder"
 done
+# A list item with no indentation is a line (rule-promotion-10).
+setmode - '- Build mode: builder'
+out=$(hook); [ "$out" = "$full" ] && ok "build mode: '- ' list item in the user's CLAUDE.md, whole rules" || bad "build mode: '- ' item" "differs"
+setmode - '* Build mode: builder'
+out=$(hook); [ "$out" = "$full" ] && ok "build mode: '* ' list item in the user's CLAUDE.md, whole rules" || bad "build mode: '* ' item" "differs"
+setmode '- Build mode: main' 'Build mode: builder'
+out=$(hook); [ "$out" = "$only_main" ] && ok "build mode: local list item main wins over the user's builder" || bad "build mode: local list item" "differs"
+setmode - '  - Build mode: builder'
+out=$(hook); [ "$out" = "$only_main" ] && ok "build mode: an indented list item is no line, main" || bad "build mode: indented item" "read as builder"
 # A local line that is no line does not hide the user's.
 setmode 'Build mode: other' 'Build mode: builder'
 out=$(hook); [ "$out" = "$full" ] && ok "build mode: a local line that is no line, the user's is read" || bad "build mode: invalid local" "differs"

@@ -191,6 +191,9 @@ cmode - -;                        chk rules-main "$(hook_size)" "$(rules_row)"
 cmode - 'Build mode: builder';    chk rules-builder-user "$(hook_size)" "$(rules_row)"
 cmode 'Build mode: builder' -;    chk rules-builder-local "$(hook_size)" "$(rules_row)"
 cmode 'Build mode: main' 'Build mode: builder'; chk rules-local-main "$(hook_size)" "$(rules_row)"
+cmode - '- Build mode: builder';  chk rules-list-item "$(hook_size)" "$(rules_row)"
+cmode - '- Build mode: builder';  list_row=$(rules_row)
+cmode - 'Build mode: builder';    chk rules-list-item-is-builder "$(rules_row)" "$list_row"
 mdir=$tmp/cfgdir; mkdir -p "$mdir"; printf 'Build mode: builder\n' > "$mdir/CLAUDE.md"
 cmode - 'Build mode: main'
 chk rules-config-dir "$(export CLAUDE_CONFIG_DIR="$mdir"; hook_size)" "$(rules_row CLAUDE_CONFIG_DIR="$mdir")"

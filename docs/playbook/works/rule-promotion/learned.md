@@ -40,3 +40,6 @@
 - Not verified: whether `claude -p --setting-sources project,local` loads `~/.claude/CLAUDE.md` into context; step 10 of `audit-learning` reads that file with a tool either way.
 - Live check of `unheld-batches`, 2026-12-15: in one of three `claude -p --permission-mode acceptEdits --allowedTools "Bash"` sessions a counting subagent was refused the read of its batch file in `/tmp/tmp.*`, the folder of `mktemp -d`, and returned no count; the session copied the batch elsewhere and ran it again. The same folder holds the batches of step 8.
 - With the "Open work" line at 207 bytes, this repository's README did not load in a driven session in `builder` mode (9,089 of 9,000 bytes); the line loads at 113 bytes and not at 130.
+- The Build mode reader is duplicated in `session-start.sh` and `startup-context.sh`, and `tests/startup-context_test.sh` checks that they agree: a change of one changes the other.
+- `tests/hooks_test.sh` keeps a list of lines that are not Build mode lines, so a change of the line's format has to update that list too.
+- `tests/startup-context_test.sh` builds the hook's expected size from a copy of the plugin (`$cache`) and a home folder of the test; cases that use its helper `cmode` need no other handling of the environment.

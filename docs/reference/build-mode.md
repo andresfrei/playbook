@@ -11,7 +11,7 @@ One line, in `~/.claude/CLAUDE.md` for every project or in the project's `CLAUDE
 
 The local line wins; with no line it is `main`. [define](define.md) asks once when neither file has it.
 
-The hook [session-start](session-start.md) reads the same line to decide what it prints (rule-promotion-4): a whole line, in `CLAUDE.local.md` at the root of the repository and else in `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md`. When `CLAUDE_CONFIG_DIR` is set, Claude Code does not load `~/.claude/CLAUDE.md`, so the hook reads the file of that folder. Not verified: that a hook process receives that variable; without it the hook reads `~/.claude`. The audit's table of what loads at startup reads the mode the same way.
+The hook [session-start](session-start.md) reads the same line to decide what it prints (rule-promotion-4): a whole line, which may also be a list item with no indentation (`- Build mode: builder` or `* Build mode: builder`; rule-promotion-10), in `CLAUDE.local.md` at the root of the repository and else in `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md`. When `CLAUDE_CONFIG_DIR` is set, Claude Code does not load `~/.claude/CLAUDE.md`, so the hook reads the file of that folder. Not verified: that a hook process receives that variable; without it the hook reads `~/.claude`. The audit's table of what loads at startup reads the mode the same way.
 
 ## In builder mode
 

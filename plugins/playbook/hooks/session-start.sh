@@ -24,8 +24,9 @@
 # The two rules of rules.md for Build mode builder, the lines ending in
 # (builder-load-2) and (builder-load-3), are printed only in that mode, in every
 # branch above (rule-promotion-4). The hook reads the mode from the line
-# "Build mode: builder" or "Build mode: main" (a whole line, trailing spaces or
-# a CR allowed) in CLAUDE.local.md at the root of the repository, else in
+# "Build mode: builder" or "Build mode: main" (a whole line, or a list item with
+# no indentation, "- " or "* " before it; trailing spaces or a CR allowed;
+# rule-promotion-10) in CLAUDE.local.md at the root of the repository, else in
 # ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md, the user's file that Claude Code
 # loads (rule-promotion-5); the local line wins, and with no line or no file the
 # mode is main. Not verified: that a hook process receives CLAUDE_CONFIG_DIR;
@@ -47,7 +48,7 @@ root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
 build_mode() {
   for f in "$root/CLAUDE.local.md" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md"; do
     [ -f "$f" ] || continue
-    m=$(grep -E '^Build mode: (builder|main)[[:space:]]*$' "$f" | head -n 1)
+    m=$(grep -E '^([-*][[:space:]]+)?Build mode: (builder|main)[[:space:]]*$' "$f" | head -n 1 | sed -E 's/^[-*][[:space:]]+//')
     case $m in
       'Build mode: builder'*) echo builder; return ;;
       'Build mode: main'*) echo main; return ;;
