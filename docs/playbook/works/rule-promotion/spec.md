@@ -77,21 +77,21 @@ The first two units change different files and neither uses what the other build
 | unheld-batches | The count of step 10 in batches (rule-promotion-7): the same two files. | The live check of unheld-batches above. | Done |
 | mode-list-item | The Build mode line read also as a list item (rule-promotion-10): `session-start.sh`, `startup-context.sh`, their tests, and the pages `build-mode.md` and `session-start.md` of `docs/reference/`. | The cases of rule-promotion-10 in the offline check of builder-rules above. | Done |
 
-## Left for the close
+## The close
 
 Both live checks passed on 2026-12-14, on Claude Code 2.1.347: the two sessions of `builder-rules`, and three of three sessions on each fixture of `unheld-rules`. The live check of `unheld-batches` passed on 2026-12-15: three of three sessions cut three batches, counted each, and reported the project's line as not held with 7 questions, 2026-11-06 to 2026-12-11, the plugin's rule as the cause, no second line and no `suggest`; one session ran a batch twice, since its first subagent was refused the read of the batch file in `/tmp`, and one made a call with an empty brief before the three.
 
-Where the close stands (`/playbook:close`, 2026-12-15): step 1 passed. Step 2 is done: the agent `reviewer` read the diff of the first two units and found nothing against the spec or a decision; its findings on the two tests and on the page `audit-learning.md` are fixed, the one on the root of `startup-context.sh` is left (rule-promotion-8), the one on the size of the dialogs file became the unit `unheld-batches` (rule-promotion-7), and the one on where the hook finds the mode is the second point below. The reviewer also read the whole skill, with the new step 10, when it read the fixture of `unheld-batches`. The close goes on from step 3: the points below, one question each where the owner must choose; then the table of `learned.md`; then the shared pages, where `product.md` takes parts A and B and the line "Open work" is cleared.
+Closed on 2026-12-15 (`/playbook:close`). The agent `reviewer` read the diff of the first two units and found nothing against the spec or a decision; its findings on the two tests and on the page `audit-learning.md` were fixed, and the one on the size of the dialogs file became the unit `unheld-batches` (rule-promotion-7). What the close left as it is, each a decision:
 
-Open, for the owner at the close:
+- `startup-context.sh` takes its root from its argument or the current folder, not from git (rule-promotion-8).
+- The hook reads the mode only in `CLAUDE.local.md` at the root that git gives and in the user's file, and follows no `@` import (rule-promotion-9).
+- For a clean-session delegation that did not hold, the skill does not name the plugin's option "Clean sessions" (rule-promotion-11).
+- `rules.md` says a project's rules "add to these and win over them", and the skill says a line "lost to the plugin's rule": an instruction and a measured fact (rule-promotion-12).
+- The six choices of the builder of `unheld-rules` that part B did not settle are accepted as built (rule-promotion-13).
 
+Not fixed, since they do not affect what this work delivers, and kept in the memory search tool:
 
-- A `Build mode:` line written as a list item, `- Build mode: builder`, is no line for the hook, which then reads `main`, while Claude reads it as builder mode. The spec says "the line", and `define` writes it bare.
-- The hook reads the mode only in `CLAUDE.local.md` at the root that git gives and in the user's file, and follows no `@` import: in a worktree nested in the repository, which lacks the gitignored `CLAUDE.local.md`, with the line in a folder above the repository, or in an imported file, the hook prints `main` while Claude may read `builder`. Found by the reviewer at the close; the same kind as the point above.
 - Steps 3 and 4 of `audit-learning` set no order among several repetitions, and step 3 does not leave out the acceptance of a spec, which every work records in the same words. Both are older than this work.
-- A line "did not hold" in the works only for a correction, as part B says; a pair the subagent labels "the same answer to the same question" is not covered by those words.
-- For a clean-session delegation that did not hold, the skill does not name the plugin's option "Clean sessions", whose value `auto` does what the line asks.
-- `rules.md` says a project's rules "add to these and win over them", while the skill says a line "lost to the plugin's rule".
+- A line "did not hold" in the works only for a correction, as part B says: the same answer repeated after a delegation line is how a delegation that held is recorded.
 - In one of three live sessions, step 8 of `audit-learning` counted the three `Sesión` headers as untyped, while `dialog-table.sh` typed them. Older than this work.
-- Choices of the builder of `unheld-rules` that part B does not settle: `ask` when the line says to ask first or to take care, `deny` when it says never; a covering line with no date is not judged in the works and is named as skipped; each counting subagent counts for all the delegation lines; the permission rule goes to the project's `.claude/settings.json` also for a line of `~/.claude/CLAUDE.md`; the project's lines are proposed before those of `~/.claude/CLAUDE.md`; no delegation for a type is proposed for a question a delegation line already answers.
-- In a `claude -p` session a subagent can be refused the read of a batch file in the folder of `mktemp -d`, outside the project, in step 10 as in step 8; the session of the live check copied the batch and ran it again. Step 8 is older than this work.
+- In a `claude -p` session a subagent can be refused the read of a batch file in the folder of `mktemp -d`, outside the project, in step 10 as in step 8; the session of the live check copied the batch and ran it again.
