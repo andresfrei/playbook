@@ -2,6 +2,8 @@
 paths:
   - "plugins/playbook/skills/**"
   - "plugins/playbook/scripts/**"
+  - "plugins/playbook/hooks/**"
+  - "tests/**"
   - "plugins/playbook/rules.md"
 ---
 

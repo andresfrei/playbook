@@ -12,9 +12,9 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 ## Open work
 
-Last audit: 2026-12-13, after work user-suggestions. Contradictions: 2 found, 2 resolved.
+Last audit: 2026-12-15, after work rule-promotion. Contradictions: 2 found, 2 resolved.
 
-Open work: none.
+Open work: none. Next: define how to turn off the builder-load questions (audit-2026-12-15-7).
 
 ## Pages
 
