@@ -1,6 +1,7 @@
 # Spec of the work rule-promotion
 
 Status: Accepted (rule-promotion-4)
+Learned: 2026-12-15
 
 Delivery: one branch and one pull request per work (delivery-versioning-2). It is built after `clean-sessions-auto` is merged, since both change `session-start.sh`; one release follows the merge of both (rule-promotion-1). Its notes carry the sentence of the plugin's README for a user who had turned "Clean sessions" off (clean-sessions-auto-2).
 

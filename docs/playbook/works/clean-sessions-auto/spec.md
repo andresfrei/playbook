@@ -1,6 +1,7 @@
 # Spec of the work clean-sessions-auto
 
 Status: Accepted (clean-sessions-auto-2)
+Learned: 2026-12-15
 
 Delivery: one branch and one pull request per work (delivery-versioning-2). It is built before the work `rule-promotion`, since both change `session-start.sh`. No tag of its own: one release follows the merge of both works (clean-sessions-auto-1), and its notes carry the README's sentence for a user who had turned the option off; the line `Delivery` of the spec of `rule-promotion` names that sentence until the release.
 
