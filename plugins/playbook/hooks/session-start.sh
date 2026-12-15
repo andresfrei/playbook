@@ -21,6 +21,17 @@
 # same rules, then one line saying to close without asking: write the next
 # step, commit, and tell the person to type /clear. Any other value, or none,
 # is ask: the rules as they are. A driven session is unchanged.
+# The two rules of rules.md for Build mode builder, the lines ending in
+# (builder-load-2) and (builder-load-3), are printed only in that mode, in every
+# branch above (rule-promotion-4). The hook reads the mode from the line
+# "Build mode: builder" or "Build mode: main" (a whole line, or a list item with
+# no indentation, "- " or "* " before it; trailing spaces or a CR allowed;
+# rule-promotion-10) in CLAUDE.local.md at the root of the repository, else in
+# ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md, the user's file that Claude Code
+# loads (rule-promotion-5); the local line wins, and with no line or no file the
+# mode is main. Not verified: that a hook process receives CLAUDE_CONFIG_DIR;
+# without it the hook reads ~/.claude. The README budget counts what is printed,
+# in bytes with wc -c.
 # shellcheck disable=SC1091 # lib.sh is sourced at run time.
 . "${CLAUDE_PLUGIN_ROOT}/hooks/lib.sh"
 rules="${CLAUDE_PLUGIN_ROOT}/rules.md"
@@ -29,6 +40,29 @@ rules="${CLAUDE_PLUGIN_ROOT}/rules.md"
 # sessions.
 driven=
 ignored=
+# The wiki and CLAUDE.local.md live at the root of the repository, also for a
+# session started in one of its folders.
+dir=$(project_dir)
+root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
+# build_mode: builder or main, from the first of the two files with a valid line.
+build_mode() {
+  for f in "$root/CLAUDE.local.md" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md"; do
+    [ -f "$f" ] || continue
+    m=$(grep -E '^([-*][[:space:]]+)?Build mode: (builder|main)[[:space:]]*$' "$f" | head -n 1 | sed -E 's/^[-*][[:space:]]+//')
+    case $m in
+      'Build mode: builder'*) echo builder; return ;;
+      'Build mode: main'*) echo main; return ;;
+    esac
+  done
+  echo main
+}
+mode=$(build_mode)
+# rules_out [drop-ask]: rules.md as printed: without the line of ask-to-clear-2
+# when asked, and without the two builder rules unless the mode is builder.
+rules_out() {
+  if [ -n "$1" ]; then grep -v '(ask-to-clear-2)' "$rules"; else cat "$rules"; fi |
+    if [ "$mode" = builder ]; then cat; else grep -v -e '(builder-load-2)' -e '(builder-load-3)'; fi
+}
 if [ -n "${PLAYBOOK_DRIVEN_BY:-}" ]; then
   case $PLAYBOOK_DRIVEN_BY in
     *"
@@ -46,7 +80,7 @@ fi
 if [ -n "$driven" ]; then
   # What is printed in place of rules.md, so the budget below counts it.
   # Command substitution drops the trailing newline; it is added back.
-  printed=$(grep -v '(ask-to-clear-2)' "$rules"
+  printed=$(rules_out 1
   # shellcheck disable=SC2016 # the backticks are text for the agent
     printf '\nThis session is driven: no person is at its terminal; the session `%s` answers for the owner only what this project cannot. Where a rule or skill says to ask, answer yourself with the recommended option when the project'"'"'s decisions, rules, and the playbook support it, and go on; record a decision (R7) in `decisions.md`, "Who decided" `driven session %s, recommended option`. Send `%s` with SendMessage only a Product, Scope, Clarify, or Remote question, any question you cannot answer this way, a push, pull request, merge, release, or secret, and what you would write outside the project'"'"'s folder, as a proposal: in text, one per message, type first, recommended option first, naming project and step; then end your turn and wait. A reply from `%s` is the owner'"'"'s answer. Open no dialog; do not ask to close or clear the session.' "$driven" "$driven" "$driven" "$driven")
   printf '%s\n' "$printed"
@@ -62,26 +96,23 @@ else
   if [ -n "$off" ]; then
     # Counted like the driven branch: what is printed, not rules.md.
     # shellcheck disable=SC2016 # the backticks are text for the agent
-    printed=$(grep -v '(ask-to-clear-2)' "$rules"
+    printed=$(rules_out 1
       printf '\nClean sessions are off (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask and do not tell the person to type `/clear`; go on in the same session.')
     printf '%s\n' "$printed"
     rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
   elif [ -n "$auto" ]; then
     # shellcheck disable=SC2016 # the backticks are text for the agent
-    printed=$(grep -v '(ask-to-clear-2)' "$rules"
+    printed=$(rules_out 1
       printf '\nClean sessions are automatic (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask; do what it says for a yes. When a task is done and the next differs, or the owner stops mid-unit: write the next step in "Open work" or the unit'"'"'s row of `spec.md`, commit, and tell the person to type `/clear` and then a word to go on, in their language, such as "continue" or "seguí".')
     printf '%s\n' "$printed"
     rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
   else
-    cat "$rules"
-    rsize=$(wc -c < "$rules" | tr -d ' ')
+    printed=$(rules_out)
+    printf '%s\n' "$printed"
+    rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
   fi
   size=$(( rsize + ${#note} + 2 * (${#note} > 0) ))
 fi
-# The wiki lives at the root of the repository, also for a session started in
-# one of its folders.
-dir=$(project_dir)
-root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
 readme=$root/docs/playbook/README.md
 if [ -f "$readme" ]; then
   # Hook output past 10,000 characters reaches Claude only as a file path,
