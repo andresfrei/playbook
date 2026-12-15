@@ -28,6 +28,8 @@ Live checks of 2026-12-05 on Claude Code 2.1.337, each in a throwaway `CLAUDE_CO
 
 Live checks with `claude -p`, tried on 2026-12-13 with Claude Code 2.1.346 (work spec-review): with `--plugin-dir`, a session calls the plugin's agent with `subagent_type` `playbook:reviewer`; `--output-format stream-json --verbose` holds the agent's report in the `tool_result` of that call, a list of text blocks, so a parser joins the blocks. Under `--permission-mode acceptEdits --allowedTools "Bash(sh *)"`, WebFetch, the agent `web-fetch`, `curl`, and a command that starts with `d=$(mktemp -d)` are denied, so such a session cannot check a statement on the web.
 
+Live checks with `claude -p`, tried on 2026-12-14 with Claude Code 2.1.347 (work clean-sessions-auto): `claude -p --setting-sources project,local --plugin-dir <plugin> --settings '{"pluginConfigs":{"playbook@inline":{"options":{...}}}}'` runs a session with no user `CLAUDE.md`, no user plugin, and the default output style, still logged in, and the options reach the plugin's hooks as `CLAUDE_PLUGIN_OPTION_<KEY>`. `claude -p` does not list `AskUserQuestion` among its tools, so a session that a rule tells to ask does it in text. `claude plugin configure <plugin> --values-stdin` saves an option with no interactive session, and a `SessionStart` hook runs in `claude -p` under a throwaway `CLAUDE_CONFIG_DIR` before the session ends with "Not logged in", so what a hook receives can be recorded with no login.
+
 The product is not listed in Anthropic's plugin directory, which accepts command hooks only from a Verified organization (plugin-directory-9).
 
 ## Claude Code versions

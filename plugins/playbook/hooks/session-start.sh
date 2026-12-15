@@ -13,11 +13,14 @@
 # keeps no language-asked record. A value with a newline, a double quote, or
 # over 200 characters is ignored, with one line saying so, and the session is
 # treated as a person's.
-# With the option clean_sessions off (CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS is
-# false or 0, clean-sessions-switch-2) and no driven session, it prints the
-# rules without the line of ask-to-clear-2, then one line saying not to ask to
-# close and not to tell the person to type /clear (clean-sessions-switch-3).
-# Any other value, or none, changes nothing; a driven session is unchanged.
+# The option clean_sessions (CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS) has three
+# values (clean-sessions-auto-2). With off (also false or 0, a stored boolean;
+# clean-sessions-switch-2) and no driven session, it prints the rules without
+# the line of ask-to-clear-2, then one line saying not to ask to close and not
+# to tell the person to type /clear (clean-sessions-switch-3). With auto, the
+# same rules, then one line saying to close without asking: write the next
+# step, commit, and tell the person to type /clear. Any other value, or none,
+# is ask: the rules as they are. A driven session is unchanged.
 # shellcheck disable=SC1091 # lib.sh is sourced at run time.
 . "${CLAUDE_PLUGIN_ROOT}/hooks/lib.sh"
 rules="${CLAUDE_PLUGIN_ROOT}/rules.md"
@@ -51,7 +54,8 @@ if [ -n "$driven" ]; then
 else
   note=
   off=
-  case ${CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS:-} in false|0) off=1 ;; esac
+  auto=
+  case ${CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS:-} in off|false|0) off=1 ;; auto) auto=1 ;; esac
   [ -n "$ignored" ] && note=$(printf 'The variable PLAYBOOK_DRIVEN_BY was ignored: its value has %s, and it takes no newline, no double quote, and at most 200 characters.' "$ignored")
   # The note is counted in the budget, so the rest stays for the language lines.
   [ -n "$note" ] && printf '%s\n\n' "$note"
@@ -60,6 +64,12 @@ else
     # shellcheck disable=SC2016 # the backticks are text for the agent
     printed=$(grep -v '(ask-to-clear-2)' "$rules"
       printf '\nClean sessions are off (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask and do not tell the person to type `/clear`; go on in the same session.')
+    printf '%s\n' "$printed"
+    rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
+  elif [ -n "$auto" ]; then
+    # shellcheck disable=SC2016 # the backticks are text for the agent
+    printed=$(grep -v '(ask-to-clear-2)' "$rules"
+      printf '\nClean sessions are automatic (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask; do what it says for a yes. When a task is done and the next differs, or the owner stops mid-unit: write the next step in "Open work" or the unit'"'"'s row of `spec.md`, commit, and tell the person to type `/clear` and then a word to go on, in their language, such as "continue" or "seguí".')
     printf '%s\n' "$printed"
     rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
   else

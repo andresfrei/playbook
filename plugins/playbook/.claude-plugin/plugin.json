@@ -24,10 +24,11 @@
       "sensitive": false
     },
     "clean_sessions": {
-      "type": "boolean",
+      "type": "string",
       "title": "Clean sessions",
-      "description": "Off: the agent never asks whether to close and go on in a clean session. On, the default, it asks when a task is done and the next differs.",
-      "default": true,
+      "description": "ask, the default: the agent asks whether to close and go on in a clean session when a task is done and the next differs. auto: it closes without asking. off: it never asks and never tells you to type /clear.",
+      "options": ["ask", "auto", "off"],
+      "default": "ask",
       "required": false,
       "sensitive": false
     }
