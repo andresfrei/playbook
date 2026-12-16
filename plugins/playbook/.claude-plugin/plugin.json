@@ -1,6 +1,6 @@
 {
   "name": "playbook",
-  "version": "5.11.3",
+  "version": "5.11.4",
   "description": "Helps build software fast with Claude Code: defines each change before code, records the owner's decisions, and learns from repeated mistakes.",
   "author": {
     "name": "Andres Frei"
@@ -28,6 +28,15 @@
       "title": "Clean sessions",
       "description": "ask, the default: the agent asks whether to close and go on in a clean session when a task is done and the next differs. auto: it closes without asking. off: it never asks and never tells you to type /clear.",
       "options": ["ask", "auto", "off"],
+      "default": "ask",
+      "required": false,
+      "sensitive": false
+    },
+    "builder_questions": {
+      "type": "string",
+      "title": "Builder questions",
+      "description": "ask, the default: in Build mode builder, the agent asks before it splits a unit too large for one builder and before it builds independent units at the same time. auto: it does both without asking and records each as a decision.",
+      "options": ["ask", "auto"],
       "default": "ask",
       "required": false,
       "sensitive": false

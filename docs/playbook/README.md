@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-15, after work rule-promotion. Contradictions: 2 found, 2 resolved.
 
-Open work: none. Next: define how to turn off the builder-load questions (audit-2026-12-15-7); then fix memory-rules (technology.md, 2.1.348).
+Open work: none. Next: define and fix memory-rules (technology.md, 2.1.348).
 
 ## Pages
 

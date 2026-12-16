@@ -34,8 +34,9 @@
 # ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md, the local line first, none meaning
 # main (rule-promotion-5). In main the rules row and the README budget count
 # rules.md without those two lines: what the hook prints in a person's session
-# with "Clean sessions" ask. The script does not see "Clean sessions" or a
-# driven session, whose values reach only the hook.
+# with "Clean sessions" and "Builder questions" ask. The script does not see
+# "Clean sessions", "Builder questions", or a driven session, whose values reach
+# only the hook (builder-questions-4).
 root=$(cd "${1:-.}" && pwd -P) || exit 1
 home=${HOME:?}
 plugin=${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd -P)}
