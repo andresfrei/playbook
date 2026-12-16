@@ -51,4 +51,4 @@ Skills: none needed; the hook is plain shell (audit-2026-11-25-1).
 
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
-| option | The option in `plugin.json`, the hook's branch for `auto`, its tests, the README section, and the reference pages. | The work's check above. | Pending |
+| option | The option in `plugin.json`, the hook's branch for `auto`, its tests, the README section, and the reference pages. | The work's check above. | Done: offline checks pass; live 2026-12-15, split 3 of 3, parallel 3 of 3, `ask` asked 1 of 1 |

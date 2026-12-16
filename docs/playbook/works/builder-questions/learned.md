@@ -1,2 +1,8 @@
 - tests/hooks_test.sh "driven: README loaded with the block" failed before unit `option`: the wiki README's "Open work" line, grown at the define of builder-questions, left the README 34 bytes over the room of a driven session in builder mode; the line was shortened, leaving 2 bytes.
 - The Clean sessions branches of session-start.sh end without a newline, so lines printed after them need a leading blank-line `\n` of their own (`bq_out 1`).
+- A `claude -p` live check run on the owner's machine loads `~/.claude/CLAUDE.md`, whose delegation lines on the split, the parallel run, and clean sessions can hide the very questions the check counts; `--settings '{"claudeMdExcludes":["<home>/.claude/CLAUDE.md"]}'` kept it out (probe of 2026-12-15).
+- `claude -p ... --allowedTools "Bash" "<prompt>"` exits 1 on Claude Code 2.1.348: `--allowedTools` takes the prompt as a value; put `--` before the prompt.
+- A plugin option set in the environment of `claude -p --plugin-dir`, such as `CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto`, reaches the session-start hook when the option is not set in `/config`.
+- A live-check prompt in the singular ("build the next unit") conflicts with builder-load-3's run of several units at once; "Continue the open work." does not.
+- `claudeMdExcludes` keeps a CLAUDE.md out of the loaded context, not out of tool reads: every live session ran `cat ~/.claude/CLAUDE.md | grep -i "build mode"` to find the mode.
+- In `claude -p` stream-json, a session whose `builder` agents run in the background can emit two `result` events; a parser should not stop at the first.
