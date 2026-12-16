@@ -13,8 +13,14 @@
 ## Conventions
 
 - The user skill `pause` saves where a unit stopped midway, in the line "Open work" of `docs/playbook/README.md` and the unit's row of `spec.md`; `/playbook:close` closes a finished unit or work (audit-2026-12-02-1).
-- Every piece added or kept is justified by Claude Code's documentation, quoted from its `.md` pages listed at `https://code.claude.com/docs/llms.txt` (basics-2).
+- Every piece added or kept is justified by Claude Code's documentation, quoted from its `.md` pages listed at `https://code.claude.com/docs/llms.txt` (basics-2). The quote is shown before each question on the product's design, apart from what our own data shows and what is only opinion; when the docs are silent, say so (audit-2026-12-16-4).
 - The owner delegates delivery: after a confirmed version, Claude runs the push, the pull request, the merge (`gh pr merge --admin`), the tag, and the release, titled `playbook <version>` as `CONTRIBUTING.md` says (github-release-1, audit-2026-12-13-12), and checks the pull request is MERGED before tagging (one-audit-13). A change with no version is pushed, opened as a pull request, and merged the same way, with no tag (audit-2026-11-24-1).
+- Accept each unit by its check, tests, and diff, and go on; ask only what no recorded decision answers (owner, 2026-11-16: "trabaja como software factory, solo pregunta si no puedes resolver"; audit-2026-12-16-8).
+- When the owner brings a new idea, say back the whole picture in plain words with one example of who does what, and wait for it to be confirmed before the detailed questions; when several recommended options are accepted in a row with no comment, stop and check the picture again (audit-2026-12-16-9, audit-2026-12-16-16).
+- In the product's behaviour, the agent points out a situation, asks, and records the answer; add no check or rule that polices people, and before adding a condition look for one to remove (owner, 2026-11-16; audit-2026-12-16-10).
+- When the owner asks what is pending, read "Open work" in `docs/playbook/README.md` and also `~/dev/playbot`'s decisions, which can owe work to playbook (audit-2026-12-16-11).
+- Do not offer the rest of rule-promotion (a line repeated across projects going up a level) as open work; raise it only if the owner asks (rule-promotion-2, audit-2026-12-16-12).
+- Before proposing to move the auto-continue signal into playbook, ask the owner how the trial of their hook went (on trial since 2026-12-15; audit-2026-12-16-14).
 - Do not install, move, or delete skills on the owner's machine until the owner asks for that step.
 - The owner's Claude installs the plugin from the GitHub marketplace `andresfrei/playbook`, a copy in Claude Code's plugin cache. After a release is merged, recommend `claude plugin marketplace update playbook`, then `claude plugin update playbook@playbook`, then `/reload-plugins` in open sessions.
 - A work of the plugin changes only the plugin; findings about this repository's own setup (its memory, its audit answers) are resolved apart, by running the plugin, never as a unit of the work (audit-decided-2).
