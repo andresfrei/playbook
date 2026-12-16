@@ -35,4 +35,4 @@ Claude Code's auto memory, as read on 2026-12-15 in https://code.claude.com/docs
 
 | Unit | What | Check | Status |
 |------|------|-------|--------|
-| setup-memory-rules | The setup part of `audit/SKILL.md`: the new finding (memory-rules-1, -2), items 1 and 3 as proposed | The live check above, and every check of `CLAUDE.md` | Pending |
+| setup-memory-rules | The setup part of `audit/SKILL.md`: the new finding (memory-rules-1, -2), items 1 and 3 as proposed | The live check above, and every check of `CLAUDE.md` | Done: 3 of 3 sessions reported both orders, neither the preference nor the fact, and no topic file for an order (2026-12-15) |
