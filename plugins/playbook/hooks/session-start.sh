@@ -21,6 +21,14 @@
 # same rules, then one line saying to close without asking: write the next
 # step, commit, and tell the person to type /clear. Any other value, or none,
 # is ask: the rules as they are. A driven session is unchanged.
+# The option builder_questions (CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS) has two
+# values (builder-questions-3). With auto, the mode builder, and no driven
+# session, the printed rules leave out the two builder rules, and after the
+# rules, and after the Clean sessions line when there is one, the hook prints
+# two lines saying to split a unit and to build independent units at the same
+# time without asking, and to record each as a decision. Any other value, or
+# none, is ask: the rules as they are. In main and in a driven session nothing
+# changes. The two lines are part of what is printed, so the README budget counts them.
 # The two rules of rules.md for Build mode builder, the lines ending in
 # (builder-load-2) and (builder-load-3), are printed only in that mode, in every
 # branch above (rule-promotion-4). The hook reads the mode from the line
@@ -57,11 +65,25 @@ build_mode() {
   echo main
 }
 mode=$(build_mode)
+# bq: set only for the option builder_questions auto, in builder, in a session a
+# person answers; the driven session is known below, before bq is read.
+bq=
 # rules_out [drop-ask]: rules.md as printed: without the line of ask-to-clear-2
-# when asked, and without the two builder rules unless the mode is builder.
+# when asked, and without the two builder rules unless the mode is builder
+# and the builder questions are asked.
 rules_out() {
   if [ -n "$1" ]; then grep -v '(ask-to-clear-2)' "$rules"; else cat "$rules"; fi |
-    if [ "$mode" = builder ]; then cat; else grep -v -e '(builder-load-2)' -e '(builder-load-3)'; fi
+    if [ "$mode" = builder ] && [ -z "$bq" ]; then cat; else grep -v -e '(builder-load-2)' -e '(builder-load-3)'; fi
+}
+# bq_out [after-line]: the two lines of builder-questions-3, each after a blank
+# line; after-line is set when the text before them has no final newline.
+bq_out() {
+  [ -n "$bq" ] || return 0
+  [ -n "$1" ] && printf '\n'
+  # shellcheck disable=SC2016 # the backticks are text for the agent
+  printf '\nIn `builder`, evaluate the load before writing a brief. When the brief of a unit would name two or more results that can be checked apart, those are two units: split the unit in `spec.md` and record the split as a decision (R7), "Who decided" `Claude, by the playbook option Builder questions`; do not ask, since the option "Builder questions" is automatic (the playbook option in /config). No count of files or tokens decides it (builder-load-2).\n'
+  # shellcheck disable=SC2016 # the backticks are text for the agent
+  printf '\nIn `builder`, when two or more pending units change different files and none uses what another builds, build them at the same time without asking, and record it as a decision (R7), "Who decided" `Claude, by the playbook option Builder questions`. Run one `builder` per unit in one message; each brief names the paths its unit may change and its unit'"'"'s check. When all have ended, run the whole check and verify each unit by its tests and diff, with `reviewer` when risky (R20). Otherwise build them one after the other (builder-load-3).'
 }
 if [ -n "${PLAYBOOK_DRIVEN_BY:-}" ]; then
   case $PLAYBOOK_DRIVEN_BY in
@@ -71,6 +93,7 @@ if [ -n "${PLAYBOOK_DRIVEN_BY:-}" ]; then
     *) if [ "${#PLAYBOOK_DRIVEN_BY}" -gt 200 ]; then ignored='more than 200 characters'; else driven=$PLAYBOOK_DRIVEN_BY; fi ;;
   esac
 fi
+[ "$mode" = builder ] && [ -z "$driven" ] && [ "${CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS:-}" = auto ] && bq=1
 if [ -n "${CLAUDE_PLUGIN_OPTION_LANGUAGE:-}" ]; then
   printf 'Reply to the person in %s, in every message. The rules, the wiki, the skills, and the agents'"'"' reports are in English: they are input, not the language of your reply.\n\n' "$CLAUDE_PLUGIN_OPTION_LANGUAGE"
 elif [ -z "$driven" ] && [ -n "${CLAUDE_PLUGIN_DATA:-}" ] && [ ! -e "$CLAUDE_PLUGIN_DATA/language-asked" ]; then
@@ -97,17 +120,19 @@ else
     # Counted like the driven branch: what is printed, not rules.md.
     # shellcheck disable=SC2016 # the backticks are text for the agent
     printed=$(rules_out 1
-      printf '\nClean sessions are off (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask and do not tell the person to type `/clear`; go on in the same session.')
+      printf '\nClean sessions are off (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask and do not tell the person to type `/clear`; go on in the same session.'
+      bq_out 1)
     printf '%s\n' "$printed"
     rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
   elif [ -n "$auto" ]; then
     # shellcheck disable=SC2016 # the backticks are text for the agent
     printed=$(rules_out 1
-      printf '\nClean sessions are automatic (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask; do what it says for a yes. When a task is done and the next differs, or the owner stops mid-unit: write the next step in "Open work" or the unit'"'"'s row of `spec.md`, commit, and tell the person to type `/clear` and then a word to go on, in their language, such as "continue" or "seguí".')
+      printf '\nClean sessions are automatic (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask; do what it says for a yes. When a task is done and the next differs, or the owner stops mid-unit: write the next step in "Open work" or the unit'"'"'s row of `spec.md`, commit, and tell the person to type `/clear` and then a word to go on, in their language, such as "continue" or "seguí".'
+      bq_out 1)
     printf '%s\n' "$printed"
     rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
   else
-    printed=$(rules_out)
+    printed=$(rules_out; bq_out)
     printf '%s\n' "$printed"
     rsize=$(printf '%s\n' "$printed" | wc -c | tr -d ' ')
   fi

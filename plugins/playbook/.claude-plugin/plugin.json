@@ -31,6 +31,15 @@
       "default": "ask",
       "required": false,
       "sensitive": false
+    },
+    "builder_questions": {
+      "type": "string",
+      "title": "Builder questions",
+      "description": "ask, the default: in Build mode builder, the agent asks before it splits a unit too large for one builder and before it builds independent units at the same time. auto: it does both without asking and records each as a decision.",
+      "options": ["ask", "auto"],
+      "default": "ask",
+      "required": false,
+      "sensitive": false
     }
   }
 }

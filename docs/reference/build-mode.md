@@ -18,6 +18,7 @@ The hook [session-start](session-start.md) reads the same line to decide what it
 - The two rules for `builder`, on evaluating the load and on building independent units at the same time, load only in this mode, in every kind of session. In `main` they are not printed.
 - A session in which the mode changes to `builder`, as the step of [define](define.md) that asks for the mode can do, gets those two rules at its next start: `SessionStart` runs again on `/clear` and after a compaction.
 - The main session proposes to split a unit too large for one builder, and to build independent units at the same time. You decide.
+- The option `builder_questions` of the plugin (`ask`, the default, or `auto`; builder-questions-3) decides who answers. With `auto`, the hook prints the rules without those two lines and, after them, two lines saying to split a unit too large for one builder, and to build independent units at the same time, without asking, recording each as a decision. In `main` and in a driven session it changes nothing. A line of `CLAUDE.md` does not turn the questions off, since it is context, not enforced configuration.
 - It verifies each unit with the tests and the diff, and with [reviewer](reviewer.md) when the change is risky.
 
 ## Connects to

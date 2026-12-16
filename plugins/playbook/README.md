@@ -25,6 +25,15 @@ The option "Clean sessions" in the playbook plugin's row of `/config` has three 
 
 A line in `CLAUDE.md` does not work: the plugin's rule wins over it (clean-sessions-switch-1). If you had turned the option off before this update, open the playbook row of `/config` after updating and check that it shows `off`; pick `off` there if it shows another value.
 
+## Builder questions
+
+In Build mode `builder`, Claude asks before it splits a unit too large for one `builder` and before it builds independent units at the same time. The option "Builder questions" in the playbook plugin's row of `/config` has two values, and applies to every project:
+
+- `ask`, the default: Claude asks, as above.
+- `auto`: Claude does both without asking and records each as a decision, with "Who decided" `Claude, by the playbook option Builder questions`.
+
+It applies only in Build mode `builder`; in `main` and in a driven session it changes nothing. A line in `CLAUDE.md` does not turn the questions off: Claude Code's documentation says "Claude treats CLAUDE.md files as context, not enforced configuration", and the plugin's rule wins over it (builder-questions-3).
+
 ## Driven sessions
 
 A launcher that drives a session, with no person at its terminal, marks it with `PLAYBOOK_DRIVEN_BY=<session name>`, in its environment or in the `env` of a settings file passed with `--settings`. The session answers by itself, with the recommended option, what the project's decisions, rules, and the playbook support, and records a decision (R7) in `decisions.md` with "Who decided" naming the driven session. It sends to the driving session, in text with SendMessage, only Product, Scope, Clarify, or Remote questions, any question it cannot answer that way, push, pull request, merge, release, secrets, and writes outside the project's folder, and opens no dialog. Without the variable nothing changes.

@@ -13,7 +13,7 @@ trap 'rm -rf "$tmp"' EXIT
 # a project folder of the test, and CLAUDE_CONFIG_DIR unset (rule-promotion-4).
 mkdir -p "$tmp/home/.claude" "$tmp/project"
 HOME=$tmp/home; export HOME
-unset CLAUDE_CONFIG_DIR CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS
+unset CLAUDE_CONFIG_DIR CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS
 cd "$tmp/project" || exit 1
 # This repository's README, in a repository of the test, in Build mode builder:
 # the mode this repository uses and the one with the least room for the README.
@@ -565,5 +565,64 @@ for want in main builder; do
     case $out in *'is over '*' characters, too long to load'*) ok "build mode builder: the same README does not load" ;; *) bad "build mode builder: README" "loaded" ;; esac
   fi
 done
+
+# Builder questions (builder-questions-3).
+bq1='In `builder`, evaluate the load before writing a brief. When the brief of a unit would name two or more results that can be checked apart, those are two units: split the unit in `spec.md` and record the split as a decision (R7), "Who decided" `Claude, by the playbook option Builder questions`; do not ask, since the option "Builder questions" is automatic (the playbook option in /config). No count of files or tokens decides it (builder-load-2).'
+bq2='In `builder`, when two or more pending units change different files and none uses what another builds, build them at the same time without asking, and record it as a decision (R7), "Who decided" `Claude, by the playbook option Builder questions`. Run one `builder` per unit in one message; each brief names the paths its unit may change and its unit'"'"'s check. When all have ended, run the whole check and verify each unit by its tests and diff, with `reviewer` when risky (R20). Otherwise build them one after the other (builder-load-3).'
+bq_lines=$(printf '%s\n\n%s' "$bq1" "$bq2")
+setmode - 'Build mode: builder'
+rules_bq=$(grep -v -e '(builder-load-2)' -e '(builder-load-3)' "$CLAUDE_PLUGIN_ROOT/rules.md")
+rules_bq_nc=$(printf '%s\n' "$rules_bq" | grep -v '(ask-to-clear-2)')
+out=$(hook CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto)
+[ "$(printf '%s\n' "$out" | grep -c -e '(builder-load-2)' -e '(builder-load-3)')" = 2 ] && [ "$(printf '%s\n' "$out" | grep -c -e '^In `builder`, evaluate the load' -e '^In `builder`, when two or more pending')" = 2 ] && ok "builder questions auto: only the two new lines carry the IDs" || bad "builder questions auto: the IDs" "other lines"
+case $rules_bq in *'(builder-load-'*) bad "builder questions auto: rules" "kept" ;; esac
+[ "$out" = "$(printf '%s\n\n%s' "$rules_bq" "$bq_lines")" ] && ok "builder questions auto, builder: rules without the two lines, then the two lines" || bad "builder questions auto: exact output" "differs"
+case $out in *"$bq2") ok "builder questions auto: ends with the second line" ;; *) bad "builder questions auto: end" "$(printf '%s' "$out" | tail -2)" ;; esac
+for v in off auto; do
+  case $v in off) cl=$off_line ;; auto) cl=$auto_line ;; esac
+  out=$(hook CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=$v)
+  [ "$out" = "$(printf '%s\n\n%s\n\n%s' "$rules_bq_nc" "$cl" "$bq_lines")" ] && ok "builder questions auto, clean sessions $v: the lines come after the Clean sessions line" || bad "builder questions auto, clean sessions $v" "differs"
+done
+for v in ask none-here; do
+  out=$(hook CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=$v)
+  [ "$out" = "$full" ] && ok "builder questions '$v': as today" || bad "builder questions '$v'" "differs"
+done
+for v in bogus AUTO true 1 ''; do
+  out=$(hook CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=$v)
+  [ "$out" = "$full" ] && ok "builder questions '$v': as today (ask)" || bad "builder questions '$v'" "differs"
+done
+for v in ask auto off; do
+  base=$(hook CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=$v)
+  out=$(hook CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=$v CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=ask)
+  [ "$out" = "$base" ] && ok "builder questions ask, clean sessions $v: as today" || bad "builder questions ask, clean sessions $v" "differs"
+done
+out=$(hook CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=ask CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto)
+[ "$out" = "$(printf '%s\n\n%s' "$rules_bq" "$bq_lines")" ] && ok "builder questions auto, clean sessions ask: rules then the lines" || bad "builder questions auto, clean sessions ask" "differs"
+# main: the option changes nothing.
+setmode - -
+for cs in ask auto off; do
+  base=$(hook CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=$cs)
+  out=$(hook CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=$cs CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto)
+  [ "$out" = "$base" ] && ok "builder questions auto, main, clean sessions $cs: same as without the option" || bad "builder questions auto, main, clean sessions $cs" "differs"
+done
+# driven: the option changes nothing.
+setmode - 'Build mode: builder'
+base=$(hook PLAYBOOK_DRIVEN_BY=playbot)
+out=$(hook PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto)
+[ "$out" = "$base" ] && ok "builder questions auto + driven: same as driven" || bad "builder questions auto + driven" "differs"
+case $out in *'(builder-load-2)'*) ok "builder questions auto + driven, builder: the rules keep the two lines" ;; *) bad "builder questions auto + driven" "rules lines missing" ;; esac
+# Budget: this repository's README loads, and the lines are counted.
+out=$(CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$thisrepo sh "$hooks/session-start.sh")
+total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
+case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "builder questions auto, clean sessions auto: rules, README, and lines under 9,000 ($total)" || bad "builder questions auto: budget" "$total" ;; *) bad "builder questions auto: README loaded" "$total" ;; esac
+printed_bytes=$(printf '%s\n\n%s\n\n%s\n' "$rules_bq_nc" "$auto_line" "$bq_lines" | wc -c | tr -d ' ')
+size=$((9000 - printed_bytes))
+setmode - 'Build mode: builder'
+readme_of "$moderepo" "$size"
+out=$(hook CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto)
+case $out in *'# The wiki: docs/playbook/README.md'*) ok "builder questions auto: a README that fits exactly loads" ;; *) bad "builder questions auto: exact README" "not loaded" ;; esac
+readme_of "$moderepo" $((size + 1))
+out=$(hook CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto)
+case $out in *"is over $size characters, too long to load"*) ok "builder questions auto: a README that fits only without the lines is not loaded" ;; *) bad "builder questions auto: budget counts the lines" "$(printf '%s' "$out" | tail -1)" ;; esac
 
 exit $failed

@@ -1,0 +1,2 @@
+- tests/hooks_test.sh "driven: README loaded with the block" failed before unit `option`: the wiki README's "Open work" line, grown at the define of builder-questions, left the README 34 bytes over the room of a driven session in builder mode; the line was shortened, leaving 2 bytes.
+- The Clean sessions branches of session-start.sh end without a newline, so lines printed after them need a leading blank-line `\n` of their own (`bq_out 1`).
