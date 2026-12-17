@@ -12,7 +12,7 @@ background: false
 ## Rules
 
 - Do not ask the owner to approve what the other project will do. Send the request and tell the owner which session will ask, and where (session-requests-3).
-- Find the session by the working directory `ListAgents` shows (session-requests-6). A closed project's folder comes from what the owner, the project's `CLAUDE.md`, its wiki, or a skill says; when none says it, ask the owner with `AskUserQuestion`, header `Clarify`, no recommended option.
+- Find an open session by its name in `ListAgents`, which shows no working directory: the name Claude Code gives by default starts with the project's folder name, such as `stack-4f` for the folder `stack`. When no name or several match, ask the owner with `AskUserQuestion`, header `Clarify`, no recommended option (session-requests-7). A closed project's folder comes from what the owner, the project's `CLAUDE.md`, its wiki, or a skill says; when none says it, ask the owner with `AskUserQuestion`, header `Clarify`, no recommended option.
 - To an open session, send with `SendMessage` without asking, then tell the owner what was asked, of which session, and where the question will come (session-requests-5). The message goes "never through Anthropic servers" and "can't approve anything".
 - With no open session, show the owner the full request text and ask whether to open one with `claude --bg "<request>"`, run from that project's folder. Nothing starts without the yes (session-requests-2).
 - The request stands on its own, since the other session sees "never the sender's conversation history or files" (session-requests-6). It says what is needed and why, the exact paths, branch, and commit, what counts as done, what the owner has and has not decided, and the name to answer to. It never says the owner approved.
@@ -29,7 +29,7 @@ background: false
 ## Steps
 
 1. **Need.** Name what only the other project can do, and write the request by the rules above.
-2. **Find.** Call `ListAgents` and match the project's working directory. With no match, take the folder from the sources of the rule; when none says it, ask.
+2. **Find.** Call `ListAgents` and match the session's name to the project's folder name; when none or several match, ask. For a closed project, take the folder from the sources of the rule; when none says it, ask.
 3. **Driven.** When `PLAYBOOK_DRIVEN_BY` is set, send the request to the session that drives this one and stop.
 4. **Open session.** Send with `SendMessage`; tell the owner what was asked, of which session, and where the question will come. Write the line Waiting.
 5. **No open session.** Show the request in full and ask whether to open a session with `claude --bg`, naming the folder and the platform limits above. On the yes, run it from that folder, tell the owner where its questions wait, and write the line Waiting. On a no, start nothing and leave the request written.

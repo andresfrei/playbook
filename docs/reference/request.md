@@ -9,7 +9,7 @@ The skill `/playbook:request` holds the judgement around a message between sessi
 
 ## What it reads
 
-- `ListAgents`, to find the open session by its working directory (session-requests-6).
+- `ListAgents`, to find the open session by its name, which by default starts with the project's folder name (session-requests-7).
 - For a closed project's folder: what the owner, the project's `CLAUDE.md`, its wiki, or a skill says.
 - The variable `PLAYBOOK_DRIVEN_BY`, to know the session is driven.
 
