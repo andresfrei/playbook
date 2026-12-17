@@ -1,3 +1,4 @@
 - A new skill fails the tests unless its frontmatter has `background: false` (`tests/skill-inline_test.sh`), it has a page in `docs/reference/`, and `docs/reference/README.md` links that page (`tests/reference_test.sh`).
 - `tests/reference_test.sh` does not cover the skill lists in the root `README.md` line 14 and `docs/playbook/skills.md` line 10, so a new skill can be missing there with that test passing.
 - Each line written in "Open work" grows the wiki's `README.md`, which loads at session start only when it fits with the rules in 9,000 bytes; past that, the hook prints only a line asking to read it first.
+- The test `driven: README loaded with the block` of `tests/hooks_test.sh` leaves this repository's `docs/playbook/README.md` about 1,570 bytes with `Build mode: builder` and the driven block: the definition of session-requests passed it, and "Open work" was cut to fit. A line Waiting written here would pass it again.

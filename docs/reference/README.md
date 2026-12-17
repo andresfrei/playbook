@@ -11,6 +11,7 @@ One page per piece of the Playbook plugin: what it is, when it runs, what it rea
 - [release](release.md): sets the version, commits, and drafts release notes; the owner publishes.
 - [update](update.md): compares the installed playbook with its latest release and, on the owner's yes, updates it.
 - [suggest](suggest.md): sends a well-founded suggestion or bug about playbook to its repository as a GitHub issue, on the user's yes.
+- [request](request.md): asks another project's session for what only it can do, such as a deploy, without asking the owner to approve it.
 - [permissions](permissions.md): offers the presets that fit, asks about attribution and permission rules, and writes the accepted ones to Claude Code's settings.
 - [presets](presets.md): saves a preset from a project and applies it to another of the same stack: rules, skills, and agents.
 
