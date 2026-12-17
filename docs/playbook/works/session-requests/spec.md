@@ -72,5 +72,5 @@ Every check of `CLAUDE.md` passes.
 
 | Unit | What | Check | Status |
 |------|------|-------|--------|
-| ask-side | The skill `request` with the side that asks, driven sessions and the fallback included; its page in `docs/reference/`, linked from that folder's `README.md`; its name in the root `README.md`, `product.md`, and `skills.md` | Lines 1 to 5, and every check of `CLAUDE.md` | |
+| ask-side | The skill `request` with the side that asks, driven sessions and the fallback included; its page in `docs/reference/`, linked from that folder's `README.md`; its name in the root `README.md`, `product.md`, and `skills.md` | Lines 1 to 5, and every check of `CLAUDE.md` | Built (d0b4700); next: its live check, lines 1 to 5 |
 | receive-side | The side that receives, in the same skill and reference page | Lines 6 to 9, and every check of `CLAUDE.md` | |
