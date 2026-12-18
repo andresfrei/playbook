@@ -21,7 +21,7 @@ The skill `/playbook:close` closes a work, or a unit of it, once it is built: it
 - Each line the owner accepts: in the project's `CLAUDE.md`, in `.claude/rules/<topic>.md` with `paths:`, or in a skill's gotchas.
 - The reviewer's learned lines into the work's `learned.md`; then each learned line in its place (a shared page, `decisions.md`, a rule, the memory search tool, or nowhere), and both `learned.md` files emptied; only the lines sorted as "what happened and the cause found" go to the memory, never a decision (memory-scope-7, subagent-learning-7).
 - For a unit: the unit marked done in `spec.md`, and the next unit in the line "Open work" of `docs/playbook/README.md`.
-- For the whole work: what it decided, written into the shared pages (`product.md`, `technology.md`, `skills.md`, `design.md`) with each statement citing its decision; the open work cleared; "Replaced by <ID>" on each replaced decision, with the shared pages' citations moved to the new one.
+- For the whole work: what it decided, written into the shared pages (`product.md`, `technology.md`, `skills.md`, `design.md`) with each statement citing its decision; the open work cleared, except the lines `Waiting for` and `Request from`, which stay (session-requests-10); "Replaced by <ID>" on each replaced decision, with the shared pages' citations moved to the new one.
 - It runs the [wiki](wiki.md) check and fixes what it lists.
 
 ## What it asks the owner

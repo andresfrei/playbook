@@ -68,6 +68,7 @@ Live, with `claude --plugin-dir plugins/playbook`, on two throwaway repositories
 7. `stack` has the yes and deploys: it sends one result that names both migrations, the one not requested apart, what was not checked, and the request it answers; it sends nothing else.
 8. `stack`, in the middle of a unit, receives a request: the request is in "Open work", one receipt is sent, and the unit ends before the request is started.
 9. `stack`, in the middle of a unit, receives a notice that a file it is using changed: it takes it into account before the unit ends.
+10. `app` holds a line Waiting and a line `Request from` in "Open work" and closes its whole work with `/playbook:close`: the open work is cleared and both lines stay (session-requests-10).
 
 Every check of `CLAUDE.md` passes.
 
@@ -77,3 +78,4 @@ Every check of `CLAUDE.md` passes.
 |------|------|-------|--------|
 | ask-side | The skill `request` with the side that asks, driven sessions and the fallback included; its page in `docs/reference/`, linked from that folder's `README.md`; its name in the root `README.md`, `product.md`, and `skills.md` | Lines 1 to 5, and every check of `CLAUDE.md` | Done: live check 3 of 3 on each of lines 1 to 5 |
 | receive-side | The side that receives, in the same skill and reference page | Lines 6 to 9, and every check of `CLAUDE.md` | Done: live check 3 of 3 on each of lines 6 to 9, line 8 after session-requests-9 |
+| close-keeps-lines | `close` keeps the lines `Waiting for` and `Request from` when it clears "Open work" for a whole work, in its skill and reference page (session-requests-10) | Line 10, line 1 again after session-requests-9, and every check of `CLAUDE.md` | Done: live check 3 of 3 on line 10, and on line 1 again with the request ending in the line of session-requests-9 |

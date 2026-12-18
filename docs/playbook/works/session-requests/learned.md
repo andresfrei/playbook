@@ -13,3 +13,8 @@
 - A mid-unit delivery check needs work left after the message arrives, such as a second `sleep` between two writes: with one command left, the session finishes the unit and is no longer busy when it takes the request.
 - The receive-side skill removes the "Request from" line once it takes the request, so line 8's "request in Open work" is judged from the transcript, not from the final README.
 - `restore` of a live check's runner must kill the earlier `claude -p` sink and sender sessions: alive, they stay in `ListAgents` and make a lookup by name ambiguous.
+- `close` cleared "Open work" in `docs/playbook/README.md` when a whole work closed, which removed any line other skills keep there across works, such as `request`'s `Waiting for` and `Request from` lines.
+- The live checks of the receiving side used a request written by hand rather than one the asking skill sent, so a change to the request's text, such as session-requests-9, is checked on the asking side only when an asking line (1 to 5) is rerun.
+- Driven sessions need no rule inside a skill to route its questions: the driven block of `session-start.sh` already tells the session to answer by itself and send the rest to its driver, so a Clarify question asked before a skill's driven step still reaches the driver.
+- A `--plugin-dir` live-check session asks the language first unless `~/.claude/plugins/data/playbook-inline/language-asked` exists.
+- With no `learned.md` and a single-decision work, `close` steps 2 and 3 ask nothing, so a `claude -p` close session makes step 4's edits before its first question.
