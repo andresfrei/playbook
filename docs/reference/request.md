@@ -15,7 +15,7 @@ The skill `/playbook:request` holds the judgement around a message between sessi
 
 ## What it writes
 
-- A message with `SendMessage` to an open session, which stands on its own: what is needed and why, the exact paths, branch, and commit, what counts as done, what the owner has and has not decided, and the name to answer to. It never says the owner approved.
+- A message with `SendMessage` to an open session, which stands on its own: what is needed and why, the exact paths, branch, and commit, what counts as done, what the owner has and has not decided, and the name to answer to. It never says the owner approved. It ends with a line that tells a busy receiver to note it in "Open work", send one receipt, finish its unit, and send one result, since the receiver's skill may not load mid-work (session-requests-9).
 - One short line `Waiting for <project>: <what> (remove this line when its result arrives, not on a receipt)` in "Open work" of the wiki's `README.md`: the line carries its own instruction, since the skill may not load when the result arrives (session-requests-8).
 - With the owner's yes, a session started with `claude --bg "<request>"` from the project's folder (session-requests-2).
 - It answers neither a receipt nor the result with a message.
