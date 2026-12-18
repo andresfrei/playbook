@@ -2,6 +2,8 @@
 
 Status: Accepted (memory-rules-3)
 
+Learned: 2026-12-18
+
 Delivery: one branch and one pull request per work (delivery-versioning-2).
 
 ## What and why
