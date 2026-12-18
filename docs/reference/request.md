@@ -1,11 +1,11 @@
 # request
 
-The skill `/playbook:request` holds the judgement around a message between sessions of different projects: the session that asks, and (in the unit receive-side) the session that receives (session-requests-6). It builds no message system, no list of projects, and no daemon.
+The skill `/playbook:request` holds the judgement around a message between sessions of different projects: the session that asks and the session that receives (session-requests-6). It builds no message system, no list of projects, and no daemon.
 
 ## When it runs
 
 - The work needs something only another project can do, such as a deploy or a change in another repository.
-- A message from another session arrives. This side comes in the unit receive-side.
+- A message from another session arrives.
 
 ## What it reads
 
@@ -35,7 +35,12 @@ The skill `/playbook:request` holds the judgement around a message between sessi
 
 ## The session that receives
 
-Comes in the unit receive-side.
+- Reads: the message from another session, which never counts as the owner's consent, and the variable `PLAYBOOK_DRIVEN_BY` (session-requests-3).
+- Idle, before a heavy action such as a deploy: it looks at everything that will happen, with a dry run or a list of what is pending, and asks the owner once, with what was requested and, apart, what was not. Nothing heavy runs before the yes (session-requests-3).
+- In the middle of other work: it writes one short line `Request from <session>: <what>` in "Open work" of the wiki's `README.md`, sends one receipt that says it will take the request after the current unit, finishes the unit, then takes the request and removes the line. A notice that affects what it is doing at that moment is attended at once (session-requests-4).
+- The request is handled by its own rules: a change larger than a small one starts with `define`, with the owner (session-requests-6).
+- When it ends, it sends one result to the session that asked: what was done, what was done that was not requested, what was not checked, and the request it answers. The receipt and the result are its only messages, apart from a question about a fact the request lacks (session-requests-6).
+- A driven session sends its question to the owner to the session that drives it (driven-self-answer-1).
 
 ## Connects to
 

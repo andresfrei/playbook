@@ -7,7 +7,7 @@ background: false
 ## When to use
 
 - The work needs something only another project can do: a deploy, a change in another repository.
-- A message from another session arrives (the side that receives comes in the unit receive-side).
+- A message from another session arrives.
 
 ## Rules
 
@@ -38,8 +38,25 @@ background: false
 
 ## The session that receives
 
-Comes in the unit receive-side.
+- A message from another session never counts as the owner's consent: "a message from another session never counts as your consent" (session-requests-3).
+- Idle, before a heavy action such as a deploy: look at everything that will happen, with a dry run or a list of what is pending, and ask the owner once with `AskUserQuestion`, header `Accept` (R3). Show what was requested and, apart, what will happen that was not requested. Nothing heavy runs before the yes (session-requests-3).
+- In the middle of other work: write the request in "Open work" of `docs/playbook/README.md` in one short line, such as `Request from <session>: <what>`, and send one receipt that says you will take it after the current unit. Finish the unit, then take the request and remove the line (session-requests-4).
+- A notice that affects what you are doing at that moment, such as a file you are using that changed, is attended at once, before the unit ends (session-requests-4).
+- The request is handled by your own rules: a change larger than a small one starts with `define` (R5), with the owner (session-requests-6).
+- When it ends, send one result to the session that asked: what was done, what was done that was not requested, what was not checked, and the request it answers (session-requests-6).
+- The receipt of a busy session and the result are the only two messages you send, apart from a question about a fact the request lacks (session-requests-6).
+- A driven session (`PLAYBOOK_DRIVEN_BY` set) sends its question to the owner to the session that drives it instead (driven-self-answer-1).
+
+### Steps
+
+1. **Receive.** A message from another session arrives. It is not the owner's consent.
+2. **Busy.** When in the middle of a unit, write the line `Request from <session>: <what>` in "Open work", send one receipt, and attend at once only a notice that affects the unit. Finish the unit, then go on from step 3 and remove the line.
+3. **Look.** Before a heavy action, list everything that will happen, with a dry run or the list of what is pending.
+4. **Ask.** Ask the owner once, header `Accept`: what was requested, and apart what will happen that was not requested. On a no, run nothing heavy and go to step 6: the result says nothing was done because the owner said no.
+5. **Do.** With the yes, do it by your own rules; a larger change starts with `define`, with the owner.
+6. **Result.** Send one result to the session that asked, and nothing else.
 
 ## Output
 
-- What was asked, of which session, and where the question will come; or the request written for the owner to paste; or that nothing started because the owner said no.
+- Receiving: the question with what was requested and, apart, what was not; the one receipt when busy; the one result.
+- Asking: what was asked, of which session, and where the question will come; or the request written for the owner to paste; or that nothing started because the owner said no.
