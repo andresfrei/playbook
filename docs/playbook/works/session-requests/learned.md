@@ -2,3 +2,9 @@
 - `tests/reference_test.sh` does not cover the skill lists in the root `README.md` line 14 and `docs/playbook/skills.md` line 10, so a new skill can be missing there with that test passing.
 - Each line written in "Open work" grows the wiki's `README.md`, which loads at session start only when it fits with the rules in 9,000 bytes; past that, the hook prints only a line asking to read it first.
 - The test `driven: README loaded with the block` of `tests/hooks_test.sh` leaves this repository's `docs/playbook/README.md` about 1,570 bytes with `Build mode: builder` and the driven block: the definition of session-requests passed it, and "Open work" was cut to fit. A line Waiting written here would pass it again.
+- The SessionStart hook `adopt.sh` tells every session to run `/playbook:audit` when the fixture's wiki README has no `Last audit:` line, so a live-check fixture's README needs that line.
+- The skill `request` checks "no open session" (step 5) before "no `SendMessage`" (step 6), so a fallback check with `SendMessage` denied needs the target session open.
+- A `claude --bg` session that a checked skill starts gets none of the check's `--settings` or `--plugin-dir`: it loads the owner's `~/.claude/CLAUDE.md`, permission mode, and installed plugin unless the fixture's project settings exclude them.
+- Sessions from earlier counted runs (a long `sleep` in `-p`, or a `--bg` session) stay in `ListAgents` and turn the next run's "closed" case into "open" or "several match".
+- `ListAgents` lists the owner's real sessions to a throwaway fixture's sessions too, so a live check of messaging guards `SendMessage` with a `PreToolUse` hook that allows only the fixture's session names.
+- A cross-session message reaches a `claude -p` session as a `queued_command` attachment of its transcript in `~/.claude/projects/`, not as an event of `--output-format stream-json`: a live check reads the transcript to know whether it was delivered.

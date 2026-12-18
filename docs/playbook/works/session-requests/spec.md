@@ -19,6 +19,7 @@ The session that asks:
 - Decided (session-requests-6): a closed project's folder comes from what the owner, the project's `CLAUDE.md`, its wiki, or a skill says; when none says it, it asks (Clarify). There is no list to maintain.
 - Decided (session-requests-6): a request stands on its own, since the other session sees neither the conversation nor the files ("never the sender's conversation history or files" [messaging]). It says what is needed and why, the exact paths, branch, and commit, what counts as done, what the owner has and has not decided, and the name to answer to. It never says that the owner approved.
 - Decided (session-requests-6): it writes one short line, "Waiting for <project>: <what>", in "Open work" of its wiki, so a result that arrives after a `/clear` is still understood. It removes the line when the result arrives, never on a receipt. The line is short because the README shares 9,000 characters with the rules at session start.
+- Decided (session-requests-8): the line carries its own instruction, `Waiting for <project>: <what> (remove this line when its result arrives, not on a receipt)`, since the skill's body does not load when the result arrives in the middle of other work, and the line is already in the session's context.
 
 The session that receives:
 
