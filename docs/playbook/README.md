@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-16, after work memory-rules. Contradictions: 1 found, 1 resolved.
 
-Open work: [session-requests](works/session-requests/spec.md). Next: live check of `ask-side`, then `receive-side`.
+Open work: [session-requests](works/session-requests/spec.md). Next: `receive-side`.
 
 ## Pages
 
