@@ -23,7 +23,7 @@ background: false
 
 ## Platform limits to tell the owner
 
-- A session opened with `claude --bg` "starts the way a new `claude` session in that directory would", moves to a worktree of its own before it edits files, and its questions wait in `claude agents`, under Needs input.
+- A session opened with `claude --bg` "starts the way a new `claude` session in that directory would", moves to a worktree of its own before it edits files (in a repository with no commits it edits the folder itself until the first commit), and its questions wait in `claude agents`, under Needs input.
 - A message between a session that bypasses permission prompts and one that does not is held for the owner's approval in the receiving session.
 
 ## Steps

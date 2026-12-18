@@ -30,7 +30,7 @@ The skill `/playbook:request` holds the judgement around a message between sessi
 
 ## Limits of the platform
 
-- A session opened with `claude --bg` moves to a worktree of its own before it edits, and its questions wait in `claude agents`, under Needs input.
+- A session opened with `claude --bg` moves to a worktree of its own before it edits (in a repository with no commits it edits the folder itself until the first commit), and its questions wait in `claude agents`, under Needs input.
 - A message between a session that bypasses permissions and one that does not is held for the owner's approval in the receiving session.
 
 ## The session that receives
