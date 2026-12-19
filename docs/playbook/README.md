@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-18, after work verifiable-work. Contradictions: 5 found, 5 resolved.
 
-Open work: none. Next: close steps 8-9 of verifiable-work. Step 8, `audit-learning`, was accepted by the owner and is midway: the works part found nothing to propose (the two repetitions are delegations of `~/.claude/CLAUDE.md` that held), and `Learned:` is not yet written; rerun the skill from its start, then step 9, version 5.13.0.
+Open work: none. Next: close step 9 of verifiable-work, the version (5.13.0 recommended).
 
 ## Pages
 

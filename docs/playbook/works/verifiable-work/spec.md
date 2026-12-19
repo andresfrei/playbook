@@ -1,6 +1,7 @@
 # Spec of the work verifiable-work
 
 Status: Accepted (verifiable-work-6)
+Learned: 2026-12-19
 
 Delivery: one branch and one pull request per work (delivery-versioning-2).
 
