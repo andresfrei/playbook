@@ -18,7 +18,8 @@ The skill `/playbook:close` closes a work, or a unit of it, once it is built: it
 ## What it writes
 
 - Fixes for each reviewer finding that breaks the spec or a recorded decision.
-- Each line the owner accepts: in the project's `CLAUDE.md`, in `.claude/rules/<topic>.md` with `paths:`, or in a skill's gotchas.
+- For a repeated mistake or correction about code that a deterministic check can verify exactly (a linter rule, a test, a type), a check instead of a line, seen failing on the case before the correction and passing on the repository, and proposed only when the repository can pass it. The owner's yes writes it where the project already runs its checks without Claude (the linter's configuration, the test suite, CI, or a pre-commit hook), or, with none of these, in the line `Checks` of `CLAUDE.md`, which runs only when Claude runs it (verifiable-work-1, verifiable-work-5).
+- Each line the owner accepts, when no check covers the correction exactly: in the project's `CLAUDE.md`, in `.claude/rules/<topic>.md` with `paths:`, or in a skill's gotchas.
 - The reviewer's learned lines into the work's `learned.md`; then each learned line in its place (a shared page, `decisions.md`, a rule, the memory search tool, or nowhere), and both `learned.md` files emptied; only the lines sorted as "what happened and the cause found" go to the memory, never a decision (memory-scope-7, subagent-learning-7).
 - For a unit: the unit marked done in `spec.md`, and the next unit in the line "Open work" of `docs/playbook/README.md`.
 - For the whole work: what it decided, written into the shared pages (`product.md`, `technology.md`, `skills.md`, `design.md`) with each statement citing its decision; the open work cleared, except the lines `Waiting for` and `Request from`, which stay (session-requests-10); "Replaced by <ID>" on each replaced decision, with the shared pages' citations moved to the new one.
@@ -27,7 +28,7 @@ The skill `/playbook:close` closes a work, or a unit of it, once it is built: it
 ## What it asks the owner
 
 - One question at a time, with a recommendation.
-- Each proposed line for the project's rules, accepted or not.
+- Each proposed check or line for the project's rules, accepted or not.
 - One table of the learned lines, each with its place, accepted in one dialog or with some rows changed (subagent-learning-7).
 - Each contradiction it finds between a shared page and the decisions.
 - After a unit, whether to close the session here and continue in a clean one.

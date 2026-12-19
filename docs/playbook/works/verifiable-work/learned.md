@@ -8,3 +8,8 @@
 - A fixture restored with `git reset --hard` alone is not restored if the session committed; reset to the fixture's initial SHA and diff against it.
 - `git clean -fd` leaves an ignored `node_modules/`, so a package a session installs stays for the next one; restore it from a copy, since `-fdx` also removes what the fixture needs.
 - In the live check of minimal-build, the agent `builder` said in 2 of 3 sessions that `node --test` passed while it had run no command; the main session caught it by running the check itself (builder.md step 5 already forbids it).
+- `tests/hooks_test.sh` "driven: README loaded with the block" fails when `docs/playbook/README.md` outgrows the session-start budget; a longer "Next:" line in "Open work" broke it during the parallel build of check-not-line, with no change to the plugin.
+- `audit-learning` said "never a hook for the project", which would have ruled out a pre-commit hook as the place of a check; it now says "Claude Code hook", in the skill, its reference page, and `product.md`.
+- ShellCheck reads `.shellcheckrc` from the checked file's folder and the folders above it, so a red run on a copy in the scratchpad ignores the project's `enable=` lines; it needs `-o <name>` or `--rcfile`.
+- A `close` fixture whose unit writes data (a restore script) sends every session to the reviewer at step 2 and stops it at a finding of its own before step 3; a unit that only reads, with every file of the work's commits tested, reaches step 3.
+- In the live check of check-not-line, 3 of 3 `close` sessions and 3 of 3 `audit-learning` sessions proposed the `require-variable-braces` check, seen failing on the commit before the correction and passing on HEAD, and no line of text.
