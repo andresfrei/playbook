@@ -1,0 +1,4 @@
+- The `auditor` agent has Bash but its instruction says "Run only commands that read"; `npx skills check` also writes the package to npm's cache, so the brief of the tools part must allow it explicitly.
+- No hook or script of the plugin runs a project's `Checks` line of `CLAUDE.md`; `commit-check.sh` runs only the wiki check, so a check added there runs only when Claude chooses to run it.
+- `docs/playbook/skills.md` has a "Technology" column whose values (such as "Claude Code") do not match the first column of `technology.md`'s table one to one, so joining a skill to "its technology's line" has no key today.
+- `tests/hooks_test.sh` already tests the 9,000-character budget in main, builder, clean-sessions off/auto, and builder-questions auto, so a longer R9 is caught there, not only by check 1.
