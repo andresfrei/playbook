@@ -48,7 +48,7 @@ Claude Code's own substitution, no new piece.
 
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
-| define-step | `define` step 11 reads the option, its test, `docs/reference/define.md`. | Offline test and live check of `define` reaching step 11. | Pending |
-| close-step | `close` step 4 reads the option, its test, `docs/reference/close.md`. | Offline test and live check of `close` of a unit reaching step 4, with a fixture whose change only reads. | Pending |
+| define-step | `define` step 11 reads the option, its test, `docs/reference/define.md`. | Offline test and live check of `define` reaching step 11. | Done |
+| close-step | `close` step 4 reads the option, its test, `docs/reference/close.md`. | Offline test and live check of `close` of a unit reaching step 4, with a fixture whose change only reads. | Done |
 
 The two units change different files and neither uses what the other builds; `docs/reference/sessions.md` and `docs/reference/session-start.md` are written after both, by the main session.

@@ -1,2 +1,7 @@
 - shellcheck reports SC2016 for a literal `${user_config...}` inside single quotes, in `sed` and `grep -F` arguments too; a test that greps for it needs a `# shellcheck disable=SC2016` line.
 - `tests/hooks_test.sh` fails `driven: README loaded with the block: 7743` from commit b670be9 on, before this work's edits: with the open-work line of options-in-skills, the rules, this repository's README, and the driven block pass the hook's 9,000 budget, so the README is not loaded.
+- A `--plugin-dir` plugin takes its options from `--settings '{"pluginConfigs":{"playbook@inline":{"options":{...}}}}'`; the key `playbook@inline` shows in the stream-json init event.
+- In `claude -p` with stream-json, a skill's expanded body (with `${user_config.*}` filled in) is not in the stream; it is in `~/.claude/projects/<cwd-slug>/<session_id>.jsonl`.
+- `AskUserQuestion` is not a tool of a `claude -p` session (Claude Code 2.1.353): a live check counts a question from a tool call that follows only a yes, such as `git commit`.
+- A live check run from a subagent cannot call `reviewer` on its fixture; the main session runs that read, or the check says it was skipped.
+- A live check leaves its sessions' transcripts in `~/.claude/projects/`, where `audit-learning` would import them; it removes them after the last session.
