@@ -70,4 +70,4 @@ Every check of `CLAUDE.md` passes. `product.md`, `technology.md`, and the refere
 | pr-description | The description drafted by `close`, with its reference page and `product.md` | Line 5, and every check of `CLAUDE.md` | Done |
 | skills-search | The search of `define` (official repository, then `npx skills find`, the skill read before proposing it), with its reference page (verifiable-work-8) | Line 8, and every check of `CLAUDE.md` | Done |
 | skills-behind | The finding of skills behind in `audit` (`npx skills check`, one yes for the batch) and the brief of its tools part, with its reference page (verifiable-work-8) | Line 6, and every check of `CLAUDE.md` | Done |
-| skills-older | The finding of an own skill older than its technology in `audit`, with its reference page; then `product.md` and `technology.md` for the three units (verifiable-work-8) | Line 7, and every check of `CLAUDE.md` | Pending |
+| skills-older | The finding of an own skill older than its technology in `audit`, with its reference page; then `product.md` and `technology.md` for the three units (verifiable-work-8) | Line 7, and every check of `CLAUDE.md` | Done |
