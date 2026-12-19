@@ -13,7 +13,7 @@ The skill `/playbook:define` defines a change with the owner before any code is 
 - `docs/playbook/README.md`. When there is none and the repository already holds code, it offers to run [audit](audit.md) first.
 - The `decisions.md` of every work, before each question, so it cites a decision that already answers instead of asking again.
 - The project's code, so it asks only what the code cannot answer.
-- For a new technology: its current documentation (version, limits, price), and the names and descriptions of the skills available.
+- For a new technology: its current documentation (version, limits, price), the technology's official repository for skills, then the results of `npx skills find` (telemetry off, `DISABLE_TELEMETRY=1`); `npx` is optional, and without it only the official repository is searched and the owner is told. It reads a skill's `SKILL.md` before proposing it (verifiable-work-4).
 - The line `Build mode:` in `~/.claude/CLAUDE.md` and in `CLAUDE.local.md`.
 - For a risky spec, the findings of [reviewer](reviewer.md), which it shows to the owner.
 
@@ -34,6 +34,7 @@ The skill `/playbook:define` defines a change with the owner before any code is 
 - The type of change, which the owner may correct: a feature on the project's technology, a feature that adds or replaces a technology, or a new project.
 - The interview itself: what the change does, for whom, what is out of scope, how it will be checked.
 - Each technology, skill, and design choice, and the optional lines `Delivery default:` and `Versioning:` for a new project.
+- Whether to install or write a skill, after it has read the candidate.
 - The build mode, once, when no file has it.
 - Each finding of the reviewer that needs a choice.
 - Acceptance of the spec, once; then whether to close the session and continue in a clean one.
