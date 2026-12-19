@@ -10,7 +10,7 @@ The rules are a short file of about 50 lines that the playbook loads at the star
   - Reply in the owner's language; write code, documentation, and commits in English. Answer briefly. Ask one question at a time, with a recommendation. Verify before stating.
   - Define a change larger than a small one with [define](define.md) before it is built. Only the owner decides; record each decision with the owner's words. Heavy actions are asked for, light ones done, medium ones asked once (R18).
   - Keep the wiki true to the code, and write it so any agent understands it without the conversation.
-  - Choose the simplest solution; a change in behaviour comes with its tests; a risky change is read by [reviewer](reviewer.md) before delivery (R20).
+  - Choose the simplest solution, climbing R9's ladder (no code, standard library, platform feature, a dependency already in the project, local code, a new dependency or abstraction last) and never collapsing a seam the design asks for; a change in behaviour comes with its tests; a risky change is read by [reviewer](reviewer.md) before delivery (R20).
   - Build mode `main` or `builder` says who builds each unit; see [build-mode](build-mode.md). Ask whether to close and continue in a clean session at the end of a task or unit; see [sessions](sessions.md).
   - When the same mistake happens twice, propose one line for the project's rules.
   - Conventional commits with no AI attribution; push, pull requests, merges, and releases are the owner's decisions (R13, R14).
