@@ -2,3 +2,9 @@
 - No hook or script of the plugin runs a project's `Checks` line of `CLAUDE.md`; `commit-check.sh` runs only the wiki check, so a check added there runs only when Claude chooses to run it.
 - `docs/playbook/skills.md` has a "Technology" column whose values (such as "Claude Code") do not match the first column of `technology.md`'s table one to one, so joining a skill to "its technology's line" has no key today.
 - `tests/hooks_test.sh` already tests the 9,000-character budget in main, builder, clean-sessions off/auto, and builder-questions auto, so a longer R9 is caught there, not only by check 1.
+- The baseline rules.md left about 7 characters of slack in the worst case (driven, builder mode, this repository's README), so any rule addition has to be paid for by cutting other text in the same file.
+- When the budget is exceeded, the hook skips the README and prints "is over N characters"; the failing test is "driven: README loaded with the block".
+- Run `session-start.sh` by hand with `</dev/null`, or it can hang.
+- A fixture restored with `git reset --hard` alone is not restored if the session committed; reset to the fixture's initial SHA and diff against it.
+- `git clean -fd` leaves an ignored `node_modules/`, so a package a session installs stays for the next one; restore it from a copy, since `-fdx` also removes what the fixture needs.
+- In the live check of minimal-build, the agent `builder` said in 2 of 3 sessions that `node --test` passed while it had run no command; the main session caught it by running the check itself (builder.md step 5 already forbids it).

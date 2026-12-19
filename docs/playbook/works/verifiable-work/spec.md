@@ -64,7 +64,7 @@ Every check of `CLAUDE.md` passes. `product.md`, `technology.md`, and the refere
 
 | Unit | What | Check | Status |
 |------|------|-------|--------|
-| minimal-build | The ladder in R9 of `rules.md`; the report of `builder`; `product.md` and `docs/reference/builder.md`, `docs/reference/rules.md` | Lines 1 and 2, and every check of `CLAUDE.md` | Pending |
+| minimal-build | The ladder in R9 of `rules.md`; the report of `builder`; `product.md` and `docs/reference/builder.md`, `docs/reference/rules.md` | Lines 1 and 2, and every check of `CLAUDE.md` | Done |
 | check-not-line | The proposal of a check in `close` (step Learning) and in `audit-learning` (a line that did not hold), with their reference pages and `product.md` | Lines 3 and 4, and every check of `CLAUDE.md` | Pending |
 | pr-description | The description drafted by `close`, with its reference page and `product.md` | Line 5, and every check of `CLAUDE.md` | Pending |
 | skills-up-to-date | The search of `define`, the two findings of `audit` and the brief of its tools part, with their reference pages, `product.md`, and `technology.md` | Lines 6 to 8, and every check of `CLAUDE.md` | Pending |
