@@ -1,0 +1,2 @@
+- shellcheck reports SC2016 for a literal `${user_config...}` inside single quotes, in `sed` and `grep -F` arguments too; a test that greps for it needs a `# shellcheck disable=SC2016` line.
+- `tests/hooks_test.sh` fails `driven: README loaded with the block: 7743` from commit b670be9 on, before this work's edits: with the open-work line of options-in-skills, the rules, this repository's README, and the driven block pass the hook's 9,000 budget, so the README is not loaded.

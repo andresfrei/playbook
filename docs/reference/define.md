@@ -37,7 +37,7 @@ The skill `/playbook:define` defines a change with the owner before any code is 
 - Whether to install or write a skill, after it has read the candidate.
 - The build mode, once, when no file has it.
 - Each finding of the reviewer that needs a choice.
-- Acceptance of the spec, once; then whether to close the session and continue in a clean one.
+- Acceptance of the spec, once; then whether to close the session and continue in a clean one. The step reads the option Clean sessions itself (`${user_config.clean_sessions}`): `auto` closes without asking, `off` goes on in the same session, otherwise it asks (options-in-skills-1).
 
 ## Connects to
 
