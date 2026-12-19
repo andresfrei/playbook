@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-18, after work verifiable-work. Contradictions: 5 found, 5 resolved.
 
-Open work: none. Next: define options-in-skills (audit-2026-12-19-4).
+Open work: options-in-skills (spec accepted, options-in-skills-1). Next: build define-step and close-step at the same time with `builder` (option Builder questions auto).
 
 ## Pages
 
