@@ -10,7 +10,7 @@ The agent `auditor` is a read-only explorer of one part of the audit: wiki, setu
 ## What it reads
 
 - The brief, which names the part, the steps to follow, and the format of the findings.
-- The files that part covers, read as files. It runs only commands that read.
+- The files that part covers, read as files. It runs only commands that read, apart from those the brief allows (the tools part allows `npx skills check`).
 
 ## What it writes
 
