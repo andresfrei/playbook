@@ -1,6 +1,6 @@
 # auditor
 
-The agent `auditor` is a read-only explorer of one part of the audit: wiki, setup, or tools.
+The agent `auditor` is an explorer of one part of the audit: wiki, setup, or tools.
 
 ## When it runs
 

@@ -12,7 +12,9 @@
   "network": {
     "hosts": [
       "github.com",
-      "api.github.com"
+      "api.github.com",
+      "registry.npmjs.org",
+      "skills.sh"
     ]
   },
   "userConfig": {
