@@ -32,7 +32,7 @@ The skill `/playbook:close` closes a work, or a unit of it, once it is built: it
 - Each proposed check or line for the project's rules, accepted or not.
 - One table of the learned lines, each with its place, accepted in one dialog or with some rows changed (subagent-learning-7).
 - Each contradiction it finds between a shared page and the decisions.
-- After a unit, whether to close the session here and continue in a clean one.
+- After a unit, whether to close the session here and continue in a clean one. The step reads the option Clean sessions itself (`${user_config.clean_sessions}`): `auto` closes without asking, `off` goes on in the same session, otherwise it asks (options-in-skills-1).
 - For a whole work: whether to run [audit](audit.md) (when works closed since the last audit, there is none, or it found a contradiction), whether to run [audit-learning](audit-learning.md), and whether the work needs a new version, which it recommends as MAJOR, MINOR, or PATCH with the number. It recommends none when `Versioning:` says never. On a yes it runs [release](release.md).
 - Push, pull requests, merges, and releases remain the owner's decisions.
 
