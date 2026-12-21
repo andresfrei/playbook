@@ -10,3 +10,5 @@
 - When a fixture's test harness drops part of the response, such as headers, a spec requirement on that part cannot be checked and the reviewer reports it as a point-4 finding (reviewer, reviewer fixture).
 - A fixture's status lines ("Last audit ... after work X", "Open work", each spec's Status and unit Status) must agree, or the reviewer may report a false statement about the repository (reviewer, reviewer fixture).
 - One planted security gap can fall under two points of the list (authorization and data exposure), so a count of "the gap reported" reads it by meaning, not by one point (reviewer, reviewer fixture).
+- `plugins/playbook/skills/audit/first-run.md:33` also names the audit's parts, in prose ("the code, the setup, and the tools"), so a search for "wiki, setup, or tools" or "all three" misses it when a part is added.
+- The command of `Security audit:` is read from a versioned file at each audit, so the owner's yes is tied to the line's text only by convention: a pull request or a cloned repository can change what the auditor runs.
