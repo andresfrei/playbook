@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-18, after work verifiable-work. Contradictions: 5 found, 5 resolved.
 
-Open work: work [code-security](works/code-security/spec.md), both units built; next, `/playbook:close`.
+Open work: none.
 
 ## Pages
 
