@@ -39,7 +39,7 @@ The product is not listed in Anthropic's plugin directory, which accepts command
 
 The project skill `.claude/skills/evaluate-cli-releases/` reads and writes this section when the owner asks to evaluate Claude Code (claude-code-versions-5).
 
-Last version evaluated: 2.1.353
+Last version evaluated: 2.1.354
 
 | Date | Versions read | Proposals | Where each went |
 |------|---------------|-----------|-----------------|
@@ -61,7 +61,8 @@ Last version evaluated: 2.1.353
 | 2026-12-15 | 2.1.348 | 1: the setup part of `audit` still reads memory lines as instructions (`SKILL.md` items 1 and 3), while auto memory no longer presents `MEMORY.md` as instructions to follow exactly ("put strict rules in `CLAUDE.md`"; memory: CLAUDE.md holds "Instructions and rules", auto memory "Learnings and patterns"): report a rule kept in `MEMORY.md` as a finding to move to `CLAUDE.md` or `.claude/rules/`, and propose a memory topic file only for facts. 18 other entries touch hook events the plugin does not use, background subagents, skill loading, `/cd` in subagents, marketplace updates, `xargs`, `/permissions`, npm dependencies, plugin secrets, `!` lines, and dated model IDs, with no change needed | memory rules: done in work memory-rules (memory-rules-1) |
 | 2026-12-17 | 2.1.349 to 2.1.352 (2.1.350 and 2.1.351 hold only "Bug fixes and reliability improvements") | 1: check whether `git status --porcelain` (`audit/first-run.md`), `git log <tag>..HEAD` (`close`, `release`), and `git diff` are now asked or refused in `claude -p`, since 2.1.349 "Changed Claude's `git status`, `diff` and `log` to ask first, except in auto mode" and 2.1.352 fixed a regression of it below a home folder that is a repository. 16 other entries touch `claude -p` results, `X=1; ls`, `PostToolUse` on Bash, `updatedInput` and `defer` in `PreToolUse`, `claude --agent`, MCP parameter rules, `CLAUDE_CONFIG_DIR` with `~`, MCP servers, long heredocs, `context: fork`, marketplace `hooks`, `enabledPlugins`, and the subagent limit, with no change needed | git reads: nothing, live check of 2026-12-17 in a throwaway repository on 2.1.352: in `claude -p` under both `--permission-mode acceptEdits` and `default`, with no allow rule, `git status --porcelain`, `git log v0.1.0..HEAD --oneline`, and `git diff HEAD~1 --stat` all ran, with `permission_denials` empty |
 | 2026-12-18 | 2.1.353 | 1: the skill `request` tells the owner that a `claude --bg` session "moves to a worktree of its own before it edits files", while 2.1.353 "Fixed background sessions being unable to edit files in a git repository with no commits; they now edit the folder directly until the first commit". 13 other entries touch background sessions' questions in `claude agents`, queued messages, the sandbox's network prompt, `structured_output` and `earlier_results` in `claude -p`, SessionStart in VS Code, `disableAllHooks`, `/plugin install` in VS Code, `/rename`, `/background`, subagents' folder, and `plugin validate`, with no change needed | worktree exception: done in release 5.12.0, in `request`'s SKILL.md and reference page |
+| 2026-12-21 | 2.1.354 | 1: run `/doctor prompt-audit` on the texts of `plugins/playbook`, since `opus` and `sonnet` now give Opus 5.6 and Sonnet 5.6 (model-config: "v2.1.354: `opus` resolves to Opus 5.6 and `sonnet` to Sonnet 5.6") and the audit looks for "instructions written for older models" (memory). 12 other rows touch models, effort, subagents, memory, hooks, permissions, and npm plugins, with no change needed: `builder` follows the `sonnet` alias, `reviewer` and `auditor` the session's model | prompt-audit: pending |
 
 ### Pending
 
-None.
+- Run `/doctor prompt-audit` on the texts of `plugins/playbook` and triage what it reports (2.1.354, 2026-12-21).
