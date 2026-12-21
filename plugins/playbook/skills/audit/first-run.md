@@ -28,6 +28,6 @@ The first run adopts the project: it turns the knowledge the project already hol
    - remove pointers to an old wiki, since each session now starts with `docs/playbook/README.md`.
 
    Where a project rule contradicts the playbook's rules, ask which stands. The project's wins unless the owner changes it.
-5. Delete what the owner chose to delete, such as an old wiki whose content moved. Run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-wiki.sh" docs/playbook` and fix what it lists.
+5. Delete what the owner chose to delete, such as an old wiki whose content moved. Run the wiki check, with the `check-wiki.sh` command that step 6 of `SKILL.md` gives, and fix what it lists.
 
 Then go on with step 2 of `SKILL.md`: the explorers read the new wiki against the code, the setup, the tools, and the security of the runtime and dependencies.
