@@ -1,18 +1,18 @@
 ---
 name: audit
-description: Audit what sets up Claude in a project, on the owner's request. On its first run it adopts the project. Then `auditor` agents read the wiki against the code, what loads into context against the documentation's limits, and the tools for collisions and updates; one table of findings follows, for the owner to resolve. Argument: wiki, setup, or tools runs that part alone; none runs all.
-argument-hint: "[wiki|setup|tools]"
+description: Audit what sets up Claude in a project, on the owner's request. On its first run it adopts the project. Then `auditor` agents read the wiki against the code, what loads into context against the documentation's limits, the tools for collisions and updates, and the runtime and dependencies for known vulnerabilities; one table of findings follows, for the owner to resolve. Argument: wiki, setup, tools, or security runs that part alone; none runs all.
+argument-hint: "[wiki|setup|tools|security]"
 background: false
 ---
 
 ## When to use
 
 - The owner runs `/playbook:audit` or asks for an audit, or says yes when you offer one: when the session start recommends it, before a release, when `close` suggests it, or after installing or removing a tool (agent-runs-skills-1).
-- The argument picks the parts (one-audit-9): `wiki`, `setup`, or `tools` runs that part alone, with one explorer; with no argument, run all three.
+- The argument picks the parts (one-audit-9): `wiki`, `setup`, `tools`, or `security` runs that part alone, with one explorer; with no argument, run all four (code-security-6).
 
 ## Rules
 
-- Explore first, propose after (one-audit-6). The explorers change nothing in the project: they run only commands that read, apart from those the brief allows, such as `npx skills check`, which writes only to npm's cache (audit-2026-12-18-15); the owner is asked only when all of them have ended.
+- Explore first, propose after (one-audit-6). The explorers change nothing in the project: they run only commands that read, apart from those the brief allows, such as `npx skills check`, which writes only to npm's cache (audit-2026-12-18-15), and the command of the line `Security audit:` of `technology.md`, which the owner allowed when the line was written (code-security-5); the owner is asked only when all of them have ended.
 - Change nothing tied to a finding until the owner resolves it. Fix what the check lists when it is light, such as a broken link, and, when the wiki part ran, write the line "Last audit" without asking.
 - The wiki part reports only contradictions: a statement of a shared page that the code, another page, or a newer decision says otherwise. Skip style and wording. The setup part also reports the limits of the documentation that a piece passes, and proposals to load content on demand.
 - Quote both sides with file and line. Say when a side is inferred rather than read.
@@ -23,8 +23,8 @@ background: false
 
 ## Steps
 
-1. **First run.** When `docs/playbook/README.md` is missing, or has no line that starts with `Last audit:`, read [first-run.md](first-run.md) and do its steps first, in the main session, before any explorer. It writes files, so no explorer does it. After it, go on with step 2 for all three parts, whatever the argument, so that the adoption leaves the tools in order too (one-audit-11).
-2. **Explore.** Launch the `auditor` agent for each part chosen (one-audit-8): with no argument, the three in ONE message (wiki, setup, tools); with an argument, only that one. Each brief names the part, copies its steps from the part below, with any command a step says the brief allows, and asks for findings in this form: a finding between two sources with both quotes, each with file and line; a finding of one source with its quote, file and line, and the number or the limit. The brief of the setup explorer also asks it to return the table of `/context` verbatim, apart from the findings: it is not a finding. Wait until all of them have ended.
+1. **First run.** When `docs/playbook/README.md` is missing, or has no line that starts with `Last audit:`, read [first-run.md](first-run.md) and do its steps first, in the main session, before any explorer. It writes files, so no explorer does it. After it, go on with step 2 for all four parts, whatever the argument, so that the adoption leaves the tools in order too (one-audit-11).
+2. **Explore.** Launch the `auditor` agent for each part chosen (one-audit-8): with no argument, the four in ONE message (wiki, setup, tools, security); with an argument, only that one. Each brief names the part, copies its steps from the part below, with any command a step says the brief allows, and asks for findings in this form: a finding between two sources with both quotes, each with file and line; a finding of one source with its quote, file and line, and the number or the limit. The brief of the setup explorer also asks it to return the table of `/context` verbatim, apart from the findings: it is not a finding. Wait until all of them have ended.
 3. **Cross.** Join the findings, remove duplicates, and keep the rest. For each finding, search `docs/playbook/works/*/decisions.md` for a decision that already resolves it; the explorers do not read decisions, the main session crosses. When its quote is the same, the finding stays in the one table with "Already decided: <ID>" and is not asked; when the quote changed, it is a new finding (audit-decided-1). When an explorer failed, say so, go on with the others' findings, and offer to run that part again.
 4. **Show.** One table with every finding: the part, the quote or quotes with file and line, the number or the limit, and your recommendation. Say why a finding is dropped; hide none. A finding marked "Already decided" is shown, not asked. When nothing was found, say so in one line. After the table, when the setup part ran, show its table of categories from `/context`; when the setup part did not run, or its `/context` failed, advise the owner to run `/context` (context-measure-1).
 5. **Ask.** Resolve each finding with the owner, one at a time, as the part says. Skip those marked "Already decided". When the owner leaves a finding as it is, record it as a decision: in the open work's `decisions.md`, or in `docs/playbook/works/audit-<date>/decisions.md` when none is open; the decision quotes the finding with its file, as the explorer gave it (audit-decided-1).
@@ -42,13 +42,15 @@ The explorer:
    - the technology and its versions;
    - how a change is checked;
    - the versioning policy: the line `Versioning:` of `technology.md`;
-   - the default way of delivery: the line `Delivery default:` of `technology.md`.
+   - the default way of delivery: the line `Delivery default:` of `technology.md`;
+   - the security audit: the line `Security audit:` of `technology.md` (code-security-4).
 
    An item stays on this list only while a skill of the playbook reads it.
 
 The main session, after the table, in step 5:
 
 - For a missing definition, proposes to define it, one at a time; the owner may leave it Open, marked Open on its page.
+- For a missing `Security audit:`, the proposal is a command for the project's stack, checked in that tool's current documentation, with the link and the date. The question says what the command sends off the machine and where. The owner's yes is the permission for that, and later audits run it without asking (code-security-5). A driven session does not answer this question by itself: it sends it to the session that drives it.
 - For each contradiction, asks the owner to resolve it, one at a time:
   - The code is right: record the owner's answer as a decision, in the open work's `decisions.md` or, when none is open, in `docs/playbook/works/audit-<date>/decisions.md`. In the same edit, update the page, write "Replaced by <ID>" at the start of the old decision's cell, and move the page's citation to the new ID.
   - The wiki is right: the code has a bug; propose the fix, to be built as any change.
@@ -99,8 +101,18 @@ On skills behind, it shows the list with each diff link and asks once for the wh
 
 On a skill older than its technology, it asks whether to review the skill against the technology's current documentation. On the yes it reads that documentation, with its link and date as `define` does, and proposes the changes to the skill, which the owner accepts or not. A skill is the project's level, so no explicit request of one-audit-5 is needed (verifiable-work-8).
 
+## Security part
+
+The explorer:
+
+1. Reads the line `Security audit:` in `docs/playbook/technology.md`: one or more commands of the project, such as `npm audit --json` for the dependencies and `npx is-my-node-vulnerable` for the runtime (code-security-4). With no line, or the line Open, it says the part was not checked and reports nothing.
+2. Runs each command of the line in the project's folder, and reads its output, not its exit code, since a command may exit non-zero when it finds something, as `npm audit` does. The brief of the security part allows these commands, which the owner allowed when the line was written (code-security-5). When a command is missing, fails, or is offline, says that command could not be checked, goes on with the others, and the audit goes on.
+3. Reports one finding "vulnerable dependency or runtime" per vulnerable package or runtime: its name, the version installed, the severity as the tool gives it, the advisory, the version that fixes it, and the line of output quoted. No threshold of its own (one-audit-3): the command's own flags in the line filter.
+
+With no line, or the line Open, the main session says the part was not checked and asks nothing about it, not even whether to run the wiki part: the wiki part reports the missing line as a definition. With findings, the main session asks once for the whole batch: define a work to fix them with the skill `define` (recommended), choose which, or leave them. Each one left is recorded as a decision (audit-decided-1). The audit updates nothing (code-security-2).
+
 ## Output
 
-- The check's result, the one table of findings (contradictions, definitions missing, limits passed, on-demand proposals, skills never used, memory orders, tools that collide, servers that do not connect, playbook behind, automatic update off, skills behind, skills older than their technology), a note for each part that failed, how the owner resolved each, what changed and in which file, the lines proposed, and the line "Last audit".
+- The check's result, the one table of findings (contradictions, definitions missing, limits passed, on-demand proposals, skills never used, memory orders, tools that collide, servers that do not connect, playbook behind, automatic update off, skills behind, skills older than their technology, vulnerable dependencies or runtime), a note for each part that failed or was not checked, how the owner resolved each, what changed and in which file, the lines proposed, and the line "Last audit".
 - The table of categories from `/context` when the setup part ran; otherwise the advice to run `/context`.
 - A first run ends with the offer of the permissions wizard and the owner's answer.
