@@ -23,16 +23,16 @@
 # The script does not read MCP servers: use `claude mcp list` and /context.
 #
 # Limits (memory.md, hooks.md): 200 lines per CLAUDE.md; MEMORY.md 200 lines or
-# 25KB (taken as 25600 bytes); the session-start hook loads the playbook's
-# rules.md and docs/playbook/README.md within 9000 characters (the hook's own
-# budget, under the 10,000 of the SessionStart cap).
+# 25KB (taken as 25600 bytes); the hook wiki-readme loads
+# docs/playbook/README.md up to 9000 characters (its own budget, under the
+# 10,000 that hooks.md gives each hook's output, readme-budget-1).
 # The hook prints the two builder rules of rules.md (the lines ending in
 # (builder-load-2) and (builder-load-3)) only with Build mode builder
 # (rule-promotion-4), read as the hook reads it: the line "Build mode: builder" or
 # "Build mode: main" (also as a list item with no indentation, "- " or "* " before
 # it; rule-promotion-10) in CLAUDE.local.md at the project root, else in
 # ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md, the local line first, none meaning
-# main (rule-promotion-5). In main the rules row and the README budget count
+# main (rule-promotion-5). In main the rules row counts
 # rules.md without those two lines: what the hook prints in a person's session
 # with "Clean sessions" and "Builder questions" ask. The script does not see
 # "Clean sessions", "Builder questions", or a driven session, whose values reach
@@ -43,7 +43,7 @@ plugin=${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd -P)}
 claude_lines=200
 mem_lines=200
 mem_bytes=25600
-hook_budget=9000
+readme_budget=9000
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
@@ -153,7 +153,7 @@ if [ -z "$memdir" ]; then
 fi
 [ -f "$memdir/MEMORY.md" ] && file_row "$memdir/MEMORY.md" project startup memory
 
-# --- the playbook's hook: rules.md and the wiki README -----------------------
+# --- the playbook's hooks: rules.md and the wiki README -----------------------
 rules=$plugin/rules.md
 readme=$root/docs/playbook/README.md
 # build_mode: builder or main, as the session-start hook reads it.
@@ -173,15 +173,12 @@ if [ -f "$rules" ]; then
   if [ "$(build_mode)" = builder ]; then cat "$rules" > "$tmp/printed"
   else grep -v -e '(builder-load-2)' -e '(builder-load-3)' "$rules" > "$tmp/printed"; fi
   rb=$(nbytes "$tmp/printed")
-  budget=$((hook_budget - rb))
   row "$rules" plugin startup "$(nlines "$tmp/printed")" "$rb" -
-  if [ -f "$readme" ]; then
-    l=$(nlines "$readme"); b=$(nbytes "$readme"); lim="within the hook budget of $budget (rules.md takes $rb of $hook_budget)"
-    [ "$b" -gt "$budget" ] && lim="over the hook budget of $budget (rules.md takes $rb of $hook_budget)"
-    row "$readme" project startup "$l" "$b" "$lim"
-  fi
-elif [ -f "$readme" ]; then
-  file_row "$readme" project startup other
+fi
+if [ -f "$readme" ]; then
+  b=$(nbytes "$readme"); lim=-
+  [ "$b" -gt "$readme_budget" ] && lim="over the $readme_budget characters its hook loads"
+  row "$readme" project startup "$(nlines "$readme")" "$b" "$lim"
 fi
 
 # --- output style -----------------------------------------------------------

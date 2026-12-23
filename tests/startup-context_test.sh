@@ -69,7 +69,6 @@ has memory "| $mem | project | startup | 201 |"
 has memory-lines "over 200 lines of MEMORY.md |"
 has rules-plugin "| $plug/rules.md | plugin | startup | 1 | 8 |"
 has readme-budget "| $proj/docs/playbook/README.md | project | startup | 3 |"
-has readme-within "within the hook budget of 8992 "
 has output-style "output style: Terse ($home/.claude/settings.json) | user | startup"
 has skills-project "project skills: 1 descriptions (characters in the bytes column) | project | startup | - | 5 |"
 has skills-user "user skills: 1 descriptions (characters in the bytes column) | user | startup | - | 7 |"
@@ -85,9 +84,9 @@ has memory-bytes "| $mem | project | startup | 30 |"
 has memory-25kb "over 25KB of MEMORY.md |"
 
 # The wiki README over the hook's budget.
-awk 'BEGIN { for (i = 1; i <= 9000; i++) printf "x" }' > "$proj/docs/playbook/README.md"
+awk 'BEGIN { for (i = 1; i <= 9001; i++) printf "x" }' > "$proj/docs/playbook/README.md"
 out=$(run)
-has readme-over "over the hook budget of 8992 "
+has readme-over "| 9001 | over the 9000 characters its hook loads |"
 
 # autoMemoryDirectory and the project's settings before the user's.
 mkdir -p "$tmp/mem2"; lines 4 > "$tmp/mem2/MEMORY.md"
@@ -200,10 +199,5 @@ chk rules-config-dir "$(export CLAUDE_CONFIG_DIR="$mdir"; hook_size)" "$(rules_r
 cmode - -; main_row=$(rules_row)
 cmode - 'Build mode: builder'; builder_row=$(rules_row)
 chk rules-differ-by-mode different "$([ "$main_row" != "$builder_row" ] && echo different || echo "same: $main_row")"
-# The README budget is the 9000 less those bytes.
-cmode - -
-bytes=${main_row#* }
-out=$(env -u CLAUDE_PLUGIN_ROOT HOME="$chome" CLAUDE_MANAGED_MD="$tmp/managed.md" sh "$cache/scripts/startup-context.sh" "$cproj")
-has readme-budget-main "within the hook budget of $((9000 - bytes)) (rules.md takes $bytes of 9000)"
 
 exit $failed

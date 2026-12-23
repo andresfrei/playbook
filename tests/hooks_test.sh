@@ -16,7 +16,7 @@ HOME=$tmp/home; export HOME
 unset CLAUDE_CONFIG_DIR CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS
 cd "$tmp/project" || exit 1
 # This repository's README, in a repository of the test, in Build mode builder:
-# the mode this repository uses and the one with the least room for the README.
+# the mode this repository uses.
 thisrepo=$tmp/thisrepo
 mkdir -p "$thisrepo/docs/playbook"
 cp "$real/docs/playbook/README.md" "$thisrepo/docs/playbook/README.md"
@@ -252,21 +252,9 @@ for v in 'a"b' "$nl" "$long"; do
     *) bad "driven: invalid value ignored" "$out" ;;
   esac
 done
-# The ignored line is counted in the budget, so the rest stays for the language lines.
-mkdir -p "$tmp/bigwiki/docs/playbook"
-awk 'BEGIN { for (i = 0; i < 9000; i++) printf "x" }' > "$tmp/bigwiki/docs/playbook/README.md"
-note='The variable PLAYBOOK_DRIVEN_BY was ignored: its value has a double quote, and it takes no newline, no double quote, and at most 200 characters.'
-want=$((9000 - $(main_rules | wc -c | tr -d ' ') - ${#note} - 2))
-out=$(PLAYBOOK_DRIVEN_BY='a"b' CLAUDE_PROJECT_DIR=$tmp/bigwiki sh "$hooks/session-start.sh")
-case $out in *"is over $want characters"*) ok "driven: ignored line counted in the budget" ;; *) bad "driven: ignored line in the budget" "$(printf '%s' "$out" | tail -1)" ;; esac
 name200=$(awk 'BEGIN { for (i = 0; i < 200; i++) printf "x" }')
 out=$(PLAYBOOK_DRIVEN_BY=$name200 sh "$hooks/session-start.sh" | grep -c 'This session is driven')
 [ "$out" = 1 ] && ok "driven: a 200-character name is used" || bad "driven: 200 characters" "$out"
-# The whole rules (Build mode builder) + this repository's README + the block fit the hook's 9,000 budget (the README is
-# loaded), and with the two language lines the output stays under the 10,000 of hooks.md.
-out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$thisrepo CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
-total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
-case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 10000 ] && ok "driven: README loaded, output under 10,000 ($total)" || bad "driven: budget" "$total" ;; *) bad "driven: README loaded with the block" "$total" ;; esac
 
 # Clean sessions off: the rule line is removed and one line says why (clean-sessions-switch-3).
 off_line='Clean sessions are off (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask and do not tell the person to type `/clear`; go on in the same session.'
@@ -286,13 +274,6 @@ case $base in *'(ask-to-clear-2)'*) ok "clean sessions unset: the rule is printe
 out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$thisrepo sh "$hooks/session-start.sh")
 driven=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PROJECT_DIR=$thisrepo sh "$hooks/session-start.sh")
 [ "$out" = "$driven" ] && ok "clean sessions off + driven: same as driven" || bad "clean sessions off + driven" "differs"
-out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$thisrepo CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
-total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
-case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "clean sessions off: rules, README, and line under 9,000 ($total)" || bad "clean sessions off: budget" "$total" ;; *) bad "clean sessions off: README loaded" "$total" ;; esac
-# The line is counted in the budget.
-want=$((9000 - $(main_rules | grep -v '(ask-to-clear-2)' | wc -c | tr -d ' ') - ${#off_line} - 2))
-out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=false CLAUDE_PROJECT_DIR=$tmp/bigwiki sh "$hooks/session-start.sh")
-case $out in *"is over $want characters"*) ok "clean sessions off: the line is counted in the budget" ;; *) bad "clean sessions off: budget count" "$(printf '%s' "$out" | tail -1)" ;; esac
 
 # Clean sessions auto: the rule line is removed and one line says to close without asking (clean-sessions-auto-2).
 auto_line='Clean sessions are automatic (the playbook option in /config): where a rule or a skill says to ask whether to close and go on in a clean session, do not ask; do what it says for a yes. When a task is done and the next differs, or the owner stops mid-unit: write the next step in "Open work" or the unit'"'"'s row of `spec.md`, commit, and tell the person to type `/clear` and then a word to go on, in their language, such as "continue" or "seguí".'
@@ -303,14 +284,6 @@ expected=$(main_rules | grep -v '(ask-to-clear-2)'; printf '\n%s' "$auto_line")
 [ "$out" = "$expected" ] && ok "clean sessions auto: rules minus the line, blank, the line" || bad "clean sessions auto: exact output" "differs"
 out=$(PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$thisrepo sh "$hooks/session-start.sh")
 [ "$out" = "$driven" ] && ok "clean sessions auto + driven: same as driven" || bad "clean sessions auto + driven" "differs"
-out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$thisrepo CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh")
-total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
-case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "clean sessions auto: rules, README, and line under 9,000 ($total)" || bad "clean sessions auto: budget" "$total" ;; *) bad "clean sessions auto: README loaded" "$total" ;; esac
-# The line holds a non-ASCII character: count its bytes as the hook does, since
-# ${#auto_line} counts characters where sh is bash.
-want=$((9000 - $(main_rules | grep -v '(ask-to-clear-2)' | wc -c | tr -d ' ') - $(printf '%s' "$auto_line" | wc -c | tr -d ' ') - 2))
-out=$(CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$tmp/bigwiki sh "$hooks/session-start.sh")
-case $out in *"is over $want characters"*) ok "clean sessions auto: the line is counted in the budget" ;; *) bad "clean sessions auto: budget count" "$(printf '%s' "$out" | tail -1)" ;; esac
 
 out=$(CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh" | tail -n 1)
 [ "$out" = "Talk to the person in Spanish." ] && ok "session start: language" || bad "session start" "$out"
@@ -318,42 +291,45 @@ out=$(CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh" | tail 
 out=$(CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish sh "$hooks/session-start.sh" | head -n 1)
 case $out in 'Reply to the person in Spanish, in every message.'*) ok "session start: language first" ;; *) bad "session start: language first" "$out" ;; esac
 
+# The wiki README is printed by a hook of its own, so it does not share the
+# 10,000 characters of a hook's output with the rules (readme-budget-1).
 out=$(CLAUDE_PROJECT_DIR=$repo sh "$hooks/session-start.sh")
-case $out in *'# The wiki: docs/playbook/README.md'*'# W'*) ok "session start: wiki README" ;; *) bad "session start: wiki README" "missing" ;; esac
+case $out in *'# W'*) bad "session start: no README" "printed" ;; *) ok "session start: no README" ;; esac
+grep -q 'hooks/wiki-readme.sh' "$hooks/hooks.json" && ok "wiki readme: registered" || bad "wiki readme: registered" "not in hooks.json"
+wiki() { CLAUDE_PROJECT_DIR=$1 sh "$hooks/wiki-readme.sh"; }
+out=$(wiki "$repo")
+[ "$out" = "$(printf '# The wiki: docs/playbook/README.md\n\n'; cat "$repo/docs/playbook/README.md")" ] && ok "wiki readme: printed whole" || bad "wiki readme: printed whole" "$out"
+out=$(wiki "$tmp/norepo")
+[ -z "$out" ] && ok "wiki readme: no wiki, silent" || bad "wiki readme: no wiki" "$out"
 
-out=$(CLAUDE_PROJECT_DIR=$tmp sh "$hooks/session-start.sh")
-case $out in *'# The wiki: docs/playbook/README.md'*) bad "session start: no wiki" "printed" ;; *) ok "session start: no wiki" ;; esac
-
-# The README and the rules share the 10,000 characters of the hook's output.
-budget=$((9000 - $(main_rules | wc -c | tr -d ' ')))
+# 9,000 bytes load, and stay under the 10,000 of hooks.md; one more does not.
 readme_of() { # readme_of <dir> <characters>
   mkdir -p "$1/docs/playbook"
   awk -v n="$2" 'BEGIN { for (i = 1; i < n; i++) printf "x"; print "" }' > "$1/docs/playbook/README.md"
 }
-readme_of "$tmp/fits" $((budget - 100))
-out=$(CLAUDE_PROJECT_DIR=$tmp/fits sh "$hooks/session-start.sh")
-case $out in *'# The wiki: docs/playbook/README.md'*) ok "session start: README within the budget" ;; *) bad "session start: README within the budget" "not printed" ;; esac
-
-readme_of "$tmp/big" $((budget + 100))
-out=$(CLAUDE_PROJECT_DIR=$tmp/big sh "$hooks/session-start.sh")
-case $out in
-  *'too long to load with the rules'*) [ $((budget + 100)) -lt 10000 ] && ok "session start: README that fits alone but not with the rules" || bad "session start: README alone" "the case does not fit alone" ;;
-  *) bad "session start: README that fits alone but not with the rules" "printed whole" ;;
-esac
+readme_of "$tmp/fits" 9000
+out=$(wiki "$tmp/fits")
+total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
+case $out in '# The wiki: docs/playbook/README.md'*xxx*) [ "$total" -lt 10000 ] && ok "wiki readme: 9,000 load, output under 10,000 ($total)" || bad "wiki readme: 9,000" "$total" ;; *) bad "wiki readme: 9,000" "not printed" ;; esac
+readme_of "$tmp/big" 9001
+out=$(wiki "$tmp/big")
+[ "$out" = 'docs/playbook/README.md is over 9000 characters, too long to load: read it first, and shorten it.' ] && ok "wiki readme: 9,001, asks to read it" || bad "wiki readme: 9,001" "$(printf '%s' "$out" | cut -c1-80)"
+total=$(wc -c < "$thisrepo/docs/playbook/README.md" | tr -d ' ')
+[ "$total" -le 9000 ] && ok "wiki readme: this repository's loads ($total)" || bad "wiki readme: this repository's" "$total"
 
 # A session started in a folder of the repository finds the wiki at its root.
 mkdir -p "$repo/packages/x"
-out=$(CLAUDE_PROJECT_DIR=$repo/packages/x sh "$hooks/session-start.sh")
-case $out in *'# The wiki: docs/playbook/README.md'*) ok "session start: from a subfolder" ;; *) bad "session start: from a subfolder" "missing" ;; esac
+out=$(wiki "$repo/packages/x")
+case $out in *'# The wiki: docs/playbook/README.md'*) ok "wiki readme: from a subfolder" ;; *) bad "wiki readme: from a subfolder" "missing" ;; esac
 
 # After /cd the input's "cwd" is the new folder and CLAUDE_PROJECT_DIR the old.
-start() { printf '{"cwd":"%s","source":"clear"}' "$1" | CLAUDE_PROJECT_DIR=$2 sh "$hooks/session-start.sh"; }
+start() { printf '{"cwd":"%s","source":"clear"}' "$1" | CLAUDE_PROJECT_DIR=$2 sh "$hooks/wiki-readme.sh"; }
 mkdir -p "$tmp/moved/docs/playbook" && git -C "$tmp/moved" init -q
 printf '# Moved\n\nLast audit: 2026-12-10.\n' > "$tmp/moved/docs/playbook/README.md"
 out=$(start "$tmp/moved" "$repo")
-case $out in *'[x](gone.md)'*) bad "session start: after /cd" "the old wiki" ;; *'# Moved'*) ok "session start: after /cd" ;; *) bad "session start: after /cd" "missing" ;; esac
+case $out in *'[x](gone.md)'*) bad "wiki readme: after /cd" "the old wiki" ;; *'# Moved'*) ok "wiki readme: after /cd" ;; *) bad "wiki readme: after /cd" "missing" ;; esac
 out=$(start "$tmp/gone" "$tmp/moved")
-case $out in *'# Moved'*) ok "session start: cwd is no folder, the project's" ;; *) bad "session start: cwd is no folder" "missing" ;; esac
+case $out in *'# Moved'*) ok "wiki readme: cwd is no folder, the project's" ;; *) bad "wiki readme: cwd is no folder" "missing" ;; esac
 out=$(printf '{"cwd":"%s"}' "$tmp/moved" | CLAUDE_PROJECT_DIR=$repo sh "$hooks/adopt.sh")
 [ -z "$out" ] && ok "adopt: after /cd" || bad "adopt: after /cd" "$out"
 
@@ -551,20 +527,6 @@ setmode 'Build mode: builder' -
 git -C "$moderepo" init -q && mkdir -p "$moderepo/sub"
 out=$(env HOME="$modehome" CLAUDE_PROJECT_DIR="$moderepo/sub" sh "$hooks/session-start.sh")
 [ "$out" = "$full" ] && ok "build mode: CLAUDE.local.md at the root, session in a subfolder" || bad "build mode: subfolder" "differs"
-# The README budget counts what is printed: a README that fits only without the two lines.
-full_bytes=$(printf '%s\n' "$full" | wc -c | tr -d ' ')
-main_bytes=$(printf '%s\n' "$only_main" | wc -c | tr -d ' ')
-size=$((9000 - full_bytes + 100))
-for want in main builder; do
-  if [ "$want" = main ]; then setmode - -; else setmode - 'Build mode: builder'; fi
-  readme_of "$moderepo" "$size"
-  out=$(hook)
-  if [ "$want" = main ]; then
-    [ "$size" -le $((9000 - main_bytes)) ] && case $out in *'# The wiki: docs/playbook/README.md'*) ok "build mode main: a README that fits only without the two lines loads" ;; *) bad "build mode main: README" "not loaded" ;; esac
-  else
-    case $out in *'is over '*' characters, too long to load'*) ok "build mode builder: the same README does not load" ;; *) bad "build mode builder: README" "loaded" ;; esac
-  fi
-done
 
 # Builder questions (builder-questions-3).
 bq1='In `builder`, evaluate the load before writing a brief. When the brief of a unit would name two or more results that can be checked apart, those are two units: split the unit in `spec.md` and record the split as a decision (R7), "Who decided" `Claude, by the playbook option Builder questions`; do not ask, since the option "Builder questions" is automatic (the playbook option in /config). No count of files or tokens decides it (builder-load-2).'
@@ -611,18 +573,19 @@ base=$(hook PLAYBOOK_DRIVEN_BY=playbot)
 out=$(hook PLAYBOOK_DRIVEN_BY=playbot CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto)
 [ "$out" = "$base" ] && ok "builder questions auto + driven: same as driven" || bad "builder questions auto + driven" "differs"
 case $out in *'(builder-load-2)'*) ok "builder questions auto + driven, builder: the rules keep the two lines" ;; *) bad "builder questions auto + driven" "rules lines missing" ;; esac
-# Budget: this repository's README loads, and the lines are counted.
-out=$(CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PROJECT_DIR=$thisrepo sh "$hooks/session-start.sh")
-total=$(printf '%s\n' "$out" | wc -c | tr -d ' ')
-case $out in *'# The wiki: docs/playbook/README.md'*) [ "$total" -lt 9000 ] && ok "builder questions auto, clean sessions auto: rules, README, and lines under 9,000 ($total)" || bad "builder questions auto: budget" "$total" ;; *) bad "builder questions auto: README loaded" "$total" ;; esac
-printed_bytes=$(printf '%s\n\n%s\n\n%s\n' "$rules_bq_nc" "$auto_line" "$bq_lines" | wc -c | tr -d ' ')
-size=$((9000 - printed_bytes))
+# After /cd the mode is read in the input's "cwd", not in CLAUDE_PROJECT_DIR.
+setmode - -
+mkdir -p "$tmp/cdmode" && printf 'Build mode: builder\n' > "$tmp/cdmode/CLAUDE.local.md"
+out=$(printf '{"cwd":"%s"}' "$tmp/cdmode" | env HOME="$modehome" CLAUDE_PROJECT_DIR="$moderepo" sh "$hooks/session-start.sh")
+[ "$out" = "$full" ] && ok "build mode: after /cd" || bad "build mode: after /cd" "differs"
+
+# The longest outputs stay under the 10,000 of hooks.md. The hook has no guard of
+# its own: add here the longest case of a new option or line.
 setmode - 'Build mode: builder'
-readme_of "$moderepo" "$size"
-out=$(hook CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto)
-case $out in *'# The wiki: docs/playbook/README.md'*) ok "builder questions auto: a README that fits exactly loads" ;; *) bad "builder questions auto: exact README" "not loaded" ;; esac
-readme_of "$moderepo" $((size + 1))
-out=$(hook CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto)
-case $out in *"is over $size characters, too long to load"*) ok "builder questions auto: a README that fits only without the lines is not loaded" ;; *) bad "builder questions auto: budget counts the lines" "$(printf '%s' "$out" | tail -1)" ;; esac
+size_of() { hook CLAUDE_PLUGIN_OPTION_LANGUAGE=Spanish "$@" | wc -c | tr -d ' '; }
+name200=$(awk 'BEGIN { for (i = 0; i < 200; i++) printf "x" }')
+for c in "$(size_of CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=auto CLAUDE_PLUGIN_OPTION_BUILDER_QUESTIONS=auto)" "$(size_of CLAUDE_PLUGIN_OPTION_CLEAN_SESSIONS=ask)" "$(size_of PLAYBOOK_DRIVEN_BY="$name200")"; do
+  [ "$c" -lt 10000 ] && ok "session start: output under 10,000 ($c)" || bad "session start: output under 10,000" "$c"
+done
 
 exit $failed

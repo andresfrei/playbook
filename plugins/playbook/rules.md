@@ -23,7 +23,7 @@ These rules apply in every project. "The owner" is the person you work for. The 
 
 ## The wiki
 
-- When the project has `docs/playbook/README.md`, the session starts with it, after these rules. It holds only what the code does not say: the product, the decisions, and the open work.
+- When the project has `docs/playbook/README.md`, the session starts with it. It holds only what the code does not say: the product, the decisions, and the open work.
 - When a change contradicts a shared page of the wiki, update the page in the same commit, or tell the owner.
 - R12. Write documentation any agent understands without the conversation that produced it. Write the wiki in English.
 
@@ -32,7 +32,7 @@ These rules apply in every project. "The owner" is the person you work for. The 
 - R9. Choose the simplest solution that solves the current problem and can evolve. Climb as needed: no code, standard library, platform feature, a dependency in use, a few local lines, then a new dependency or abstraction. Never collapse a seam the design asks for.
 - R11. A change in behaviour comes with its tests.
 - R19. Scale the effort to the task. Do a small task directly: one that could be finished from the request and the diff alone.
-- R20. A change is risky when a mistake is hard to notice or undo: stored data, security, an interface others use, concurrency, delivery, untested code. Have the agent `reviewer` read it before delivery.
+- R20. A change is risky when a mistake is hard to notice or undo: stored data, security, an interface others use, concurrency, delivery, untested code. Before delivery, write its diff to a file in the scratchpad and have the agent `reviewer` read it: `reviewer` has no shell, so its brief gives that file's path, never a commit or a `git` command.
 - When a task is done and the next differs, or the owner stops mid-unit, ask with `AskUserQuestion` whether to close and go on in a clean session. On a yes, write the next step in "Open work" or the unit's row of `spec.md`, commit, and tell the owner to type `/clear` and then a word to go on, in the owner's language, such as "continue" or "seguí"; on a no, go on (ask-to-clear-2).
 - Build mode is the line `Build mode: main` or `Build mode: builder` in `~/.claude/CLAUDE.md` or `CLAUDE.local.md`; the local line wins, and with no line it is `main`. In `main`, build in the main session. In `builder`, write a brief (the spec, the unit, the files to read by path, and its check), run the agent `builder`, and verify with the tests and the diff, never with its summary alone, and with `reviewer` when the change is risky (R20).
 - In `builder`, evaluate the load before writing a brief. When the brief of a unit would name two or more results that can be checked apart, those are two units: propose the split in `spec.md` and build after the owner's answer, since a split changes an accepted spec (R8). No count of files or tokens decides it (builder-load-2).
