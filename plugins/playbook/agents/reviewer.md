@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Read-only second reader. Use it on a risky change with its diff before delivery, to check the change against its spec, and on a risky spec with no diff before its acceptance, to check the spec against the decisions, the code, and the project's rules, from a context that did not write it.
+description: Read-only second reader. Use it on a risky change before delivery, with the path of a file that holds its diff, since it has no shell to run git, to check the change against its spec, and on a risky spec with no diff before its acceptance, to check the spec against the decisions, the code, and the project's rules, from a context that did not write it.
 tools: Read, Glob, Grep
 ---
 

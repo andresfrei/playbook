@@ -38,7 +38,7 @@ It adds only what Claude Code does not already do. Writing stays in your session
 4. **Audit**, when you adopt a project, before a release, or when `close` suggests it. [`/playbook:audit`](docs/reference/audit.md) reads the wiki against the code, checks what loads at startup and the repository's tools, reports the known vulnerabilities of your runtime and dependencies with the command you define, and shows each finding for you to resolve. [`/playbook:audit-learning`](docs/reference/audit-learning.md) finds what repeats across two works and proposes a delegation, a rule, a skill, or an agent.
 5. **Release.** [`/playbook:release`](docs/reference/release.md) sets the version and drafts the notes. Pushing, opening or merging a pull request, and publishing a release always ask you first ([ask](docs/reference/ask.md)).
 
-Everything lives in `docs/playbook/` ([wiki](docs/reference/wiki.md)): the product, each work's spec, and its decisions with who decided and their words. Its `README.md` loads at the start of every session ([session-start](docs/reference/session-start.md)).
+Everything lives in `docs/playbook/` ([wiki](docs/reference/wiki.md)): the product, each work's spec, and its decisions with who decided and their words. Its `README.md` loads at the start of every session ([wiki-readme](docs/reference/wiki-readme.md)).
 
 ## Install
 

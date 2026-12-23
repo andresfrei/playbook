@@ -4,7 +4,7 @@ The hook `adopt` recommends `/playbook:audit` in a project that is not yet adopt
 
 ## When it runs
 
-- At `SessionStart`, after [session-start](session-start.md).
+- At `SessionStart`, next to [session-start](session-start.md) and [wiki-readme](wiki-readme.md).
 - Inside a git repository only; outside one it prints nothing.
 
 ## What it reads

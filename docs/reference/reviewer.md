@@ -4,7 +4,7 @@ The agent `reviewer` is a read-only second reader of a change or of a spec: it c
 
 ## When it runs
 
-- On a risky change before delivery: stored data, security, an interface others use, concurrency, delivery, or untested code. [close](close.md) runs it for a risky change, The rules ask for it on a risky change (R20).
+- On a risky change before delivery: stored data, security, an interface others use, concurrency, delivery, or untested code. [close](close.md) runs it for a risky change, The rules ask for it on a risky change (R20), with the path of a file that holds the diff, since it has no shell to run `git` (readme-budget-2).
 - On a risky spec with no diff, before its acceptance: [define](define.md) runs it once, after writing the spec (spec-review-1, spec-review-4).
 - Its tools are Read, Glob, and Grep. It opens no documentation on the web (spec-review-2).
 

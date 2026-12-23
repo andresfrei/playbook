@@ -23,7 +23,8 @@ One page per piece of the Playbook plugin: what it is, when it runs, what it rea
 
 ## Hooks
 
-- [session-start](session-start.md): loads the rules, the wiki README, and the language at session start.
+- [session-start](session-start.md): loads the rules and the language at session start.
+- [wiki-readme](wiki-readme.md): loads the project's wiki README at session start.
 - [adopt](adopt.md): recommends the audit in a project that is not yet adopted.
 - [ask](ask.md): asks before a push, pull request, merge, or release.
 - [commit-check](commit-check.md): stops a commit when the wiki check fails.
