@@ -62,4 +62,16 @@ if told "$DELIVERY"; then echo 'ok production-summary'; else echo 'not ok produc
 sed '/^4\. /s/"Goes to production:/X/' "$DELIVERY" > "$tmp/delivery.md"
 if told "$tmp/delivery.md"; then echo 'not ok production-summary-removed'; failed=1; else echo 'ok production-summary-removed'; fi
 
+# prompted <skill>: a skill that can reach production outside delivery.md puts
+# the summary in the call's description and opens no dialog before it
+# (git-flow-17).
+# shellcheck disable=SC2016 # the backticks are text of the skill
+prompted() { grep -F '"Goes to production:' "$1" | grep -F '`description`' | grep -qF 'no dialog'; }
+for s in request audit; do
+  f=plugins/playbook/skills/$s/SKILL.md
+  if prompted "$f"; then echo "ok production-prompt: $s"; else echo "not ok production-prompt: $s"; failed=1; fi
+  sed 's/"Goes to production:/X/' "$f" > "$tmp/$s.md"
+  if prompted "$tmp/$s.md"; then echo "not ok production-prompt-removed: $s"; failed=1; else echo "ok production-prompt-removed: $s"; fi
+done
+
 exit $failed
