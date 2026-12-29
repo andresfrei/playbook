@@ -14,7 +14,7 @@
 # shellcheck disable=SC2317,SC2329 # walk calls its visitors, and they the rest, by name.
 # shellcheck disable=SC2030,SC2031 # load sets $command in a subshell only, to read a declared one.
 . "${CLAUDE_PLUGIN_ROOT}/hooks/lib.sh"
-default_reason='R14: push, pull requests, merges, and releases are the owner'"'"'s decisions. Confirm this one.'
+default_reason='R14: deliveries through gh api, git send-pack, or git subtree, and releases are the owner'"'"'s decisions, wherever they arrive. Confirm this one.'
 unread_reason='R14: the hook could not read this command. Confirm that it does not push, open or merge a pull request, publish a release, or call gh api to do so.'
 nl='
 '
@@ -644,7 +644,8 @@ push_to() {
 }
 
 # delete_branch <name>: passes only for a branch whose last commit on the remote
-# is in the base, or is the last commit of a merged pull request.
+# is in the base, or is the last commit of a pull request merged into the base:
+# one merged into another branch can hold work the base never got (git-flow-13).
 delete_branch() {
   case $1 in HEAD|@) stop 'the hook cannot tell what this push deletes' ;; esac
   plain "$1"
@@ -665,7 +666,7 @@ delete_branch() {
   done
   [ -n "$commit" ] || stop "$unmerged"
   git_in merge-base --is-ancestor "$commit" "refs/remotes/$remote/$base" && return
-  heads=$(cd "$here" && GH_PROMPT_DISABLED=1 gh pr list --state merged --head "$name" --json headRefOid --jq '.[].headRefOid' </dev/null 2>/dev/null) ||
+  heads=$(cd "$here" && GH_PROMPT_DISABLED=1 gh pr list --state merged --base "$base" --head "$name" --json headRefOid --jq '.[].headRefOid' </dev/null 2>/dev/null) ||
     stop "$unmerged"
   case $nl$heads$nl in *$nl"$commit"$nl*) ;; *) stop "$unmerged" ;; esac
 }

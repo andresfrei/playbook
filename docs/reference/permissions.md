@@ -29,7 +29,7 @@ The skill `/playbook:permissions` is a wizard that offers the saved [presets](pr
 
 - `deny` rules keep Claude from reading or editing secrets.
 - `ask` rules make Claude Code ask before a command that destroys work. They prompt in every permission mode, `bypassPermissions` included.
-- The plugin asks before a push ([ask](ask.md)). A forced push, which rewrites the remote's history, gets its own rules as well, since a hook's filter is best-effort.
+- The plugin asks before a push that reaches production, and before every push where the project does not declare what does ([ask](ask.md)). A forced push, which rewrites the remote's history, gets its own rules as well, since a hook's filter is best-effort.
 
 The default ask and deny rules it proposes:
 

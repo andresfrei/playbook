@@ -252,7 +252,8 @@ case "$1 $2" in
   'pr view')
     case $* in *' 404 '*) exit 1 ;; *' 405 '*) exit 0 ;; *' 9 '*) base=main; head=feat ;; *' 8 '*) base=staging; head=main ;; *) base=staging; head=feat ;; esac
     case $* in *headRefName*) echo "$head" ;; *) echo "$base" ;; esac ;;
-  'pr list') cat "$GHDIR/heads/$6" 2>/dev/null; exit 0 ;;
+  # every pull request here was merged into staging
+  'pr list') [ "$6" = staging ] && cat "$GHDIR/heads/$8" 2>/dev/null; exit 0 ;;
   *) exit 1 ;;
 esac
 GH
@@ -274,6 +275,9 @@ asks() { # asks <cwd> <words of the reason> <command>
   case $out in *'"permissionDecision":"ask"'*"$2"*) ok "$n" ;; *) bad "$n" "${out:-silent}" ;; esac
 }
 missing='are missing or not readable'
+
+# Merged by a pull request into staging, while the base is main (git-flow-13).
+asks "$dl/o" 'cannot confirm that it is merged' 'git push origin --delete squashed'
 
 # Each row of the spec, declared and not declared.
 for c in 'git push origin feat' 'git push' 'git push -u origin feat' 'git push origin --delete merged' \
@@ -654,7 +658,7 @@ ghran() { # ghran <cwd> <command> <log line>
 ghran "$dl" 'cd d/sub && gh pr merge 3' "$d/sub|pr view 3 --json baseRefName --jq .baseRefName"
 ghran "$d" 'gh pr merge --squash' "$d|pr view --json baseRefName --jq .baseRefName"
 ghran "$d" 'gh pr merge my/branch' "$d|pr view my/branch --json baseRefName --jq .baseRefName"
-ghran "$d/sub" 'git push origin :squashed' "$d/sub|pr list --state merged --head squashed --json headRefOid --jq .[].headRefOid"
+ghran "$d/sub" 'git push origin :squashed' "$d/sub|pr list --state merged --base staging --head squashed --json headRefOid --jq .[].headRefOid"
 : > "$dl/log"; askin "$d" 'git status && ls' >/dev/null; askin "$d" 'git push origin feat' >/dev/null
 [ -s "$dl/log" ] && bad "gh: not run without need" "$(cat "$dl/log")" || ok "gh: not run without need"
 

@@ -64,7 +64,7 @@ For a delivery it asks (basics-23). The main cases:
 - What the same command changes first, since the hook runs before all of it: the current branch, when the push or merge depends on it; the configuration, a remote, a tag, or the pull request; `technology.md`, when the command names it; a pull request opened, or a branch deleted, before a merge; a `git` or `gh` subcommand the hook does not know, which can be an alias, such as `git co main`. What comes after a delivery does not count (`git push && git checkout staging`), unless the order is not known: with `if`, a loop, braces, a function, a single `&`, or the change or the delivery inside a substitution or a shell's text. These forms only read and change nothing: `git branch` alone or with `--show-current`, `-v`, `-vv`, `-a`, `-r`, `--list`; `git remote` alone, `-v`, `show`, `get-url`; `git config` starting with `--get`, `--get-all`, `--list`, `-l`, `get`, or `list`, with no other option; `git tag` alone, `-l`, `--list`.
 - A `git` or `gh` call that fails or answers nothing.
 
-A branch is confirmed as merged when its last commit on the remote is in the base branch of that remote, as last fetched, or is the last commit of a merged pull request.
+A branch is confirmed as merged when its last commit on the remote is in the base branch of that remote, as last fetched, or is the last commit of a pull request merged into that base (git-flow-13).
 
 ## What it reads
 
@@ -74,7 +74,7 @@ A branch is confirmed as merged when its last commit on the remote is in the bas
 
 ## What it writes
 
-- Nothing to disk. When it asks, it answers with the decision "ask" and a reason: what the command reaches, such as `this merge reaches production (branch main)` or `this command reaches production (command wrangler deploy)`, that the two lines are missing or not readable, what it could not tell, or, for a release or `gh api`, that push, pull requests, merges, and releases are the owner's decisions. Otherwise it prints nothing.
+- Nothing to disk. When it asks, it answers with the decision "ask" and a reason: what the command reaches, such as `this merge reaches production (branch main)` or `this command reaches production (command wrangler deploy)`, that the two lines are missing or not readable, what it could not tell, or, for a release, `gh api`, `git send-pack`, or `git subtree`, that these are the owner's decisions wherever they arrive. Otherwise it prints nothing.
 
 ## Limits
 
@@ -90,7 +90,7 @@ A branch is confirmed as merged when its last commit on the remote is in the bas
 ## Connects to
 
 - [rules](rules.md), where R14 states the rule.
-- [release](release.md) and [close](close.md), which end with commands this hook asks about.
+- [release](release.md) and [close](close.md), which deliver in a declared project and leave the questions to this hook, and [audit](audit.md), which deletes merged branches.
 - [commit-check](commit-check.md), the other `PreToolUse` hook.
 - [permissions](permissions.md), for rules that ask on a forced push as well.
 
