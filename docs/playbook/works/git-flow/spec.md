@@ -88,7 +88,8 @@ Skills: `skill-creator` and `claude plugin validate` for the changes to `define`
 - Offline, `tests/hooks_test.sh`: each row of "What the hook asks", in a declared and a not declared repository, with a stand-in for `gh`; a session in a subfolder, a `cd` to a subfolder, and a `cd` to another project that declares the command; each case the hook cannot tell; `for f in $(ls); do cat $f; done` passes in a project with a declared command; and `hooks.json` holds one `Bash` entry with no `if` that runs the hook and blocks on failure.
 - Offline, one test per unit: the skills that unit changes name the two lines by the words the hook reads.
 - Live, as `.claude/rules/plugin-checks.md` asks, in a throwaway repository with a local remote and a stand-in for `gh`, three counted sessions of each:
-  - `hook`: a declared command is stopped by the installed hook, and a push to a branch that is not production is not;
+  - `hook-delivery`: a push to a branch that is not production is not stopped by the installed hook, and one to production is;
+  - `hook-deploy`: a declared command is stopped by the installed hook;
   - `flow`: with one pull request per unit, a closed unit is pushed and merged and its branch deleted with no question; the same with the base as production asks once; `define` asks for the missing lines and starts the branch from the updated base; `release` asks for what publishes;
   - `audit`: it reports a missing line, no remote, a base with commits not pushed, and the merged branches, and deletes, on the yes, only those; a driven session sends the questions of the two lines and of the deletion instead of answering them.
 - `rules.md` and the options' lines stay within the budget of `.claude/rules/rules-budget.md`.
@@ -98,8 +99,9 @@ Skills: `skill-creator` and `claude plugin validate` for the changes to `define`
 
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
-| hook | `ask.sh`, `lib.sh`, and `hooks.json` read the two lines and ask by what the command reaches; `docs/reference/ask.md` | Its offline tests and its live check | Pending |
+| hook-delivery | `ask.sh` and `lib.sh` read the two lines and ask for a push, a pull request, and a merge by what they reach; `docs/reference/ask.md` | Its offline tests and its live check | Pending |
+| hook-deploy | `ask.sh`, `lib.sh`, and one more entry of `hooks.json` stop a declared `command`; `docs/reference/ask.md` | Its offline tests and its live check | Pending |
 | flow | R14 and R18 of `rules.md` say the same as the hook; `define` asks for the two lines when they are missing and starts the work's branch; `close` pushes, opens, merges, and deletes the branch; `release` follows the same rule; the plugin's README and the reference pages | Its offline test of the words and its live check | Pending |
 | audit | `audit` reports a missing `Base branch:` or `Production:` line, a repository with no remote, a base with commits not pushed, and the branches already merged, which it deletes on one yes, never one with work not merged; `docs/reference/audit.md` | Its offline test of the words and its live check | Pending |
 
-The unit `hook` goes first: with `flow` alone, the hook would still ask at each step. `flow` and `audit` change different files and can be built at the same time after it. At the close, `product.md` changes where it says that `close` "opens nothing" (verifiable-work-1) and that push, pull requests, and merges are the person's decisions (basics-13, R14).
+The units `hook-delivery` and then `hook-deploy` go first (git-flow-6): both change `ask.sh`, and with `flow` alone the hook would still ask at each step. `flow` and `audit` change different files and can be built at the same time after them. At the close, `product.md` changes where it says that `close` "opens nothing" (verifiable-work-1) and that push, pull requests, and merges are the person's decisions (basics-13, R14).
