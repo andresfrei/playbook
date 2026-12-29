@@ -65,9 +65,12 @@ done
 # A value with a quote inside it, and a folder the hook cannot resolve.
 for c in "git -c user.name='Andres Frei' commit -m x" "sh -c 'git add -A && git commit -m x'" \
   "# Don't stage the lockfile\\ngit add src && git commit -m x\\n# now it's safe" 'git -C \"$(git rev-parse --show-toplevel)\" commit -m x' \
-  'git -C \"$root\"/. commit -m x'; do
+  'git -C \"$root\"/. commit -m x' 'cat <<EOF > f\n$(git commit -m x)\nEOF' 'git --config-env a=B commit -m x'; do
   case $(commit "$repo" "$c") in *'"deny"'*) ok "broken wiki: $c" ;; *) bad "broken wiki: $c" "no deny" ;; esac
 done
+
+out=$(commit "$repo" 'cat <<'"'"'EOF'"'"' > f\n$(git commit -m x)\nEOF')
+[ -z "$out" ] && ok "broken wiki, commit in a quoted heredoc: silent" || bad "commit in a quoted heredoc" "$out"
 
 out=$(commit "$repo" 'for f in $(ls); do cat $f; done')
 [ -z "$out" ] && ok "broken wiki, not a commit: silent" || bad "broken wiki, not a commit" "$out"
@@ -211,6 +214,451 @@ out=$(printf '{"tool_input":{"command":"ls"}}' | PATH="$tmp/noawk:$PATH" sh "$ho
 case $out in *'"permissionDecision":"ask"'*'could not read'*) ok "ask: awk fails" ;; *) bad "ask: awk fails" "$out" ;; esac
 [ "$(grep -c 'ask.sh' "$hooks/hooks.json")" = "$(grep -c '"onFailure": "block"' "$hooks/hooks.json")" ] &&
   ok "hooks.json: each ask.sh entry blocks on failure" || bad "hooks.json" "an ask.sh entry without onFailure"
+
+# ask.sh in a project that declares its base and production branches (git-flow).
+# d is a clone of a bare remote: base staging, production main. o is another
+# that declares other lines, u one that declares nothing.
+dl=$tmp/delivery
+mkdir -p "$dl/gh" "$dl/heads"
+g() { r=$1; shift; git -C "$r" -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
+declare_lines() { mkdir -p "$1/docs/playbook" && printf '%b' "$2" > "$1/docs/playbook/technology.md"; }
+git init -q --bare "$dl/remote.git"
+git init -q "$dl/d"
+d=$dl/d
+g "$d" symbolic-ref HEAD refs/heads/staging
+declare_lines "$d" 'Base branch: staging\nProduction: branch `main`\n'
+mkdir -p "$d/sub/deep"; echo s > "$d/sub/deep/f"
+g "$d" add -A; g "$d" commit -m init
+g "$d" remote add origin "$dl/remote.git"
+g "$d" branch main; g "$d" branch merged; g "$d" tag v1
+for b in squashed unmerged stale; do g "$d" checkout -b "$b" staging; g "$d" commit --allow-empty -m "$b"; done
+g "$d" push origin staging main merged squashed unmerged stale
+# The remote's stale moved on after d last saw it, while its tracking ref is merged.
+g "$d" update-ref refs/remotes/origin/stale staging
+g "$d" rev-parse squashed
+git -C "$d" rev-parse squashed > "$dl/heads/squashed"
+g "$d" checkout -b feat staging
+# u declares nothing; o declares base main and no production branch but staging.
+cp -R "$d" "$dl/u"; rm "$dl/u/docs/playbook/technology.md"
+cp -R "$d" "$dl/o"; declare_lines "$dl/o" 'Base branch: main\nProduction: branch `feat`\n'
+# A stand-in for gh that logs the folder and the arguments it is run with.
+cat > "$dl/gh/gh" <<'GH'
+#!/bin/sh
+printf '%s|%s\n' "$(pwd)" "$*" >> "$GHDIR/log"
+case "$1 $2" in
+  'pr view')
+    case $* in *' 404 '*) exit 1 ;; *' 405 '*) exit 0 ;; *' 9 '*) base=main; head=feat ;; *' 8 '*) base=staging; head=main ;; *) base=staging; head=feat ;; esac
+    case $* in *headRefName*) echo "$head" ;; *) echo "$base" ;; esac ;;
+  'pr list') cat "$GHDIR/heads/$6" 2>/dev/null; exit 0 ;;
+  *) exit 1 ;;
+esac
+GH
+chmod +x "$dl/gh/gh"
+GHDIR=$dl; export GHDIR
+
+# askin <cwd> <command>: the command as written in a shell, escaped here.
+askin() {
+  c=$(printf '%s' "$2" | awk '{ gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); printf "%s%s", (NR > 1 ? "\\n" : ""), $0 }')
+  printf '{"cwd":"%s","tool_input":{"command":"%s"}}' "$1" "$c" | PATH="$dl/gh:$PATH" sh "$hooks/ask.sh" 2>&1
+}
+name_of() { printf '%s in %s: %s' "$1" "${2#"$dl/"}" "$3" | tr '\n' ' '; }
+passes() { # passes <cwd> <command>
+  out=$(askin "$1" "$2"); n=$(name_of passes "$1" "$2")
+  [ -z "$out" ] && ok "$n" || bad "$n" "$out"
+}
+asks() { # asks <cwd> <words of the reason> <command>
+  out=$(askin "$1" "$3"); n=$(name_of asks "$1" "$3")
+  case $out in *'"permissionDecision":"ask"'*"$2"*) ok "$n" ;; *) bad "$n" "${out:-silent}" ;; esac
+}
+missing='are missing or not readable'
+
+# Each row of the spec, declared and not declared.
+for c in 'git push origin feat' 'git push' 'git push -u origin feat' 'git push origin --delete merged' \
+  'git push origin :merged' 'git push -d origin squashed' 'gh pr create --fill' 'gh pr merge' 'gh pr merge 3 --squash'; do
+  passes "$d" "$c"
+  asks "$dl/u" "$missing" "$c"
+done
+while IFS='|' read -r why c; do
+  asks "$d" "$why" "$c"
+  asks "$dl/u" 'R14' "$c"
+done <<'CASES'
+cannot confirm that it is merged|git push origin --delete unmerged
+cannot confirm that it is merged|git push origin :stale
+cannot confirm that it is merged|git push origin :gone
+the base or a production one|git push origin --delete staging
+the base or a production one|git push origin :main
+reaches production (branch main)|git push origin main
+reaches production (branch main)|git push origin HEAD:main
+reaches production (branch main)|git push origin feat:refs/heads/main
+reaches production (branch main)|git push origin feat:heads/main
+reaches production (branch main)|git push origin feat main
+this merge reaches production (branch main)|gh pr merge 9
+an option that forces|git push --force origin feat
+does not know: -f|git push -f origin feat
+does not know: -uf|git push -uf origin feat
+an option that forces|git push --force-with-lease origin feat
+an option that forces|git push --force-with-lease=feat:abc origin feat
+an option that forces|git push --force-if-includes origin feat
+an option that forces|git push --forc origin feat
+this push forces|git push origin +feat
+an option that forces|git push --tags
+an option that forces|git push --follow-tags origin feat
+an option that forces|git push --all origin
+an option that forces|git push --branches origin
+an option that forces|git push --mirror origin
+an option that forces|git push --prune origin feat
+an option that forces|git push --del origin merged
+an option that forces|git push --repo=origin feat
+an option that forces|git push --receive-pack=x origin feat
+an option that forces|git push --recurse-submodules=on-demand origin feat
+sends a tag|git push origin tag v1
+v1 is a tag|git push origin v1
+v1 is a tag|git push origin v1:newname
+tags publish|git push origin refs/tags/v1:feat
+sends every matching branch|git push origin :
+is a branch|git push origin 'refs/heads/*:refs/heads/*'
+is a branch|git push origin ^main feat
+is a branch|git push origin feat:refs/notes/x
+is a branch|git push origin feat:tags/x
+is a branch|git push origin 'feat:{main,x}'
+HEAD of the remote|git push origin feat:HEAD
+a variable or a substitution|git push origin "$B"
+a variable or a substitution|git push origin $(git branch --show-current)
+a variable or a substitution|git push origin $'main'
+is not a configured remote|git push ../remote.git feat
+is not a configured remote|git push https://github.com/o/r feat
+releases are the owner|gh release create v1
+CASES
+
+# A new branch that does not exist yet passes by its name.
+passes "$d" 'git checkout -b feat2 && git add -A && git commit -m x && git push -u origin feat2'
+passes "$d" 'git push -o ci.skip -uq origin feat'
+passes "$d" 'git push --push-option ci.skip origin feat 2>&1 | tail -3'
+passes "$d" 'git add -A && git commit -m "fix: push to main" && git push'
+passes "$d" 'gh pr create --title "Don'"'"'t stop" --body "$(cat <<'"'"'EOF'"'"'
+- Refactor the thing
+It'"'"'s (done)
+EOF
+)"'
+passes "$d" 'gh pr create --title "$T" --body-file /tmp/b'
+passes "$d" 'gh pr merge 3 --squash --delete-branch --body "$(cat <<'"'"'EOF'"'"'
+x
+EOF
+)"'
+passes "$d" 'gh pr merge -sd'
+passes "$d" 'git push && gh pr create --fill'
+passes "$d" 'timeout 60 git push origin feat'
+passes "$d" 'env FOO=1 git push origin feat'
+passes "$d" 'git --no-pager push origin feat'
+passes "$d" 'if true; then git push origin feat; fi'
+
+# Which project: the session's folder, a cd, or git -C, up to the root.
+passes "$d/sub/deep" 'git push origin feat'
+passes "$d" 'cd sub && git push origin feat'
+passes "$d" 'cd sub/deep; cd .. && git push'
+passes "$d" 'git -C sub push origin feat'
+passes "$d" 'git -C sub -C deep push'
+passes "$dl" 'cd d && git add -A && git push'
+passes "$dl/u" "cd ../d && git push origin feat"
+passes "$dl/u" "git -C $d push origin feat"
+passes "$dl/u" "cd $d/sub && gh pr create --fill"
+asks "$d" "$missing" 'cd ../u && git push origin feat'
+asks "$d" "$missing" "git -C $dl/u push origin feat"
+asks "$d" "$missing" 'cd ../u && gh pr merge 3'
+asks "$dl/o" 'branch feat' 'git push origin feat'
+asks "$d" 'branch feat' 'cd ../o && git push origin feat'
+passes "$dl/o" "cd $d && git push origin feat"
+asks "$d" 'reaches production (branch main)' 'git push origin feat && git push origin main'
+asks "$d" "$missing" 'git push origin feat && git -C ../u push'
+
+# The two lines: readable forms, then the rest.
+declare_lines "$d" 'Base branch: `staging` (git-flow-2).\r\nProduction: branch `main`, command `wrangler deploy`, branch `live` (a-1, b-2)\r\nDelivery default: Open.\r\n'
+passes "$d" 'git push origin feat'
+asks "$d" 'branch live' 'git push origin live'
+asks "$d" 'branch main' 'git push origin main'
+for lines in 'Base branch: staging.\nProduction: none.\n' 'Base branch: staging\nProduction: command `wrangler deploy, all` (x-1).\n'; do
+  declare_lines "$d" "$lines"
+  passes "$d" 'git push origin main'
+  asks "$d" 'the base or a production one' 'git push origin --delete staging'
+done
+for lines in 'Base branch: staging\n' 'Production: none\n' 'Base branch: Open\nProduction: none\n' \
+  'Base branch: staging\nProduction: Open\n' 'Base branch:\nProduction: none\n' 'Base branch: staging\nProduction:\n' \
+  'Base branch: staging\nBase branch: staging\nProduction: none\n' 'Base branch: staging\nProduction: none\nProduction: none\n' \
+  'Base branch: staging or main\nProduction: none\n' 'Base branch: staging (not yet)\nProduction: none\n' \
+  'Base branch: staging\nProduction: branch main\n' 'Base branch: staging\nProduction: branch `main` and more\n' \
+  'Base branch: staging\nProduction: branch `main`,\n' 'Base branch: staging\nProduction: branch `main` branch `x`\n' \
+  'Base branch: staging\nProduction: none, branch `main`\n' 'Base branch: staging\nProduction: `main`\n' \
+  '- Base branch: staging\n- Production: none\n'; do
+  declare_lines "$d" "$lines"
+  out=$(askin "$d" 'git push origin feat')
+  case $out in *"$missing"*) ok "not declared: $lines" ;; *) bad "not declared: $lines" "${out:-silent}" ;; esac
+done
+declare_lines "$d" 'Base branch: staging\nProduction: branch `main`\n'
+
+# What the hook cannot tell. The plain forms pass above, in the same fixture.
+folder='cannot tell which folder'
+while IFS='|' read -r why c; do
+  asks "$d" "$why" "$c"
+done <<CASES
+$folder|cd "\$X" && git push origin feat
+$folder|cd \$(pwd) && git push origin feat
+$folder|cd nowhere && git push origin feat
+$folder|cd ~ && git push origin feat
+$folder|cd && git push origin feat
+$folder|cd - && git push origin feat
+$folder|cd -P sub && git push origin feat
+$folder|pushd sub && git push origin feat
+$folder|popd; git push origin feat
+$folder|(cd sub) && git push origin feat
+$folder|(cd sub && git push origin feat)
+$folder|x=\$(cd sub && pwd); git push origin feat
+$folder|bash -c "cd sub && git push origin feat"
+$folder|cd sub && bash -c "git push origin feat"
+$folder|cd sub | git push origin feat
+$folder|cd sub || git push origin feat
+$folder|cd sub & git push origin feat
+$folder|true || cd sub; git push origin feat
+$folder|false && cd ../d; git push origin feat
+$folder|cd sub && true & git push origin feat
+$folder|if false; then echo; cd sub; fi; git push origin feat
+$folder|{ cd sub; }; git push origin feat
+$folder|for x in a; do cd sub; done; git push origin feat
+$folder|git -C "\$X" push origin feat
+$folder|git -C nowhere push origin feat
+cannot tell which repository|git -C $dl push origin feat
+another repository|git --git-dir=.git push origin feat
+another repository|git --work-tree . push origin feat
+another repository|gh -R o/r pr create --fill
+another repository|gh pr --repo o/r merge 3
+another repository|gh pr merge 3 -R o/r
+another repository|gh pr merge 3 --repo=o/r
+names another repository|gh pr create --fill -R o/r
+names another repository|gh pr create --repo o/r --fill
+cannot tell which pull request|gh pr merge https://github.com/o/r/pull/3
+cannot tell which pull request|gh pr merge "\$N"
+does not know this option|gh pr merge 3 --new-thing
+sets variables|GIT_DIR=x git push origin feat
+sets variables|export GIT_WORK_TREE=/x; git push origin feat
+sets variables|GH_REPO=o/r gh pr create --fill
+sets variables|env GH_HOST=x gh pr merge 3
+git -c can change|git -c push.default=matching push origin feat
+xargs, sudo, or env|echo main | xargs git push origin
+xargs, sudo, or env|sudo git push origin feat
+xargs, sudo, or env|env -u FOO git push origin feat
+xargs, sudo, or env|sudo gh pr merge 3
+changes the branch|git checkout main && git push
+changes the branch|git switch main && git push origin HEAD
+changes the branch|git branch -M main && git push origin @
+changes the branch|git worktree add ../w; git push
+changes the branch|git rebase main feat && git push
+changes the branch|gh pr checkout 9 && git push
+changes the branch|git checkout main && gh pr merge
+changes the branch|gh pr merge -sd && git push
+opens a pull request before|gh pr create --base main && gh pr merge
+changes the configuration|git config push.default matching && git push origin feat
+changes the configuration|git remote set-url origin x && git push origin feat
+changes the configuration|git tag x && git push origin x
+changes the configuration|gh pr edit 3 --base main && gh pr merge 3
+changes the configuration|gh repo set-default o/r && gh pr merge 3
+the hook does not know|git co main && git push
+the hook does not know|git co main && gh pr merge
+the hook does not know|gh co 9 && git push
+names technology.md|sed -i s/x/y/ docs/playbook/technology.md && git push origin feat
+pushes merged before deleting|git push origin feat:merged && git push origin :merged
+could not say which branch this merge reaches|gh pr merge 404
+could not say which branch this merge reaches|gh pr merge 405
+deletes the branch main|gh pr merge 8 -d
+could not read this command|git push origin feat "
+CASES
+passes "$d" 'git checkout -b x && git push origin feat'
+passes "$d" 'gh pr merge 8'
+passes "$d" 'git fetch origin && git status && git pull && gh pr checks 3 && gh run list && git push'
+passes "$d" 'bash <<EOF
+git push origin feat
+EOF'
+asks "$d" 'which machine' 'ssh host bash -s <<EOF
+git push origin feat
+EOF'
+passes "$d" 'ssh host uptime && git push origin feat'
+passes "$d" 'git add -A && cd sub && git push origin feat'
+passes "$d" 'cd sub
+git push origin feat'
+asks "$d" "$folder" 'git add -A && cd sub; git push origin feat'
+asks "$d" "$folder" 'bash -c "git push origin feat"; cd sub'
+
+# A wrapper before a shell holds for the text the shell runs.
+wrapper='xargs, sudo, or env'
+asks "$d" "$wrapper" "echo main | xargs -I % sh -c 'git push origin %'"
+asks "$d" "$wrapper" "env -C ../o sh -c 'git push origin main'"
+asks "$d" "$wrapper" "sudo sh -c 'git push origin feat'"
+passes "$d" "sh -c 'git push origin feat'"
+passes "$d" "env FOO=1 sh -c 'git push origin feat'"
+
+# An unquoted heredoc runs the substitutions of its body; a quoted one does not.
+asks "$d" 'branch main' 'gh pr create --title x --body "$(cat <<EOF
+Deploy with `git push origin main`.
+EOF
+)"'
+asks "$d" 'branch main' 'git commit -m "$(cat <<EOF
+it'"'"'s $(git push origin main)
+EOF
+)"'
+asks "$d" 'branch main' 'cat <<EOF > f
+`git push origin main`
+EOF'
+for q in "'EOF'" '"EOF"' '\EOF'; do
+  passes "$d" "cat <<$q > f
+\`git push origin main\` \$(git push origin main)
+EOF"
+done
+passes "$d" 'cat <<EOF > f
+\`git push origin main\` \$(git push origin main) git push origin main
+EOF'
+passes "$d" 'gh pr create --title x --body "$(cat <<EOF
+Deploy with `git push origin feat`.
+EOF
+)"'
+
+# git subtree push and git send-pack are asked whatever is declared.
+for c in 'git subtree push --prefix=dist origin feat' 'git subtree --prefix dist push origin feat' \
+  'git subtree -P dist push origin feat' 'git send-pack origin feat'; do
+  asks "$d" 'releases are the owner' "$c"
+  asks "$dl/u" 'releases are the owner' "$c"
+done
+passes "$d" 'git subtree add --prefix=dist origin feat'
+passes "$d" 'git -P push origin feat'
+
+# A process substitution cuts the words of a command apart.
+for c in 'git push 2> >(tee log) origin main' 'git push origin feat > >(tee log) --force' 'git push origin feat < <(echo y)'; do
+  asks "$d" 'process substitution' "$c"
+done
+passes "$d" 'diff <(git log) <(git status)'
+passes "$d" 'git push origin feat > log 2>&1'
+
+# A deletion can move the base of a pull request merged after it.
+asks "$d" 'move its base' 'git push origin --delete merged && gh pr merge 4'
+asks "$d" 'move its base' 'gh pr merge 3 -d && gh pr merge 4'
+passes "$d" 'gh pr merge 4 && git push origin --delete merged'
+asks "$d" 'order the hook cannot tell' 'gh pr merge 4 & git push origin --delete merged'
+asks "$d" 'order the hook cannot tell' 'x=$(git push origin --delete merged); gh pr merge 4'
+
+# Aliases, long and grouped options of wrappers, and shells read from <<.
+passes "$d" 'gh pr new --fill'
+asks "$dl/u" "$missing" 'gh pr new --fill'
+asks "$d" 'releases are the owner' 'gh release new v1'
+asks "$d" "$wrapper" 'echo x | xargs --max-args 1 git push origin'
+asks "$d" "$wrapper" 'echo x | xargs -rn 1 git push origin'
+asks "$d" "$wrapper" 'env --chdir ../o git push origin feat'
+asks "$d" "$wrapper" 'sudo -nu deploy git push origin feat'
+passes "$d" 'timeout --signal KILL 60 git push origin feat'
+passes "$d" 'timeout -sKILL 60 git push origin feat'
+asks "$d" 'git -c can change' 'git --config-env push.default=B push origin feat'
+asks "$d" 'git -c can change' 'git --config-env=push.default=B push origin feat'
+for c in 'exec git push origin' 'exec -a x git push origin' 'setsid git push origin' 'coproc git push origin'; do
+  asks "$d" 'branch main' "$c main"
+  passes "$d" "$c feat"
+done
+for s in '/bin/bash <<EOF' 'bash<<EOF'; do
+  asks "$d" 'branch main' "$s
+git push origin main
+EOF"
+  passes "$d" "$s
+git push origin feat
+EOF"
+done
+asks "$d" 'branch main' 'bash <<< "git push origin main"'
+passes "$d" 'bash <<< "git push origin feat"'
+passes "$d" 'cat <<< "git push origin main"'
+
+# What comes after a delivery does not change it, when the order is known.
+passes "$d" 'gh pr merge --squash --delete-branch && git checkout staging && git pull'
+passes "$d" 'git push && git checkout staging'
+passes "$d" 'git push origin feat && git tag x'
+passes "$d" 'git push 2>&1 | tail -3 && git checkout staging'
+for c in 'if true; then git push; fi; git checkout staging' 'git push & git checkout staging' \
+  'f() { git push; }; git checkout main; f' 'f() (git push); git checkout main; f' \
+  'echo "$(git push)"; git checkout main' 'git push; x=$(git checkout main)' \
+  'for i in 1 2; do git push; git checkout main; done' 'git push | git checkout main'; do
+  asks "$d" 'changes the branch' "$c"
+done
+asks "$d" 'changes the configuration' 'git push origin feat & git tag x'
+
+# The forms that only read change nothing.
+for c in 'git branch' 'git branch --show-current' 'git branch -v' 'git branch -vv' 'git branch -a -r --list' \
+  'git remote' 'git remote -v' 'git remote show origin' 'git remote -v show' 'git remote get-url origin' \
+  'git config --get user.name' 'git config --get-all user.name' 'git config --list' 'git config -l' \
+  'git config get user.name' 'git config list' 'git tag' 'git tag -l' 'git tag --list'; do
+  passes "$d" "$c && git push"
+done
+for c in 'git branch -D x' 'git branch x' 'git branch --list x'; do
+  asks "$d" 'changes the branch' "$c && git push"
+done
+for c in 'git remote add x y' 'git remote -v add x y' 'git config user.name x' 'git config --global --get x' \
+  'git config --get x --unset' 'git config --unset x' 'git tag x' 'git tag -l x'; do
+  asks "$d" 'changes the configuration' "$c && git push origin feat"
+done
+
+# A shell named in the quoted text of a title is not a shell.
+passes "$d" 'gh pr create --title "fix the sh hook" --body "$(cat <<'"'"'EOF'"'"'
+Don'"'"'t stop
+EOF
+)"'
+passes "$d" 'git commit -m "run bash" && cat <<'"'"'EOF'"'"' > f
+git push origin main
+EOF'
+asks "$d" 'which machine' 'ssh host "bash -s" <<EOF
+git push origin feat
+EOF'
+
+# A branch written as a ref is not readable.
+for b in refs/heads/main heads/main origin/main remotes/origin/main; do
+  for lines in "Base branch: staging\nProduction: branch \`$b\`\n" "Base branch: $b\nProduction: none\n"; do
+    declare_lines "$d" "$lines"
+    asks "$d" "$missing" 'git push origin feat'
+  done
+done
+declare_lines "$d" 'Base branch: staging\nProduction: branch `release/main`\n'
+passes "$d" 'git push origin feat'
+declare_lines "$d" 'Base branch: staging\nProduction: branch `main`\n'
+g "$d" checkout --detach
+asks "$d" 'HEAD is detached' 'git push'
+passes "$d" 'git push origin feat'
+g "$d" checkout feat
+
+# Configuration that changes what a push sends.
+for s in 'remote.origin.push=refs/heads/*:refs/heads/*' remote.origin.mirror=true push.default=matching \
+  push.default=upstream push.followTags=true push.recurseSubmodules=on-demand submodule.recurse=true; do
+  g "$d" config "${s%%=*}" "${s#*=}"
+  asks "$d" 'git configuration changes' 'git push origin feat'
+  g "$d" config --unset "${s%%=*}"
+done
+g "$d" config push.default current
+passes "$d" 'git push'
+g "$d" config --unset push.default
+g "$d" config branch.feat.pushRemote elsewhere
+asks "$d" 'elsewhere is not a configured remote' 'git push'
+g "$d" config --unset branch.feat.pushRemote
+g "$d" config remote.origin.pushurl "$dl/other.git"
+asks "$d" 'cannot confirm that it is merged' 'git push origin :merged'
+g "$d" config --unset remote.origin.pushurl
+passes "$d" 'git push origin :merged'
+
+# gh runs in the folder found, with these arguments.
+ghran() { # ghran <cwd> <command> <log line>
+  : > "$dl/log"; askin "$1" "$2" >/dev/null
+  grep -qxF "$3" "$dl/log" && ok "gh: $2" || bad "gh: $2" "$(cat "$dl/log")"
+}
+ghran "$dl" 'cd d/sub && gh pr merge 3' "$d/sub|pr view 3 --json baseRefName --jq .baseRefName"
+ghran "$d" 'gh pr merge --squash' "$d|pr view --json baseRefName --jq .baseRefName"
+ghran "$d" 'gh pr merge my/branch' "$d|pr view my/branch --json baseRefName --jq .baseRefName"
+ghran "$d/sub" 'git push origin :squashed' "$d/sub|pr list --state merged --head squashed --json headRefOid --jq .[].headRefOid"
+: > "$dl/log"; askin "$d" 'git status && ls' >/dev/null; askin "$d" 'git push origin feat' >/dev/null
+[ -s "$dl/log" ] && bad "gh: not run without need" "$(cat "$dl/log")" || ok "gh: not run without need"
+
+# The reason is valid JSON whatever a name holds.
+mkdir -p "$dl/q"; g "$d" remote add 'a"b\c' "$dl/remote.git"
+out=$(askin "$d" 'git push '"'"'x"y\z'"'"' feat')
+case $out in *'x\"y\\z is not a configured remote'*) ok "reason: escaped" ;; *) bad "reason: escaped" "$out" ;; esac
 
 unset CLAUDE_PLUGIN_DATA CLAUDE_PLUGIN_OPTION_LANGUAGE PLAYBOOK_DRIVEN_BY
 data=$tmp/plugin-data

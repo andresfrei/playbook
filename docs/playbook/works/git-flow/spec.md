@@ -99,9 +99,11 @@ Skills: `skill-creator` and `claude plugin validate` for the changes to `define`
 
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
-| hook-delivery | `ask.sh` and `lib.sh` read the two lines and ask for a push, a pull request, and a merge by what they reach; `docs/reference/ask.md` | Its offline tests and its live check | Pending |
-| hook-deploy | `ask.sh`, `lib.sh`, and one more entry of `hooks.json` stop a declared `command`; `docs/reference/ask.md` | Its offline tests and its live check | Pending |
+| hook-delivery | `ask.sh` and `lib.sh` read the two lines and ask for a push, a pull request, and a merge by what they reach; `docs/reference/ask.md` | Its offline tests and its live check | Done |
+| hook-deploy | `ask.sh`, `lib.sh`, and one more entry of `hooks.json` stop a declared `command`; that entry, with no `if`, also brings to the hook the forms no filter matches, such as `gh pr new` and `git send-pack`; `docs/reference/ask.md` | Its offline tests and its live check | Pending |
 | flow | R14 and R18 of `rules.md` say the same as the hook; `define` asks for the two lines when they are missing and starts the work's branch; `close` pushes, opens, merges, and deletes the branch; `release` follows the same rule; the plugin's README and the reference pages | Its offline test of the words and its live check | Pending |
 | audit | `audit` reports a missing `Base branch:` or `Production:` line, a repository with no remote, a base with commits not pushed, and the branches already merged, which it deletes on one yes, never one with work not merged; `docs/reference/audit.md` | Its offline test of the words and its live check | Pending |
+
+When `hook-deploy` is built, `reviewer` reads the diff of both hook units from `main`: the fixes to its first reading of `hook-delivery` were checked by tests, not read again.
 
 The units `hook-delivery` and then `hook-deploy` go first (git-flow-6): both change `ask.sh`, and with `flow` alone the hook would still ask at each step. `flow` and `audit` change different files and can be built at the same time after them. At the close, `product.md` changes where it says that `close` "opens nothing" (verifiable-work-1) and that push, pull requests, and merges are the person's decisions (basics-13, R14).
