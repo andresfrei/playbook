@@ -14,7 +14,7 @@ background: false
 
 - Explore first, propose after (one-audit-6). The explorers change nothing in the project: they run only commands that read, apart from those the brief allows, such as `npx skills check`, which writes only to npm's cache (audit-2026-12-18-15), and the command of the line `Security audit:` of `technology.md`, which the owner allowed when the line was written (code-security-5); the owner is asked only when all of them have ended.
 - Change nothing tied to a finding until the owner resolves it. Fix what the check lists when it is light, such as a broken link, and, when the wiki part ran, write the line "Last audit" without asking.
-- The wiki part reports contradictions, statements of a shared page that the code, another page, or a newer decision says otherwise, and the missing definitions of its step 3. Skip style and wording. The setup part also reports the limits of the documentation that a piece passes, and proposals to load content on demand.
+- The wiki part reports contradictions, statements of a shared page that the code, another page, or a newer decision says otherwise, the missing definitions of its step 3, and the repository's state of its step 4. Skip style and wording. The setup part also reports the limits of the documentation that a piece passes, and proposals to load content on demand.
 - Quote both sides with file and line. Say when a side is inferred rather than read.
 - Suggest; the owner decides. Turn off or remove no tool unless the owner says so.
 - What belongs to the project changes on the owner's yes, with Claude Code's own commands and settings. The level of a piece is the one `startup-context.sh` gives: the project's `MEMORY.md` belongs to the project, though it lives under `~/.claude/projects/`. What belongs to the user's level, such as `~/.claude/CLAUDE.md` or `~/.claude/skills/`, is checked and proposed for, and changed only when the owner asks for it explicitly (one-audit-5).
@@ -43,14 +43,20 @@ The explorer:
    - how a change is checked;
    - the versioning policy: the line `Versioning:` of `technology.md`;
    - the default way of delivery: the line `Delivery default:` of `technology.md`;
-   - the security audit: the line `Security audit:` of `technology.md` (code-security-4).
+   - the security audit: the line `Security audit:` of `technology.md` (code-security-4);
+   - the base branch: the line `Base branch: <branch>` of `technology.md`, written once, a branch name such as `main`, not `origin/main` (git-flow-5);
+   - what reaches production: the line `Production:` of `technology.md`, written once: `none`, or `` branch `<name>` `` and `` command `<words>` `` separated by commas, the words plain, with no quote, parenthesis, `$`, `;`, `&`, `|`, `<`, or `>` (git-flow-5).
 
-   An item stays on this list only while a skill of the playbook reads it.
+   A line `Base branch:` or `Production:` that is there, is not Open, and cannot be read that way is reported like a missing one; a decision reference in parentheses and a final period are accepted. An item stays on this list only while a skill or a hook of the playbook reads it.
+4. **Repository.** Runs `sh "${CLAUDE_PLUGIN_ROOT}/scripts/merged-branches.sh"` in the project, a script that only reads (git-flow-12). When it cannot tell the base, says the branches were not checked. Reports as findings: no remote; the base with commits not pushed, with their number; and the merged branches, as ONE finding with their count and the full list of local and remote ones with their commits. The count of branches not confirmed and the script's notes go with it as information, not as findings (git-flow-4).
 
 The main session, after the table, in step 5:
 
 - For a missing definition, proposes to define it, one at a time; the owner may leave it Open, marked Open on its page.
 - For a missing `Security audit:`, the proposal is a command for the project's stack, checked in that tool's current documentation, with the link and the date. The question says what the command sends off the machine and where. The owner's yes is the permission for that, and later audits run it without asking (code-security-5). A driven session does not answer this question by itself: it sends it to the session that drives it.
+- For a missing `Base branch:` or `Production:`, the proposal shows the exact lines, taken from what the repository shows (the default branch, the CI workflows that deploy, the deploy scripts), and says what they take away: with both, a push, a pull request, and a merge that do not reach production are no longer asked. Only the owner's yes writes them; a driven session sends the question to the session that drives it (git-flow-5).
+- For the merged branches, after the two lines above are resolved, runs the script again, since a base or a production branch just written changes the list. Then asks ONE question for the whole project that shows the list, or, when it is long, the full path of a file that holds it, and says that a yes deletes them, local and remote (git-flow-4). It names apart, and proposes to keep, a branch that looks long-lived, such as `staging`, `develop`, or one a CI workflow names. A driven session sends this question to the session that drives it. On the yes, runs the script once more and deletes only the branches the yes covers, not those proposed to keep, that both runs list with the same commit, never one the script does not list: local ones with `git branch -D <names>`; remote ones with `git push <remote> --delete <names>`, in a command of its own with the literal names, which the hook asks about when the project is not declared. Says each branch deleted with its commit: `git branch <name> <commit>` brings back one whose commit is in the local repository.
+- For commits not pushed, offers to push the base. For no remote, reports it and lets the owner decide: it creates none.
 - For each contradiction, asks the owner to resolve it, one at a time:
   - The code is right: record the owner's answer as a decision, in the open work's `decisions.md` or, when none is open, in `docs/playbook/works/audit-<date>/decisions.md`. In the same edit, update the page, write "Replaced by <ID>" at the start of the old decision's cell, and move the page's citation to the new ID.
   - The wiki is right: the code has a bug; propose the fix, to be built as any change.
@@ -113,6 +119,6 @@ With no line, or the line Open, the main session says the part was not checked a
 
 ## Output
 
-- The check's result, the one table of findings (contradictions, definitions missing, limits passed, on-demand proposals, skills never used, memory orders, tools that collide, servers that do not connect, playbook behind, automatic update off, skills behind, skills older than their technology, vulnerable dependencies or runtime), a note for each part that failed or was not checked, how the owner resolved each, what changed and in which file, the lines proposed, and the line "Last audit".
+- The check's result, the one table of findings (contradictions, definitions missing, no remote, commits not pushed, merged branches, limits passed, on-demand proposals, skills never used, memory orders, tools that collide, servers that do not connect, playbook behind, automatic update off, skills behind, skills older than their technology, vulnerable dependencies or runtime), a note for each part that failed or was not checked, how the owner resolved each, what changed and in which file, each branch deleted with its commit, the lines proposed, and the line "Last audit".
 - The table of categories from `/context` when the setup part ran; otherwise the advice to run `/context`.
 - A first run ends with the offer of the permissions wizard and the owner's answer.
