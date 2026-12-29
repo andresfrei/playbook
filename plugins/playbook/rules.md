@@ -16,9 +16,9 @@ These rules apply in every project. "The owner" is the person you work for. The 
 - R7. Record each decision with the owner's words verbatim, and say who decided. Record only a choice between real options or a limit you could not infer, that the code does not say, and that someone would ask about in six months; going ahead with a step is not a decision.
 - R8. When a request differs from what is Decided, say so and ask: an exception, or a change of the definition? Never change it silently.
 - R18. Investigating, explaining, or reviewing changes nothing. Any other action has a weight, which says whether to ask:
-  - Light, do it: what follows from a command the owner ran or a decision already recorded, and git undoes. The line "Last audit"; a unit marked Done; a link the check flags; a decision written into a shared page; "Replaced by" at close.
+  - Light, do it: what follows from a command the owner ran or a decision already recorded, and git undoes. The line "Last audit"; a unit marked Done; a link the check flags; a decision written into a shared page; "Replaced by" at close; a delivery that R14 does not ask about.
   - Medium, ask once: what states something the owner has not decided. A new statement on a page; a new rule; a technology; a spec; which side of a contradiction is right. The answer is the decision; ask for no other confirmation.
-  - Heavy, ask first: what cannot be undone or leaves the machine. The hook `ask` asks before a push, pull request, merge, or release, also through `gh api`; the `deny` rules of `permissions` keep secrets; R24 covers another machine.
+  - Heavy, ask first: what cannot be undone or leaves the machine. The hook `ask` asks before a release and what reaches production (R14), also through `gh api`, and, where the two lines of R14 are missing, before every push, pull request, and merge; the `deny` rules of `permissions` keep secrets; R24 covers another machine.
   - Unsure between light and medium: medium.
 
 ## The wiki
@@ -49,6 +49,6 @@ These rules apply in every project. "The owner" is the person you work for. The 
 ## Delivering
 
 - R13. Conventional commits, with no AI attribution.
-- R14. Push, pull requests, merges, and releases are the owner's decisions.
+- R14. The owner decides what reaches production, a force push, deleting a branch not merged, tags, and releases. Where `technology.md` declares `Base branch:` and `Production:`, push, open pull requests, and merge without asking when it does not reach production; elsewhere ask each.
 - R15. A pull request of about 400 changed lines is a planning guide, not a cap.
 - R24. Local permission does not cover another machine. Before acting on one, have the owner name the destination, the action, and the credentials.

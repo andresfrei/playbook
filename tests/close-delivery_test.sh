@@ -1,0 +1,52 @@
+#!/bin/sh
+# Tests that close/SKILL.md and rules.md name the two lines of technology.md by
+# the words ask.sh reads (read_lines), that close no longer stops before the
+# push, and that its unit step delivers before it decides whether to close
+# (git-flow-1, git-flow-2).
+# Run from the repository root. SKILL, RULES, and HOOK override the checked files.
+SKILL=${SKILL:-plugins/playbook/skills/close/SKILL.md}
+RULES=${RULES:-plugins/playbook/rules.md}
+HOOK=${HOOK:-plugins/playbook/hooks/ask.sh}
+
+# words: the line starts that read_lines of the hook matches, one per line.
+words() { sed -n '/^read_lines()/,/^}/p' "$HOOK" | sed -n 's|^ */^\([^/]*:\)/.*|\1|p'; }
+
+# problems <skill> <rules>: prints one line for each thing missing.
+problems() {
+  for f in "$1" "$2"; do
+    words | while IFS= read -r word; do
+      grep -qF "\`$word\`" "$f" || printf 'no %s in %s\n' "$word" "$f"
+    done
+  done
+  grep -qF 'do not push or open the pull request' "$1" && printf 'still stops before the push in %s\n' "$1"
+  awk '/^[0-9]+\. .*ask-to-clear-1/ {
+      deliver = index($0, "deliver as the section \"Delivery\"")
+      decide = index($0, "decide whether to close")
+      if (deliver && decide && deliver < decide) found = 1
+    }
+    END { exit !found }' "$1" || printf 'no delivery before the clean-session decision in %s\n' "$1"
+}
+
+failed=0
+if [ "$(words | wc -l | tr -d ' ')" -eq 2 ]; then echo 'ok hook-words'; else printf 'not ok hook-words: %s\n' "$(words)"; failed=1; fi
+out=$(problems "$SKILL" "$RULES")
+if [ -n "$out" ]; then printf 'not ok close-delivery: %s\n' "$out"; failed=1; else echo 'ok close-delivery'; fi
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+# removed <name> <expected problem> <skill> <rules>: a broken copy must fail.
+removed() {
+  out=$(problems "$3" "$4")
+  if printf '%s\n' "$out" | grep -qF "$2"; then echo "ok $1"; else printf 'not ok %s: %s\n' "$1" "$out"; failed=1; fi
+}
+sed 's/Base branch:/X/g' "$SKILL" > "$tmp/skill-base.md"
+removed skill-base-removed 'no Base branch: in' "$tmp/skill-base.md" "$RULES"
+sed 's/Production:/X/g' "$RULES" > "$tmp/rules-production.md"
+removed rules-production-removed 'no Production: in' "$SKILL" "$tmp/rules-production.md"
+{ cat "$SKILL"; echo 'do not push or open the pull request'; } > "$tmp/skill-stops.md"
+removed stops-before-push 'still stops before the push' "$tmp/skill-stops.md" "$RULES"
+sed 's/deliver as the section "Delivery"/X/g' "$SKILL" > "$tmp/skill-order.md"
+removed delivery-removed 'no delivery before' "$tmp/skill-order.md" "$RULES"
+
+exit $failed

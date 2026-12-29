@@ -13,6 +13,19 @@ It needs Claude Code 2.1.337 or later (`engines` in `plugin.json`). Since Claude
 
 Each piece is described in the [reference](../../docs/reference/README.md).
 
+## Delivery
+
+Two lines in your project's `docs/playbook/technology.md` say where a change can go without asking you:
+
+```text
+Base branch: staging
+Production: branch `main`
+```
+
+`Base branch:` is the branch works start from and are merged into. `Production:` is what puts a change in production by itself: `none`, a branch (``Production: branch `main` ``), a command (``Production: command `wrangler deploy` ``), or several separated by commas.
+
+With both lines, a push, a pull request, and a merge that do not reach production are no longer asked, and `/playbook:close` does them and deletes the merged branch. Always asked: what reaches production, a release, and what cannot be undone, such as a force push. Without the lines, every push, pull request, and merge is asked. The [`ask` page](../../docs/reference/ask.md) lists every case.
+
 ## Clean sessions
 
 When a task is done and the next one differs, Claude asks whether to close and go on in a clean session; on a yes it writes the next step, commits it, and tells you to type `/clear` and then a word to go on in your language, such as "continue" or "seguí". It follows Claude Code's best practices: "`/clear` between unrelated tasks. It costs nothing, and it means the next task doesn't keep paying for the previous one's history."
