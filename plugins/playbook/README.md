@@ -49,7 +49,7 @@ It applies only in Build mode `builder`; in `main` and in a driven session it ch
 
 ## Driven sessions
 
-A launcher that drives a session, with no person at its terminal, marks it with `PLAYBOOK_DRIVEN_BY=<session name>`, in its environment or in the `env` of a settings file passed with `--settings`. The session answers by itself, with the recommended option, what the project's decisions, rules, and the playbook support, and records a decision (R7) in `decisions.md` with "Who decided" naming the driven session. It sends to the driving session, in text with SendMessage, only Product, Scope, Clarify, or Remote questions, any question it cannot answer that way, push, pull request, merge, release, secrets, and writes outside the project's folder, and opens no dialog. Without the variable nothing changes.
+A launcher that drives a session, with no person at its terminal, marks it with `PLAYBOOK_DRIVEN_BY=<session name>`, in its environment or in the `env` of a settings file passed with `--settings`. The session answers by itself, with the recommended option, what the project's decisions, rules, and the playbook support, and records a decision (R7) in `decisions.md` with "Who decided" naming the driven session. It sends to the driving session, in text with SendMessage, only Product, Scope, Clarify, or Remote questions, any question it cannot answer that way, push, pull request, merge, release, a command that reaches production, secrets, and writes outside the project's folder, and opens no dialog. Without the variable nothing changes.
 
 ## Memory
 

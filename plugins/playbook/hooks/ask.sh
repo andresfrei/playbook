@@ -120,6 +120,27 @@ field_value() {
   esac
 }
 
+# close_deletes: reads the words that argsof prints for each gh pr close, and
+# succeeds when one call has -d or --delete-branch. -c and -R take the rest of
+# their group, or the next word.
+close_deletes() {
+  skip=0
+  while IFS= read -r w; do
+    if [ "$w" = "$sep" ]; then skip=0; continue; fi
+    if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+    case $w in
+      --delete-branch|--delete-branch=true) return 0 ;;
+      --comment|--repo) skip=1 ;;
+      --*) ;;
+      -?*)
+        group=${w#-}; flags=${group%%[cR]*}
+        case $flags in *d*) return 0 ;; esac
+        case ${group#"$flags"} in c|R) skip=1 ;; esac ;;
+    esac
+  done
+  return 1
+}
+
 # What reaches production, of a push or a merge.
 
 # walk <visitor>: calls the visitor for each simple command of $list (what
@@ -887,6 +908,16 @@ if [ "$found$api" = 11 ]; then
 fi
 [ "$found" -eq 0 ] && ask "$default_reason"
 [ "$found" -eq 1 ] || ask "$unread_reason"
+# A pull request closed with its branch deleted was not merged: the branch can
+# hold work that is nowhere else, whatever the project declares.
+case $bare in *gh*pr*close*-*d*)
+  args=$(argsof gh pr close)
+  found=$?
+  [ "$found" -le 1 ] || ask "$unread_reason"
+  if [ "$found" -eq 0 ] && printf '%s\n' "$args" | close_deletes; then
+    stop 'this command closes a pull request and deletes its branch, which can hold work not merged'
+  fi ;;
+esac
 
 found=1
 set --

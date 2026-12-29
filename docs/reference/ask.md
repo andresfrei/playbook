@@ -10,6 +10,7 @@ The hook `ask` makes Claude Code ask the owner before a delivery action that rea
 ## What it asks
 
 - A release command, a delivering `gh api` call, `git subtree push`, and `git send-pack`: always.
+- `gh pr close` with `-d` or `--delete-branch`: always, since a pull request closed without a merge leaves a branch that can hold work not merged. Without the option it passes.
 - A push, a pull request created, and a pull request merged: always, unless the project is declared (below). In a declared project:
 
 | Command | Passes | Asks |
@@ -84,6 +85,8 @@ A branch is confirmed as merged when its last commit on the remote is in the bas
 - A subcommand that `xargs` takes from its input is not seen: `echo push origin main | xargs git`.
 - What comes between a `<<WORD` written inside quotes or a comment and a later line that holds only `WORD` is not read.
 - A delivery or a deploy run through a wrapper the hook does not know (`flock`, `doas`, `find -exec`), or as the text of `env -S`, is not seen.
+- An option in a variable is not seen by the check of `gh pr close`: `gh pr close 5 $OPTS` passes.
+- Other arguments of a declared command do not count, so its dry run asks too: `wrangler deploy --dry-run`.
 - A delivery that is itself run through a script, an alias, `eval` with unquoted words, or `git submodule foreach` is not seen, and neither is what a sourced script changes.
 - Also not seen: a command piped into a shell (`echo "git push" | sh`), a program named by a variable (`$SUDO git push`), a function written in one line as `function f { ... }`, and a command run on another machine (`ssh host "git push"`).
 

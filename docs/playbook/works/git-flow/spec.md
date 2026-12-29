@@ -50,6 +50,7 @@ The lines take questions away, so only the owner's yes writes or changes them: a
 | `git push` of a branch that is not a production branch | Passes | Asks |
 | `git push` that deletes a branch the hook confirms as merged | Passes | Asks |
 | `git push` that deletes any other branch, the base, or a production branch | Asks | Asks |
+| `gh pr close` that deletes the branch | Asks | Asks |
 | `gh pr create` | Passes | Asks |
 | `gh pr merge` to a branch that is not a production branch | Passes | Asks |
 | `git push` or `gh pr merge` to a production branch | Asks | Asks |
