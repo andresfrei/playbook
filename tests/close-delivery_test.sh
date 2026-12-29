@@ -3,8 +3,10 @@
 # the words ask.sh reads (read_lines), that close no longer stops before the
 # push, and that its unit step delivers before it decides whether to close
 # (git-flow-1, git-flow-2).
-# Run from the repository root. SKILL, RULES, and HOOK override the checked files.
+# Run from the repository root. SKILL, DELIVERY, RULES, and HOOK override the
+# checked files.
 SKILL=${SKILL:-plugins/playbook/skills/close/SKILL.md}
+DELIVERY=${DELIVERY:-plugins/playbook/skills/close/delivery.md}
 RULES=${RULES:-plugins/playbook/rules.md}
 HOOK=${HOOK:-plugins/playbook/hooks/ask.sh}
 
@@ -48,5 +50,16 @@ removed rules-production-removed 'no Production: in' "$SKILL" "$tmp/rules-produc
 removed stops-before-push 'still stops before the push' "$tmp/skill-stops.md" "$RULES"
 sed 's/deliver as the section "Delivery"/X/g' "$SKILL" > "$tmp/skill-order.md"
 removed delivery-removed 'no delivery before' "$tmp/skill-order.md" "$RULES"
+
+# told <delivery>: the merge of step 4 and the items of step 7 carry the summary
+# in the call's description, which the permission prompt shows (git-flow-16).
+told() {
+  awk '/^4\. / { four = index($0, "`description` \"Goes to production:") }
+    /^7\. / { seven = index($0, "`description` \"Goes to production:") }
+    END { exit !(four && seven) }' "$1"
+}
+if told "$DELIVERY"; then echo 'ok production-summary'; else echo 'not ok production-summary'; failed=1; fi
+sed '/^4\. /s/"Goes to production:/X/' "$DELIVERY" > "$tmp/delivery.md"
+if told "$tmp/delivery.md"; then echo 'not ok production-summary-removed'; failed=1; else echo 'ok production-summary-removed'; fi
 
 exit $failed
