@@ -14,7 +14,11 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-18, after work verifiable-work. Contradictions: 5 found, 5 resolved.
 
-Open work: none.
+Open work: none being built.
+
+Waiting for playstyle: its gate checks the files written through Bash (remove this line when its result arrives, not on a receipt)
+
+When playstyle releases its work `local-design`, define two changes here: the Design step of the skill `define` leaves typeface, colours, and layout to `playstyle:init` when playstyle is installed, since both ask the same; and `product.md` stops calling the wiki flat, since playstyle adds the folder `docs/playbook/design/`.
 
 ## Pages
 
