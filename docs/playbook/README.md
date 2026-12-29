@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-18, after work verifiable-work. Contradictions: 5 found, 5 resolved.
 
-Open work: [git-flow](works/git-flow/spec.md), on the branch `feat/git-flow`; next, build its units `flow` and `audit` at the same time with `builder`.
+Open work: [git-flow](works/git-flow/spec.md), on the branch `feat/git-flow`; next, build and check its units `flow-start`, `flow-close`, `flow-release`, and `audit`.
 
 Waiting for playstyle: its gate checks the files written through Bash (remove this line when its result arrives, not on a receipt)
 
