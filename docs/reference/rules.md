@@ -13,7 +13,7 @@ The rules are a short file of about 50 lines that the playbook loads at the star
   - Choose the simplest solution, climbing R9's ladder (no code, standard library, platform feature, a dependency already in the project, local code, a new dependency or abstraction last) and never collapsing a seam the design asks for; a change in behaviour comes with its tests; a risky change is read by [reviewer](reviewer.md) before delivery (R20).
   - Build mode `main` or `builder` says who builds each unit; see [build-mode](build-mode.md). Ask whether to close and continue in a clean session at the end of a task or unit; see [sessions](sessions.md).
   - When the same mistake happens twice, propose one line for the project's rules.
-  - Conventional commits with no AI attribution; push, pull requests, merges, and releases are the owner's decisions (R13, R14).
+  - Conventional commits with no AI attribution (R13). What reaches production, a force push, the deletion of a branch not merged, tags, and releases are the owner's decisions; in a project that declares `Base branch:` and `Production:`, a push, pull request, or merge that does not reach production is not asked, and elsewhere each is (R14).
 
 ## When they load
 

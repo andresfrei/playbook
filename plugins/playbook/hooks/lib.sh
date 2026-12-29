@@ -56,7 +56,18 @@ has() { scan_command 0 "$@"; }
 # substitution, backticks, or $VAR). The status is has's.
 argsof() { scan_command 1 "$@"; }
 
-# scan_command <emit> <program> <word>...: the reader behind has and argsof.
+# commands: every simple command of $command, one item a line. "P<word>" is a
+# word before the program (an assignment, a keyword such as "then", a wrapper
+# and its options), "C<word>" the program, "A<word>" an argument, "S<operator>"
+# what separates the next command (";" also for a newline, "&&", "||", "|",
+# "&"), "D(" and "D)" a parenthesis, and "L" the start of the texts read apart
+# from the command's own: substitutions and what a shell runs. A line "X" alone
+# means a quote or a substitution stays open, and a line "R" that the command has
+# a process substitution, which cuts its words apart. \002 is as in argsof.
+commands() { scan_command 2; }
+
+# scan_command <emit> <program> <word>...: the reader behind has, argsof, and
+# commands.
 scan_command() {
   emit=$1; shift
   printf '%s\n' "$command" | awk -v emit="$emit" -v want="$*" -v q="'" '
@@ -64,25 +75,63 @@ scan_command() {
     # substitution, backticks, or $VAR. The target word of a redirection is dropped.
     function flush() {
       if (!inword) return
-      if (redir) { redir = 0; cur = ""; inword = 0; return }
-      n++; tok[n] = cur; kind[n] = "w"; cur = ""; inword = 0
+      # the word of a here-string is kept apart: a shell reads it
+      if (redir == 1) { redir = 0; cur = ""; inword = 0; return }
+      n++; tok[n] = cur; kind[n] = redir ? "h" : "w"; redir = 0; cur = ""; inword = 0
     }
-    function sep() { flush(); redir = 0; n++; tok[n] = ""; kind[n] = "s" }
+    function sep(c) { flush(); redir = 0; n++; tok[n] = c; kind[n] = "s" }
+
+    # item: prints one line of commands, with the operator that waits.
+    function item(type, word) {
+      if (acc != "") {
+        if (acc ~ /[&|]/) gsub(/[n;]/, "", acc); else acc = ";"
+        print "S" acc; acc = ""
+      }
+      gsub(/\n/, " ", word); print type word
+    }
+
+    # substitutions: adds to subs the command substitutions of the body of a
+    # heredoc with an unquoted delimiter, which run; its quotes are plain text.
+    function substitutions(body,    L, i, k, c, d, depth) {
+      L = length(body)
+      for (i = 1; i <= L; i++) {
+        c = substr(body, i, 1)
+        if (c == "\\") { i++; continue }
+        if (c == "`") {
+          for (k = i + 1; k <= L; k++) {
+            d = substr(body, k, 1)
+            if (d == "\\") k++; else if (d == "`") break
+          }
+          subs[++ns] = substr(body, i + 1, k - i - 1); i = k
+        } else if (c == "$" && substr(body, i + 1, 1) == "(") {
+          depth = 1
+          for (k = i + 2; k <= L && depth > 0; k++) {
+            d = substr(body, k, 1)
+            if (d == "\\") k++; else if (d == "(") depth++; else if (d == ")") depth--
+          }
+          subs[++ns] = substr(body, i + 2, k - i - 2 - (depth == 0)); i = k - 1
+        }
+      }
+    }
 
     # heredocs: the text without the body of each heredoc whose last line is
     # found. A body that a shell reads goes to subs, to be read as commands.
-    function heredocs(text,    nl, lines, i, j, out, m, delim, hd, body, shell) {
+    function heredocs(text,    nl, lines, i, j, out, m, delim, hd, body, shell, plain, line, option) {
+      option = "(^|[ \t])(--title|--subject|--message|--body|-t|-m|-b)(=|[ \t]+)"
       hd = "<<-?[ \t]*[\"" q "\\\\]?[A-Za-z_][A-Za-z0-9_]*"
       nl = split(text, lines, "\n"); out = ""
       for (i = 1; i <= nl; i++) {
         out = out lines[i] "\n"
         if (!match(lines[i], hd) || (RSTART > 1 && substr(lines[i], RSTART - 1, 1) == "<")) continue
         delim = substr(lines[i], RSTART, RLENGTH)
-        sub(/^<<-?[ \t]*/, "", delim); sub("^[\"" q "\\\\]", "", delim)
-        shell = lines[i] ~ /(^|[^A-Za-z0-9_.\/-])(ba|z|da)?sh([ \t]|$)/; body = ""
+        sub(/^<<-?[ \t]*/, "", delim); plain = !sub("^[\"" q "\\\\]", "", delim)
+        # a shell named in the quoted text of a title or a message is not one
+        line = lines[i]
+        gsub(option "\"([^\"\\\\]|\\\\.)*\"", " ", line); gsub(option q "[^" q "]*" q, " ", line)
+        shell = line ~ /(^|[^A-Za-z0-9_.-])(ba|z|da)?sh([ \t<]|$)/; body = ""
         for (j = i + 1; j <= nl; j++) {
           m = lines[j]; gsub(/^[ \t]+|[ \t]+$/, "", m)
-          if (m == delim) { if (shell) subs[++ns] = body; i = j; break }
+          if (m == delim) { if (shell) subs[++ns] = body; else if (plain) substitutions(body); i = j; break }
           body = body lines[j] "\n"
         }
       }
@@ -143,14 +192,15 @@ scan_command() {
           op = c; i++
           while ((d = substr(text, i, 1)) == ">" || d == "<" || d == "&" || d == "|") { op = op d; i++ }
           if (op ~ /^<<$/ && substr(text, i, 1) == "-") i++
-          redir = 1; continue
+          redir = (op == "<<<") ? 2 : 1; continue
         }
+        if ((c == ">" || c == "<") && substr(text, i + 1, 1) == "(") psub = 1
         if (c == " " || c == "\t" || c == ">" || c == "<") { flush(); i++; continue }
-        if (c == "\n" || c == ";" || c == "&" || c == "|" || c == "(" || c == ")") { sep(); i++; continue }
+        if (c == "\n" || c == ";" || c == "&" || c == "|" || c == "(" || c == ")") { sep(c); i++; continue }
         cur = cur c; inword = 1; i++
       }
       if (dq) ok = 0
-      sep()
+      sep(";")
       return ok
     }
 
@@ -168,9 +218,12 @@ scan_command() {
     }
 
     # takesarg: whether the option t of a wrapper takes the next word.
-    function takesarg(wrap, t) {
-      if (t ~ /^--(signal|kill-after|adjustment|user|group)$/) return 1
-      return t ~ /^-[A-Za-z]$/ && index(argflags[wrap], substr(t, 2, 1)) > 0
+    function takesarg(wrap, t,    j) {
+      if (t ~ /^--/) return index(longflags[wrap], " " substr(t, 3) " ") > 0
+      # in a group such as -rn, the first letter with an argument takes the rest
+      for (j = 2; j <= length(t); j++)
+        if (index(argflags[wrap], substr(t, j, 1))) return j == length(t)
+      return 0
     }
 
     # grab: when emitting, adds the words after the match at i, up to the end
@@ -178,7 +231,7 @@ scan_command() {
     function grab(i,    j, word) {
       # a command run by xargs gets arguments from its input: its endpoint is unreadable
       if (viaxargs) args = args "\002\n"
-      for (j = i + 1; j <= n && kind[j] == "w"; j++) { word = tok[j]; gsub(/\n/, " ", word); args = args word "\n" }
+      for (j = i + 1; j <= n && kind[j] != "s"; j++) if (kind[j] == "w") { word = tok[j]; gsub(/\n/, " ", word); args = args word "\n" }
       args = args "\001\n"; hit = 1
     }
 
@@ -189,25 +242,31 @@ scan_command() {
       state = "first"; k = 0; wrap = ""; skip = 0; viaxargs = 0
       for (i = from; i <= n; i++) {
         t = tok[i]
-        if (kind[i] == "s") { state = "first"; k = 0; wrap = ""; skip = 0; viaxargs = 0; continue }
-        if (skip) { skip = 0; continue }
-        if (state == "shell") { if (t !~ /^-/) subs[++ns] = t; continue }
+        if (dump && i == top + 1) { print "L"; acc = "" }
+        if (kind[i] == "s") {
+          if (dump) { if (t == "(" || t == ")") item("D", t); else acc = acc (t == "\n" ? "n" : t) }
+          state = "first"; k = 0; wrap = ""; skip = 0; viaxargs = 0; continue
+        }
+        if (kind[i] == "h") { if (state == "shell") subs[++ns] = t; continue }
+        if (skip) { skip = 0; if (dump) item("P", t); continue }
+        if (state == "shell") { if (dump) item("A", t); if (t !~ /^-/) subs[++ns] = t; continue }
         if (state == "first") {
           if (wrap != "" && wrap != "done") {
-            if (t ~ /^-/) { if (takesarg(wrap, t)) skip = 1; continue }
-            if (wrap == "timeout") { wrap = "done"; continue }
+            if (t ~ /^-/) { if (takesarg(wrap, t)) skip = 1; if (dump) item("P", t); continue }
+            if (wrap == "timeout") { wrap = "done"; if (dump) item("P", t); continue }
           }
-          if (t ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t ~ /^(do|then|else|elif|if|while|until|!|nohup|builtin|noglob|[{]|[}])$/) continue
+          if (t ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || t ~ /^(do|then|else|elif|if|while|until|!|nohup|builtin|noglob|[{]|[}])$/) { if (dump) item("P", t); continue }
           p = t; sub(/^.*\//, "", p)
-          if (p == "command" && tok[i + 1] ~ /^-[vV]$/) { state = "other"; continue }
-          if (p ~ /^(timeout|nice|stdbuf|time|command|env|sudo|xargs)$/) { wrap = p; if (p == "xargs") viaxargs = 1; continue }
-          if (p ~ /^(bash|sh|zsh|dash|eval)$/) { state = "shell"; continue }
+          if (p == "command" && tok[i + 1] ~ /^-[vV]$/) { state = "other"; if (dump) item("P", t); continue }
+          if (p ~ /^(timeout|nice|stdbuf|time|command|env|sudo|xargs|exec|setsid|coproc)$/) { wrap = p; if (p == "xargs") viaxargs = 1; if (dump) item("P", p); continue }
+          if (p ~ /^(bash|sh|zsh|dash|eval)$/) { state = "shell"; if (dump) item("C", p); continue }
+          if (dump) { state = "other"; item("C", p); continue }
           state = (p == w[1]) ? "match" : "other"; k = 1
           if (state == "match" && k == nw) { if (emit) { grab(i); state = "other" } else return 1 }
           continue
         }
-        if (state != "match") continue
-        if (t ~ /^-/) { if (t ~ /^(-C|-c|-R|--repo|--git-dir|--work-tree|--namespace)$/) skip = 1; continue }
+        if (state != "match") { if (dump) item("A", t); continue }
+        if (t ~ /^-/) { if (t ~ /^(-C|-c|-R|--repo|--git-dir|--work-tree|--namespace|--config-env)$/ || (w[k] == "subtree" && t ~ /^(-P|--prefix)$/)) skip = 1; continue }
         if (t == w[k + 1]) { k++; if (k == nw) { if (emit) { grab(i); state = "other" } else return 1 } } else state = "other"
       }
       return 0
@@ -216,18 +275,24 @@ scan_command() {
     BEGIN {
       nw = split(want, w, " ")
       argflags["timeout"] = "sk"; argflags["nice"] = "n"; argflags["stdbuf"] = "ioe"; argflags["time"] = "of"
-      argflags["env"] = "uCS"; argflags["sudo"] = "ugChpU"; argflags["xargs"] = "nILPsdEa"
+      argflags["env"] = "uCS"; argflags["sudo"] = "ugChpUDrtRT"; argflags["xargs"] = "nILPsdEa"; argflags["exec"] = "a"
+      longflags["timeout"] = " signal kill-after "; longflags["nice"] = " adjustment "
+      longflags["stdbuf"] = " input output error "; longflags["time"] = " output format "
+      longflags["env"] = " unset chdir split-string "
+      longflags["sudo"] = " user group host prompt chdir role type other-user close-from chroot command-timeout "
+      longflags["xargs"] = " max-args max-procs max-chars delimiter arg-file process-slot-var "
     }
     { text = text $0 "\n" }
     END {
       text = heredocs(text)
-      ok = scan(text); read = 0; from = 1
+      ok = scan(text); read = 0; from = 1; top = n; dump = (emit == 2)
       while (1) {
         while (read < ns) if (!scan(subs[++read])) ok = 0
         if (runs(from)) { found = 1; break }
         from = n + 1
         if (read == ns) break
       }
+      if (dump) { if (!ok) print "X"; if (psub) print "R"; exit 0 }
       if (emit) {
         if (!ok) { naive(text); runs(1) }
         printf "%s", args; exit !hit

@@ -5,10 +5,10 @@ One page per piece of the Playbook plugin: what it is, when it runs, what it rea
 ## Skills
 
 - [define](define.md): defines a change with the owner before code and records each decision.
-- [close](close.md): checks a built work or unit against its spec, proposes rule lines, and updates the wiki.
+- [close](close.md): checks a built work or unit against its spec, proposes rule lines, updates the wiki, and delivers it in a declared project.
 - [audit](audit.md): adopts a project on its first run, then reports contradictions, limits passed, and tool collisions.
 - [audit-learning](audit-learning.md): finds what repeats across works and proposes a delegation, rule, skill, or agent.
-- [release](release.md): sets the version, commits, and drafts release notes; the owner publishes.
+- [release](release.md): sets the version, commits, drafts release notes, and delivers them; the owner is asked before anything publishes.
 - [update](update.md): compares the installed playbook with its latest release and, on the owner's yes, updates it.
 - [suggest](suggest.md): sends a well-founded suggestion or bug about playbook to its repository as a GitHub issue, on the user's yes.
 - [request](request.md): asks another project's session for what only it can do, such as a deploy, without asking the owner to approve it.
@@ -26,7 +26,7 @@ One page per piece of the Playbook plugin: what it is, when it runs, what it rea
 - [session-start](session-start.md): loads the rules and the language at session start.
 - [wiki-readme](wiki-readme.md): loads the project's wiki README at session start.
 - [adopt](adopt.md): recommends the audit in a project that is not yet adopted.
-- [ask](ask.md): asks before a push, pull request, merge, or release.
+- [ask](ask.md): asks before a release and what reaches production, and before every push, pull request, and merge where a project does not declare it.
 - [commit-check](commit-check.md): stops a commit when the wiki check fails.
 - [capture](capture.md): stores each answered dialog on the machine, one line per dialog.
 
