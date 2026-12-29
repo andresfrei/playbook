@@ -39,7 +39,7 @@ The product is not listed in Anthropic's plugin directory, which accepts command
 
 The project skill `.claude/skills/evaluate-cli-releases/` reads and writes this section when the owner asks to evaluate Claude Code (claude-code-versions-5).
 
-Last version evaluated: 2.1.357
+Last version evaluated: 2.1.358
 
 | Date | Versions read | Proposals | Where each went |
 |------|---------------|-----------|-----------------|
@@ -63,6 +63,7 @@ Last version evaluated: 2.1.357
 | 2026-12-18 | 2.1.353 | 1: the skill `request` tells the owner that a `claude --bg` session "moves to a worktree of its own before it edits files", while 2.1.353 "Fixed background sessions being unable to edit files in a git repository with no commits; they now edit the folder directly until the first commit". 13 other entries touch background sessions' questions in `claude agents`, queued messages, the sandbox's network prompt, `structured_output` and `earlier_results` in `claude -p`, SessionStart in VS Code, `disableAllHooks`, `/plugin install` in VS Code, `/rename`, `/background`, subagents' folder, and `plugin validate`, with no change needed | worktree exception: done in release 5.12.0, in `request`'s SKILL.md and reference page |
 | 2026-12-21 | 2.1.354 | 1: run `/doctor prompt-audit` on the texts of `plugins/playbook`, since `opus` and `sonnet` now give Opus 5.6 and Sonnet 5.6 (model-config: "v2.1.354: `opus` resolves to Opus 5.6 and `sonnet` to Sonnet 5.6") and the audit looks for "instructions written for older models" (memory). 12 other rows touch models, effort, subagents, memory, hooks, permissions, and npm plugins, with no change needed: `builder` follows the `sonnet` alias, `reviewer` and `auditor` the session's model | prompt-audit: 10 fixes and 9 flags, seven done in work prompt-audit (prompt-audit-1), the rest left |
 | 2026-12-23 | 2.1.355 to 2.1.357 (all three hold only "Bug fixes and reliability improvements") | None | |
+| 2026-12-29 | 2.1.358 | None: its one entry changes how auto mode checks an `rm` in Git Bash on Windows, and does not name `ask` rules, such as those `permissions` offers for `rm -rf` | |
 
 ### Pending
 
