@@ -38,6 +38,9 @@ The lines take questions away, so only the owner's yes writes or changes them: a
 
 - Claude never merges with a check failing or pending, a finding of `reviewer` not resolved, or a build that departs from its spec: it stops and tells the owner.
 - With no remote, there is no push and no pull request: the merge to the base is local.
+- Production follows the merge that delivers, one item of the line `Production:` at a time: a production branch other than the base is reached by a pull request from the base to it, and a `command` runs from the updated base (git-flow-14).
+- Nothing is committed on the base: what is written with the session on it gets a branch and a pull request of its own.
+- The flow after the build is one file, `skills/close/delivery.md`, which `close` and `release` read.
 - A rule of the project wins over this flow (basics-15), and its delivery skill is read first; the hook asks by the two lines anyway.
 
 ### What the hook asks
@@ -56,7 +59,7 @@ The lines take questions away, so only the owner's yes writes or changes them: a
 
 - Exceptions to git-flow-1, asked wherever they arrive: a force push and the deletion of a branch not merged, which cannot be undone; tags and releases, which publish; and `gh api`, whose target the hook does not read and which is rare next to `gh pr`.
 - **Which project.** The folder is the session's, or the literal one of a `cd` or `-C` before the command, in any part of a compound command. From it the hook goes up to the root with `git rev-parse --show-toplevel`, as `commit-check.sh` does, so `cd apps/web && wrangler deploy` finds the lines.
-- **Which target.** Of a push, its refspec, or else what git would push to; of `gh pr merge`, `gh pr view --json baseRefName`. A branch is merged when its last commit is in the base, or is the last commit of a merged pull request.
+- **Which target.** Of a push, its refspec, or else what git would push to; of `gh pr merge`, `gh pr view --json baseRefName`. A branch is merged when its last commit is in the base, or is the last commit of a pull request merged into the base (git-flow-13).
 - **When it cannot tell.** For a command that delivers, the hook asks when it cannot read the project, the branch, or the target (basics-23): a variable, a substitution, `--repo`, a `gh` call that fails. For a deploy command, which can be any, it asks only when the text holds the first word of a command declared in the session's project or in a folder it could read; any other command passes in silence, whatever variables it holds.
 - **Known limit.** A deploy run through a script, an alias, or a runner the line does not name, such as `npx wrangler deploy` when the line says `wrangler deploy`, is not seen: the line holds the command as the project runs it. `docs/reference/ask.md` lists the rarer forms (git-flow-8, git-flow-9).
 - The reason shown says what the command reaches, such as "this merge reaches production (branch main)".
@@ -79,7 +82,7 @@ Checked on 2026-12-29 in https://code.claude.com/docs/en/hooks.md, https://code.
 | See a deploy command, which can be any | One `Bash` entry in `hooks.json` with no `if`, in place of the 13 filtered ones of `ask.sh` (git-flow-7) | hooks.md: "The `if` field is optional; without it, every handler in the matched group runs." On the owner's machine `ask.sh` takes about 13 ms for a command that cannot deliver, 16 ms when a command is declared; it took 35 ms before |
 | A hook that fails does not let a deploy through | `"onFailure": "block"`, as the other entries | hooks.md: "A policy hook with a wrong path or a crashing script then lets everything through." |
 | The base of a pull request | `gh pr view --json baseRefName` | gh_pr_view lists the field |
-| A branch merged with squash, which `git branch --merged` does not list | `gh pr list --state merged --head <branch> --json headRefOid`, one call per branch, compared with the branch's last commit | gh_pr_list: `--limit` is 30 by default, so a list without `--head` would miss branches |
+| A branch merged with squash, which `git branch --merged` does not list | `gh pr list --state merged --base <base> --head <branch> --json headRefOid` (git-flow-13), one call per branch, compared with the branch's last commit | gh_pr_list: `--limit` is 30 by default, so a list without `--head` would miss branches |
 
 Skills: `skill-creator` and `claude plugin validate` for the changes to `define`, `close`, `release`, and `audit`, as `skills.md` says; none for the hook, which is plain shell (audit-2026-11-25-1).
 
@@ -103,9 +106,9 @@ Skills: `skill-creator` and `claude plugin validate` for the changes to `define`
 |------|------------------|-------|--------|
 | hook-delivery | `ask.sh` and `lib.sh` read the two lines and ask for a push, a pull request, and a merge by what they reach; `docs/reference/ask.md` | Its offline tests and its live check | Done |
 | hook-deploy | `ask.sh` and one entry of `hooks.json` with no `if` stop a declared `command`; that entry also brings to the hook the forms no filter matched, such as `gh pr new` and `git send-pack`; `docs/reference/ask.md` | Its offline tests and its live check | Done |
-| flow-start | `define` asks for the two lines when they are missing and starts the work's branch from the updated base; `docs/reference/define.md` | Its offline test of the words and its live check | Pending |
-| flow-close | R14 and R18 of `rules.md` say the same as the hook; `close` pushes, opens, merges, and deletes the branch; both READMEs, `docs/reference/close.md` and `rules.md` | Its offline test of the words and its live check | Pending |
-| flow-release | `release` delivers its commit by the same rule, and the hook asks for what publishes; `docs/reference/release.md` | Its offline test of the words and its live check | Pending |
-| audit | `audit` reports a missing `Base branch:` or `Production:` line, a repository with no remote, a base with commits not pushed, and the branches already merged, listed by a script that only reads (git-flow-12), which it deletes on one yes, never one with work not merged; `docs/reference/audit.md` | Its offline tests and its live check | Pending |
+| flow-start | `define` asks for the two lines when they are missing and starts the work's branch from the updated base; `docs/reference/define.md` | Its offline test of the words and its live check | Done |
+| flow-close | R14 and R18 of `rules.md` say the same as the hook; `close` pushes, opens, merges, and deletes the branch; both READMEs, `docs/reference/close.md` and `rules.md` | Its offline test of the words and its live check, also with a production branch other than the base | Done |
+| flow-release | `release` delivers its commit by the same rule, and the hook asks for what publishes; `docs/reference/release.md` | Its offline test of the words and its live check | Done |
+| audit | `audit` reports a missing `Base branch:` or `Production:` line, a repository with no remote, a base with commits not pushed, and the branches already merged, listed by a script that only reads (git-flow-12), which it deletes on one yes, never one with work not merged; `docs/reference/audit.md` | Its offline tests and its live check | Done |
 
 The units `hook-delivery` and then `hook-deploy` go first (git-flow-6): both change `ask.sh`, and with the flow alone the hook would still ask at each step. `reviewer` read the diff of both from `main`, and then its fixes. The three `flow` units (git-flow-10) and `audit` change different files and are built at the same time after them (git-flow-11), each with an offline test file of its own. At the close, `product.md` changes where it says that `close` "opens nothing" (verifiable-work-1) and that push, pull requests, and merges are the person's decisions (basics-13, R14).
