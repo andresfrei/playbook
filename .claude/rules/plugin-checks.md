@@ -29,3 +29,11 @@ paths:
 - A live check removes its sessions' transcripts from `~/.claude/projects/` after its last session, by literal paths, since `audit-learning` would import them (options-in-skills).
 - Adding a part to `audit` changes every place that names its parts: `audit/SKILL.md`, `audit/first-run.md` (in prose, which a search for "wiki, setup, or tools" misses), `agents/auditor.md`, `docs/reference/audit.md`, `docs/reference/auditor.md`, `docs/playbook/product.md`, and `README.md` (code-security).
 - The status lines of a live check's fixture agree with each other ("Last audit", "Open work", each spec's Status and its units'), and a twin fixture that lacks a line of the wiki holds no decision saying that line is in force: `reviewer` reports the first, and a session can act on the second (code-security).
+- What the owner must read at a permission prompt goes in the `description` of the Bash call, which the prompt shows, not in a message the skill asks for before the call: 2 of 9 sessions wrote it (git-flow-16).
+- A live check reads each result the spec promises from the session's events, not only the state it leaves: the state was right in 12 of 12 sessions that skipped the summary (git-flow).
+- A skill that delivers says a driven session sends each push, pull request, and merge to the session that drives it, also one the hook `ask` would let pass, as the driven block of `session-start.sh` does (git-flow).
+- A skill step that loses local work, such as `git branch -D`, holds its own guard, since the hook `ask` sees only what leaves the machine (git-flow).
+- A delivery step and its live check answer each state: the base is production, it is not, a branch and a command are both declared, a worktree, no remote, and a session already on the base (git-flow).
+- The fixture of a session that must merge says how the project merges, and one with no remote keeps no policy of pull requests (git-flow).
+- A fixture that checks an instruction to hold something back does not state the same condition in its own wiki, or the count passes without the instruction (git-flow).
+- A test or a script never matches the text of a message of git, which follows the machine's language, Spanish on the owner's (git-flow).
