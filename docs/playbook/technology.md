@@ -11,7 +11,13 @@
 
 Delivery default: one branch and one pull request per work (delivery-versioning-2).
 
-Versioning: the plugin's version in `plugins/playbook/.claude-plugin/plugin.json` only; after the merge of each work, `close` recommends whether it needs a tag and the owner decides (delivery-versioning-3, TD22, github-release-2). PATCH when a work only changes rules, skills, the README text of the plugin, or the behaviour of an existing hook, script, or agent; MINOR for a new skill, agent, hook, or script; removing or renaming a skill is MINOR, not MAJOR (audit-2026-11-24-7, audit-2026-11-24-16, spec-review-7).
+Base branch: main (audit-2026-12-29-1)
+
+Production: branch `main` (audit-2026-12-29-1)
+
+Security audit: Open (audit-2026-12-29-2)
+
+Versioning: the plugin's version in `plugins/playbook/.claude-plugin/plugin.json` only; at the close of each work and before its merge, `close` recommends whether it needs a version and the owner decides; the version's commit goes on the work's branch, and the tag on the merge commit (audit-2026-12-29-3, audit-2026-12-29-4, delivery-versioning-3, TD22, github-release-2). PATCH when a work only changes rules, skills, the README text of the plugin, or the behaviour of an existing hook, script, or agent; MINOR for a new skill, agent, hook, or script; removing or renaming a skill is MINOR, not MAJOR (audit-2026-11-24-7, audit-2026-11-24-16, spec-review-7).
 
 Install: `claude plugin marketplace add andresfrei/playbook`, then `claude plugin install playbook@playbook`; or in one command, `claude plugin install playbook --marketplace andresfrei/playbook` (install-update-7). A marketplace added from a local clone loads the plugin in place: a change applies to the next session, or after `/reload-plugins`.
 
