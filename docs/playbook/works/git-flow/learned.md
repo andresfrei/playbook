@@ -9,6 +9,8 @@
 - A fixture whose session must merge says how the project merges, one that marks a work closed carries its decisions in the shared pages, and one with no remote keeps no policy of pull requests.
 - `gh pr merge` can return with the pull request still open (`--auto`, a queue, a refused prompt), so each step after it needs the state MERGED, not only the deletion.
 - With one pull request per unit, the work's `spec.md` and "Open work" line live only on the first unit's branch until it merges, so a next branch made from the base before that loses the work.
+- A text a skill asks for just before a tool call is skipped (2 of 9 sessions wrote it); what the owner must read at a permission prompt goes in the `description` of the Bash call, which the prompt shows.
+- A live check reads each result the spec promises from the session's events, not only the state it leaves: the state was right in 12 of 12 sessions that skipped the summary.
 - Squash suits a branch merged into the base, not a base merged into a production branch: each later pull request repeats the old commits.
 - A repository set up with `git remote add` has no `refs/remotes/origin/HEAD`, as this one: `git ls-remote --symref origin HEAD` gives the remote's default branch without writing anything.
 - The owner's git prints its messages in Spanish, so a test or a script never matches the text of a message of git.

@@ -34,7 +34,7 @@ The lines take questions away, so only the owner's yes writes or changes them: a
 | A unit ends | Runs its check, has `reviewer` read it when risky (R20), commits, and pushes the branch | No |
 | What the line `Delivery:` says closes, a unit or the work | Opens the pull request with the description `close` drafts, waits for the repository's checks when it has any, and merges it to the base the way the project merges | Only when the base is a production branch |
 | After the merge | Deletes the branch, local and remote, and updates the base | No |
-| Production | Writes in the conversation a summary of what goes up, the works or units since the last time, and runs the command | Yes, once: the hook's prompt is the question, with no dialog before it |
+| Production | Runs the command with a summary of what goes up, the works or units since the last time, in its `description`, which the permission prompt shows (git-flow-16) | Yes, once: the hook's prompt is the question, with no dialog before it |
 
 - Claude never merges with a check failing or pending, a finding of `reviewer` not resolved, or a build that departs from its spec: it stops and tells the owner.
 - With no remote, there is no push and no pull request: the merge to the base is local.
