@@ -58,7 +58,7 @@ The lines take questions away, so only the owner's yes writes or changes them: a
 - **Which project.** The folder is the session's, or the literal one of a `cd` or `-C` before the command, in any part of a compound command. From it the hook goes up to the root with `git rev-parse --show-toplevel`, as `commit-check.sh` does, so `cd apps/web && wrangler deploy` finds the lines.
 - **Which target.** Of a push, its refspec, or else what git would push to; of `gh pr merge`, `gh pr view --json baseRefName`. A branch is merged when its last commit is in the base, or is the last commit of a merged pull request.
 - **When it cannot tell.** For a command that delivers, the hook asks when it cannot read the project, the branch, or the target (basics-23): a variable, a substitution, `--repo`, a `gh` call that fails. For a deploy command, which can be any, it asks only when the text holds the first word of a command declared in the session's project or in a folder it could read; any other command passes in silence, whatever variables it holds.
-- **Known limit.** A deploy run through a script, an alias, or a runner the line does not name, such as `npx wrangler deploy` when the line says `wrangler deploy`, is not seen: the line holds the command as the project runs it.
+- **Known limit.** A deploy run through a script, an alias, or a runner the line does not name, such as `npx wrangler deploy` when the line says `wrangler deploy`, is not seen: the line holds the command as the project runs it. `docs/reference/ask.md` lists the rarer forms (git-flow-8, git-flow-9).
 - The reason shown says what the command reaches, such as "this merge reaches production (branch main)".
 
 ## Out of scope
@@ -76,7 +76,7 @@ Checked on 2026-12-29 in https://code.claude.com/docs/en/hooks.md, https://code.
 | Need | Technology | Why |
 |------|------------|-----|
 | Stop a command for the owner | The `PreToolUse` hook `ask.sh`, as today | permissions.md: "The hook output can deny the tool call, force a prompt, or skip the prompt to let the call proceed." |
-| See a deploy command, which can be any | One more `Bash` entry in `hooks.json` with no `if` | hooks.md: "The `if` field is optional; without it, every handler in the matched group runs." `ask.sh` took about 55 ms a command on the owner's machine; the entry should cost no more when no command is declared |
+| See a deploy command, which can be any | One `Bash` entry in `hooks.json` with no `if`, in place of the 13 filtered ones of `ask.sh` (git-flow-7) | hooks.md: "The `if` field is optional; without it, every handler in the matched group runs." On the owner's machine `ask.sh` takes about 13 ms for a command that cannot deliver, 16 ms when a command is declared; it took 35 ms before |
 | A hook that fails does not let a deploy through | `"onFailure": "block"`, as the other entries | hooks.md: "A policy hook with a wrong path or a crashing script then lets everything through." |
 | The base of a pull request | `gh pr view --json baseRefName` | gh_pr_view lists the field |
 | A branch merged with squash, which `git branch --merged` does not list | `gh pr list --state merged --head <branch> --json headRefOid`, one call per branch, compared with the branch's last commit | gh_pr_list: `--limit` is 30 by default, so a list without `--head` would miss branches |
@@ -100,10 +100,8 @@ Skills: `skill-creator` and `claude plugin validate` for the changes to `define`
 | Unit | What it delivers | Check | Status |
 |------|------------------|-------|--------|
 | hook-delivery | `ask.sh` and `lib.sh` read the two lines and ask for a push, a pull request, and a merge by what they reach; `docs/reference/ask.md` | Its offline tests and its live check | Done |
-| hook-deploy | `ask.sh`, `lib.sh`, and one more entry of `hooks.json` stop a declared `command`; that entry, with no `if`, also brings to the hook the forms no filter matches, such as `gh pr new` and `git send-pack`; `docs/reference/ask.md` | Its offline tests and its live check | Pending |
+| hook-deploy | `ask.sh` and one entry of `hooks.json` with no `if` stop a declared `command`; that entry also brings to the hook the forms no filter matched, such as `gh pr new` and `git send-pack`; `docs/reference/ask.md` | Its offline tests and its live check | Done |
 | flow | R14 and R18 of `rules.md` say the same as the hook; `define` asks for the two lines when they are missing and starts the work's branch; `close` pushes, opens, merges, and deletes the branch; `release` follows the same rule; the plugin's README and the reference pages | Its offline test of the words and its live check | Pending |
 | audit | `audit` reports a missing `Base branch:` or `Production:` line, a repository with no remote, a base with commits not pushed, and the branches already merged, which it deletes on one yes, never one with work not merged; `docs/reference/audit.md` | Its offline test of the words and its live check | Pending |
 
-When `hook-deploy` is built, `reviewer` reads the diff of both hook units from `main`: the fixes to its first reading of `hook-delivery` were checked by tests, not read again.
-
-The units `hook-delivery` and then `hook-deploy` go first (git-flow-6): both change `ask.sh`, and with `flow` alone the hook would still ask at each step. `flow` and `audit` change different files and can be built at the same time after them. At the close, `product.md` changes where it says that `close` "opens nothing" (verifiable-work-1) and that push, pull requests, and merges are the person's decisions (basics-13, R14).
+The units `hook-delivery` and then `hook-deploy` go first (git-flow-6): both change `ask.sh`, and with `flow` alone the hook would still ask at each step. `reviewer` read the diff of both from `main`, and then its fixes. `flow` and `audit` change different files and are built at the same time after them, each with an offline test file of its own. At the close, `product.md` changes where it says that `close` "opens nothing" (verifiable-work-1) and that push, pull requests, and merges are the person's decisions (basics-13, R14).

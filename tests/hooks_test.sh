@@ -78,8 +78,8 @@ out=$(commit "$repo" 'for f in $(ls); do cat $f; done')
 out=$(commit "$tmp" "git commit -m x")
 [ -z "$out" ] && ok "not a repository: silent" || bad "not a repository" "$out"
 
-# ask.sh asks only for a command that delivers. The "if" filters also let
-# through any command with $(), backticks, or $VAR.
+# ask.sh runs for every Bash command and, with nothing declared, asks only for
+# one that delivers.
 ask() { printf '{"tool_input":{"command":"%s"}}' "$1" | sh "$hooks/ask.sh"; }
 for c in 'git push origin main' 'cd x && git push' 'git -C ../a push -u origin b' 'gh pr create --fill' \
   'gh -R o/r pr merge 3' 'gh release create v1' 'echo hi\ngit push' 'gh release upload v1 a.tgz' \
@@ -212,8 +212,11 @@ printf '#!/bin/sh\nexit 2\n' > "$tmp/noawk/awk"
 chmod +x "$tmp/noawk/awk"
 out=$(printf '{"tool_input":{"command":"ls"}}' | PATH="$tmp/noawk:$PATH" sh "$hooks/ask.sh" 2>/dev/null)
 case $out in *'"permissionDecision":"ask"'*'could not read'*) ok "ask: awk fails" ;; *) bad "ask: awk fails" "$out" ;; esac
-[ "$(grep -c 'ask.sh' "$hooks/hooks.json")" = "$(grep -c '"onFailure": "block"' "$hooks/hooks.json")" ] &&
-  ok "hooks.json: each ask.sh entry blocks on failure" || bad "hooks.json" "an ask.sh entry without onFailure"
+# A declared command can be any, so one entry with no filter runs ask.sh.
+entry=$(awk '/[{][ \t]*$/ { e = "" } { e = e $0 "\n" } /^[ \t]*[}],?[ \t]*$/ { if (e ~ /ask\.sh/) printf "%s", e; e = "" }' "$hooks/hooks.json")
+[ "$(grep -c 'ask.sh' "$hooks/hooks.json")" = 1 ] && ok "hooks.json: one entry runs ask.sh" || bad "hooks.json" "not one ask.sh entry"
+case $entry in *'"if"'*) bad "hooks.json: no if" "$entry" ;; *ask.sh*) ok "hooks.json: no if" ;; *) bad "hooks.json: no if" "no entry" ;; esac
+case $entry in *'"onFailure": "block"'*) ok "hooks.json: blocks on failure" ;; *) bad "hooks.json: blocks on failure" "$entry" ;; esac
 
 # ask.sh in a project that declares its base and production branches (git-flow).
 # d is a clone of a bare remote: base staging, production main. o is another
@@ -659,6 +662,172 @@ ghran "$d/sub" 'git push origin :squashed' "$d/sub|pr list --state merged --head
 mkdir -p "$dl/q"; g "$d" remote add 'a"b\c' "$dl/remote.git"
 out=$(askin "$d" 'git push '"'"'x"y\z'"'"' feat')
 case $out in *'x\"y\\z is not a configured remote'*) ok "reason: escaped" ;; *) bad "reason: escaped" "$out" ;; esac
+
+# The declared production commands (git-flow-3). p declares one as d does here;
+# u declares nothing, and o a branch only.
+cp -R "$d" "$dl/p"
+declare_lines "$dl/p" 'Base branch: staging\nProduction: command `wrangler deploy`\n'
+declare_lines "$d" 'Base branch: staging\nProduction: branch `main`, command `wrangler deploy`\n'
+certain='reaches production (command wrangler deploy)'
+may='cannot tell that this command does not run wrangler deploy'
+for c in 'wrangler deploy' 'wrangler deploy --env x' 'wrangler --config c deploy' 'timeout 60 wrangler deploy' \
+  'bash -c "wrangler deploy"' 'FOO=1 wrangler deploy' 'sudo wrangler deploy' '/usr/bin/wrangler deploy' \
+  'wrangler "dep"loy' 'wrangler dep\
+loy' 'x=$(wrangler deploy)' 'if true; then wrangler deploy; fi' 'cd sub && wrangler deploy' 'cd sub/deep; cd .. && wrangler deploy' \
+  'wrangler -C sub deploy' 'cd ../p && wrangler deploy' 'git push origin feat && wrangler deploy' \
+  'git status; wrangler deploy 2>&1 | tail -3'; do
+  asks "$d" "$certain" "$c"
+done
+for c in 'wrangler dev' 'echo wrangler deploy' 'git commit -m "wrangler deploy"' 'grep -r "wrangler deploy" .' \
+  'npx wrangler deploy' 'for f in $(ls); do cat $f; done' 'ls -la' 'git status' 'grep -C 3 x f' '$W deploy' \
+  'wrangler dev --port=$P' 'wrangler --port=3$P' 'cd ../u && wrangler deploy' 'cd ../o && wrangler deploy' 'wrangler -C ../u deploy' \
+  "cd $dl && wrangler deploy" 'cd sub && ls' 'cd ../u && for f in $(ls); do cat $f; done'; do
+  passes "$d" "$c"
+done
+for c in 'wrangler $ACTION' 'wrangler --port=$P' 'W=wrangler; $W deploy' 'echo deploy | xargs wrangler' \
+  'cd "$X" && wrangler deploy' 'cd nowhere && wrangler deploy' 'cd -P sub && wrangler deploy' 'pushd sub; wrangler deploy' \
+  '(cd ../u && wrangler deploy)' 'true || cd ../u; wrangler deploy' 'if true; then cd ../u; fi; wrangler deploy' \
+  '{ cd ../u; }; wrangler deploy' 'bash -c "cd ../u && wrangler deploy"' 'cd ../u && bash -c "wrangler deploy"' \
+  'sudo -u x wrangler deploy' 'env -C ../u wrangler deploy' 'wrangler -C "$X" deploy' 'wrangler deploy "' \
+  'wrangler deploy > >(tee log)' 'CDPATH=/x; cd ../u && wrangler deploy'; do
+  asks "$d" "$may" "$c"
+done
+asks "$d/sub/deep" "$certain" 'wrangler deploy'
+asks "$dl" "$certain" 'cd d && wrangler deploy'
+asks "$dl/u" "$certain" 'cd ../p && wrangler deploy'
+asks "$dl/u" "$certain" 'wrangler -C ../p deploy'
+asks "$dl/u" "$may" '(cd ../p && wrangler deploy)'
+asks "$dl/u" "$may" 'cd ../p && wrangler deploy "'
+asks "$dl/u" "$may" 'pushd ../p; wrangler deploy'
+for c in 'wrangler deploy' 'wrangler deploy "' 'cd "$X" && wrangler deploy' 'cd sub && wrangler deploy'; do
+  passes "$dl/u" "$c"
+done
+out=$(askin "$d" 'wrangler deploy')
+[ "$out" = '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"R14: this command reaches production (command wrangler deploy). Confirm this one."}}' ] &&
+  ok "reason: a declared command" || bad "reason: a declared command" "$out"
+
+# Without the line Base branch:, the command counts and a push is not declared.
+declare_lines "$d" 'Production: command `wrangler deploy`\n'
+asks "$d" "$certain" 'wrangler deploy'
+passes "$d" 'wrangler dev'
+asks "$d" "$missing" 'git push origin feat'
+
+# A line Production: that cannot be read declares no command.
+for lines in 'Base branch: staging\n' 'Production: Open\n' 'Production: command `wrangler deploy`\nProduction: none\n' \
+  'Production: command `wrangler deploy`, branch main\n' 'Production: command `wrangler deploy` and more\n' \
+  'Production: command `wrangler deploy`, command `a $B`\n' 'Production: command `wrangler deploy`, command `a; b`\n' \
+  'Production: command `wrangler deploy`, command `a && b`\n' 'Production: command `wrangler deploy`, command `a > b`\n' \
+  'Production: command `wrangler deploy`, command `a (b)`\n' 'Production: command `wrangler deploy`, command `a "b"`\n' \
+  "Production: command \`wrangler deploy\`, command \`a 'b'\`\\n" 'Production: command `wrangler deploy`, command `a | b`\n' \
+  'Production: command `wrangler deploy`, command `a\\\\b`\n' 'Production: command `wrangler deploy`, command ` `\n'; do
+  declare_lines "$d" "$lines"
+  out=$(askin "$d" 'wrangler deploy')
+  [ -z "$out" ] && ok "no command: $lines" || bad "no command: $lines" "$out"
+done
+
+# Several commands and a branch.
+declare_lines "$d" 'Base branch: staging\nProduction: command `make deploy`, branch `main`, command `git push heroku main`, command `scripts/deploy.sh`, command `vercel --prod`, command `sudo systemctl restart app`, command `fly deploy --env=prod`\n'
+for c in 'make deploy|make deploy' 'make -j 4 deploy|make deploy' 'git push heroku main|git push heroku main' \
+  'git -C sub push heroku main|git push heroku main' './scripts/deploy.sh|scripts/deploy.sh' 'scripts/deploy.sh --now|scripts/deploy.sh' \
+  'bash scripts/deploy.sh|scripts/deploy.sh' 'vercel --prod|vercel --prod' 'vercel deploy --prod|vercel --prod' \
+  'systemctl restart app|sudo systemctl restart app' 'fly deploy --env prod|fly deploy --env=prod' \
+  'fly --env=prod deploy|fly deploy --env=prod'; do
+  asks "$d" "reaches production (command ${c#*|})" "${c%|*}"
+done
+asks "$d" 'reaches production (branch main)' 'git push origin main'
+asks "$d" 'cannot tell that this command does not run fly deploy' 'fly deploy --env=$E'
+for c in 'make build' 'make VERSION=$(git describe) build' 'git push origin feat' 'vercel' 'systemctl status app' 'fly deploy --env dev'; do
+  passes "$d" "$c"
+done
+declare_lines "$d" 'Base branch: staging\nProduction: branch `main`\n'
+rm -rf "$dl/p"
+
+# A pull request opened, or a branch pushed, where the order is not the written one.
+for c in 'x=$(gh pr create --base main --fill); gh pr merge --squash' \
+  'm() { gh pr merge --squash; }; gh pr create --base main --fill; m' 'gh pr merge 3 & gh pr create --fill'; do
+  asks "$d" 'opens a pull request' "$c"
+done
+passes "$d" 'gh pr merge 3 && gh pr create --fill'
+asks "$d" 'order the hook cannot tell' 'x=$(git push origin feat:merged); git push origin --delete merged'
+passes "$d" 'git push origin feat && git push origin --delete merged'
+
+# Any push to the remote of a declared git push reaches production.
+g "$d" remote add heroku "$dl/remote.git"
+declare_lines "$d" 'Base branch: staging\nProduction: command `git push heroku main`\n'
+heroku='reaches production (command git push heroku main)'
+for c in 'git push heroku feat:main' 'git push heroku HEAD:main' 'git push heroku refs/heads/main' 'git push heroku feat'; do
+  asks "$d" "$heroku" "$c"
+done
+g "$d" config branch.feat.pushRemote heroku
+asks "$d" "$heroku" 'git push'
+g "$d" config --unset branch.feat.pushRemote
+passes "$d" 'git push origin feat'
+passes "$d" 'git push'
+for o in 'push --force heroku main' 'push -u heroku main' '-C . push heroku main'; do
+  declare_lines "$d" "Base branch: staging\\nProduction: command \`git $o\`\\n"
+  asks "$d" "reaches production (command git $o)" 'git push heroku feat:main'
+  passes "$d" 'git push origin feat'
+done
+g "$d" remote remove heroku
+
+# A value stands for the missing words only before another subcommand.
+declare_lines "$d" 'Base branch: staging\nProduction: command `git push heroku main`, command `gh workflow run deploy.yml`, command `npm run deploy`\n'
+for c in 'git commit -m "$(cat x)"' 'gh pr create --title x --body "$(cat x)"' 'gh pr view "$N"' 'npm install $PKG'; do
+  passes "$d" "$c"
+done
+asks "$d" 'cannot tell that this command does not run npm run deploy' 'npm run $T'
+declare_lines "$d" 'Base branch: staging\nProduction: command `wrangler deploy --env production`\n'
+for c in 'wrangler $ARGS' 'wrangler deploy $FLAGS' 'echo x | xargs wrangler' 'echo x | xargs wrangler deploy' 'wrangler -v $ARGS'; do
+  asks "$d" 'cannot tell that this command does not run wrangler deploy --env production' "$c"
+done
+passes "$d" 'echo x | xargs wrangler dev'
+# With another subcommand written, no value can be the declared one, also when a
+# single word is missing or the value is of an option before it.
+declare_lines "$d" 'Base branch: staging\nProduction: command `wrangler deploy`, command `git push heroku main`, command `npm run deploy`, command `make deploy`, command `kubectl apply -f k8s/prod`\n'
+for c in 'wrangler dev $X' 'wrangler tail "$N"' 'npm run test "$FILE"' 'git ls-files | xargs npm run lint' 'git -C "$d" status' \
+  'for r in a b; do git -C "$r" log -1; done' 'make -C "$D" test' 'kubectl -n "$NS" get pods' 'npm --prefix "$D" test' \
+  'wrangler --config "$C" dev'; do
+  passes "$d" "$c"
+done
+asks "$d" "$may" 'wrangler -C "$X" deploy'
+asks "$d" "$may" 'wrangler --config "$C" $ACTION'
+asks "$d" 'cannot tell that this command does not run make deploy' 'make VERSION=1 $T'
+asks "$d" 'reaches production (command kubectl apply -f k8s/prod)' 'kubectl apply -f ./k8s/prod/'
+declare_lines "$d" 'Base branch: staging\nProduction: command `wrangler deploy`\n'
+
+# A value where the subcommand goes hides a delivery, declared or not.
+for r in "$d" "$dl/u"; do
+  for c in 'for a in pull push; do git $a origin main; done' 'git $OPTS push origin main' "git \$'push' origin main" \
+    'git -C sub $CMD origin main # push'; do
+    asks "$r" 'cannot tell which git command this runs' "$c"
+  done
+  for c in 'gh pr $ACTION 9' 'for a in merge; do gh pr $a 9; done' 'gh release $A v1' 'gh $G create # pr'; do
+    asks "$r" 'cannot tell which gh command this runs' "$c"
+  done
+  for c in 'git -C "$D" status && echo push' 'git log $X --grep push' 'gh pr view "$N"' 'git $CMD origin main' \
+    'gh api "$ep" # pr' 'echo "$x" && git status # push'; do
+    passes "$r" "$c"
+  done
+done
+
+# A declared command with its own -C matches itself.
+mkdir -p "$dl/infra"
+declare_lines "$d" 'Base branch: staging\nProduction: command `make -C ../infra deploy`\n'
+asks "$d" 'reaches production (command make -C ../infra deploy)' 'make -C ../infra deploy'
+passes "$d" 'make -C ../infra build'
+passes "$d" 'make deploy'
+
+# ~ and $HOME lead to a folder whose commands are read.
+cp -R "$dl/u" "$HOME/p"
+declare_lines "$HOME/p" 'Base branch: staging\nProduction: command `wrangler deploy`\n'
+for c in 'cd ~/p && wrangler deploy' 'cd "$HOME/p" && wrangler deploy' 'cd "${HOME}/p" && wrangler deploy' \
+  'cd $HOME/p; wrangler deploy' 'wrangler -C ~/p deploy'; do
+  asks "$dl/u" "$may" "$c"
+done
+passes "$dl/u" 'cd "$HOMEX/p" && wrangler deploy'
+asks "$d" 'cannot tell which folder' 'cd ~ && git push'
+rm -rf "$HOME/p"
+declare_lines "$d" 'Base branch: staging\nProduction: branch `main`\n'
 
 unset CLAUDE_PLUGIN_DATA CLAUDE_PLUGIN_OPTION_LANGUAGE PLAYBOOK_DRIVEN_BY
 data=$tmp/plugin-data

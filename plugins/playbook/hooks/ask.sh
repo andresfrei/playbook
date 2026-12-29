@@ -4,19 +4,24 @@
 # merges, or releases, or that holds a GraphQL mutation (ask-gh-api-1), are
 # always asked. A push, and a pull request created or merged, pass only when the
 # project declares its base and production branches (docs/playbook/technology.md)
-# and the command does not reach production (git-flow-1). The "if" filters of
-# hooks.json also let through commands that hold $(), backticks, or $VAR, so
-# this hook asks only when the command itself delivers. When it cannot read the
-# command, the project, the branch, or the target, it asks (basics-23).
+# and the command does not reach production (git-flow-1). A command the project
+# declares as reaching production is asked too (git-flow-3). That one can be any
+# command, so hooks.json runs this hook for every Bash command, with no "if"
+# filter, and a command that can neither deliver nor deploy leaves early. When
+# it cannot read the command, the project, the branch, or the target of a
+# delivery, it asks (basics-23).
 # shellcheck disable=SC1091,SC2034 # lib.sh is sourced at run time and reads $command.
 # shellcheck disable=SC2317,SC2329 # walk calls its visitors, and they the rest, by name.
+# shellcheck disable=SC2030,SC2031 # load sets $command in a subshell only, to read a declared one.
 . "${CLAUDE_PLUGIN_ROOT}/hooks/lib.sh"
-command=$(field command)
 default_reason='R14: push, pull requests, merges, and releases are the owner'"'"'s decisions. Confirm this one.'
 unread_reason='R14: the hook could not read this command. Confirm that it does not push, open or merge a pull request, publish a release, or call gh api to do so.'
 nl='
 '
 sep=$(printf '\001'); val=$(printf '\002')
+# The separator of a declared command's entry: not \001, which bash uses inside
+# itself and old versions can split wrong.
+us=$(printf '\037')
 
 # ask <reason>: asks the owner and ends the hook. The reason can hold names of
 # branches and folders, so it is escaped for JSON.
@@ -27,6 +32,7 @@ ask() {
 }
 # stop <why>: asks, with why the command is not let through.
 stop() { ask "R14: $1. Confirm this one."; }
+command=$(field command) || ask "$unread_reason"
 
 # gh_api_delivers: reads the words that argsof prints for each gh api call, and
 # succeeds when one call delivers. A call delivers when it writes (a method
@@ -243,6 +249,13 @@ survey() {
   # The order in which things run is not the order they are written in.
   case $before in ''|';'|'&&'|'||'|'|'|'|&') ;; *) unordered=1 ;; esac
   changes
+  # walk reads a substitution after the rest, so a pull request opened there is
+  # noted before any merge is judged. changes has set group and verb for gh.
+  if [ "$prog" = gh ]; then
+    case "$group $verb" in
+      'pr create'|'pr new') opens=1; [ "$level" -eq 0 ] || opens_apart=1 ;;
+    esac
+  fi
   [ "$does_switch" -eq 0 ] || any_switches=1
   [ "$does_configure" -eq 0 ] || any_configures=1
   if [ "$does_switch$does_configure" != 00 ]; then
@@ -252,6 +265,13 @@ survey() {
   case $nl$pre${prog:+C$prog$nl}$args in
     *${nl}[PCA]GIT_*=*|*${nl}[PCA]GH_*=*|*${nl}[PCA]HOME=*|*${nl}[PCA]XDG_CONFIG_HOME=*|*${nl}[PCA]CDPATH=*) environment=1 ;;
   esac
+  # The folders the command names, for a deploy whose folder cannot be told.
+  previous=
+  for a in $args; do
+    case $prog in cd|pushd) case ${a#A} in -*) ;; *) note_folder "${a#A}" ;; esac ;; esac
+    [ "$previous" != A-C ] || note_folder "${a#A}"
+    previous=$a
+  done
   # shellcheck disable=SC2086 # one argument a line; globbing is off.
   case $prog in
     export|declare|typeset) case $nl$args in *${nl}AGIT_*|*${nl}AGH_*) environment=1 ;; esac ;;
@@ -300,9 +320,24 @@ judge() {
   esac
   case $prog in
     cd) enter_cd; return ;;
+  esac
+  deploy
+  case $prog in
     git|gh) ;;
     *) return ;;
   esac
+  # A value where the subcommand goes can be a delivery. What follows gh api is
+  # its endpoint, not a subcommand.
+  # shellcheck disable=SC2086 # one argument a line; globbing is off.
+  set -- $args
+  if [ "$prog" = git ]; then
+    git_words "$@"
+    case $vague_git$verb in 1*"$val"*) stop 'the hook cannot tell which git command this runs' ;; esac
+  else
+    gh_words "$@"
+    [ "$group" != api ] || verb=
+    case $vague_gh$group$nl$verb in 1*"$val"*) stop 'the hook cannot tell which gh command this runs' ;; esac
+  fi
   # What was changed before this command, or anywhere when the order is not
   # known.
   changes
@@ -355,11 +390,13 @@ judge() {
   "judge_$action" "$@"
 }
 
-# declared <root>: reads the lines Base branch: and Production: of the project
-# into base and production (one branch a line); fails when one cannot be read.
-declared() {
+# read_lines <root>: prints what the lines Base branch: and Production: of the
+# project say, one item a line: "production <branch>", "command <words>", and
+# "base <branch>" when that line can be read. Fails when Production: cannot be
+# read: a command counts without a base, a delivery does not.
+read_lines() {
   [ -f "$1/docs/playbook/technology.md" ] || return 1
-  lines=$(awk '
+  awk -v q="'" '
     function value(line,    v) {
       v = line; sub(/^[^:]*:/, "", v); gsub(/\r/, "", v); gsub(/^[ \t]+|[ \t]+$/, "", v)
       sub(/[ \t]*\.$/, "", v)
@@ -370,24 +407,33 @@ declared() {
     /^Base branch:/ { bases++; base = value($0) }
     /^Production:/ { prods++; prod = value($0) }
     END {
-      if (bases != 1 || prods != 1) exit 1
-      if (base ~ /^`.*`$/) base = substr(base, 2, length(base) - 2)
-      if (!branch(base)) exit 1
-      print "base " base
-      if (prod == "none") exit 0
-      while (match(prod, /^(branch|command) `[^`]+`/)) {
+      if (prods != 1) exit 1
+      while (prod != "none") {
+        if (!match(prod, /^(branch|command) `[^`]+`/)) exit 1
         item = substr(prod, 1, RLENGTH); prod = substr(prod, RLENGTH + 1)
         if (item ~ /^branch /) {
           name = substr(item, 9, length(item) - 9)
           if (!branch(name)) exit 1
           print "production " name
+        } else {
+          # only plain words: what a shell would act on cannot be compared
+          name = substr(item, 10, length(item) - 10)
+          if (name ~ /^[ \t]*$/ || name ~ /[$;&|<>()"\\]/ || index(name, q)) exit 1
+          print "command " name
         }
-        if (prod == "") exit 0
+        if (prod == "") break
         if (!match(prod, /^[ \t]*,[ \t]*/)) exit 1
         prod = substr(prod, RLENGTH + 1)
       }
-      exit 1
-    }' "$1/docs/playbook/technology.md" 2>/dev/null) || return 1
+      if (base ~ /^`.*`$/) base = substr(base, 2, length(base) - 2)
+      if (bases == 1 && branch(base)) print "base " base
+    }' "$1/docs/playbook/technology.md" 2>/dev/null
+}
+
+# declared <root>: reads the lines Base branch: and Production: of the project
+# into base and production (one branch a line); fails when one cannot be read.
+declared() {
+  lines=$(read_lines "$1") || return 1
   base=; production=
   for l in $lines; do
     case $l in
@@ -395,6 +441,7 @@ declared() {
       'production '*) production=$production${l#production }$nl ;;
     esac
   done
+  [ -n "$base" ] || return 1
   # A branch written as a ref would never match what a command reaches.
   remotes=$(git -C "$1" remote 2>/dev/null)
   for b in $base$nl$production; do
@@ -453,6 +500,9 @@ judge_merge() {
     '') [ "$switches" -eq 0 ] && [ "$switched" -eq 0 ] || stop 'the same command changes the branch before this merge' ;;
   esac
   [ "$created" -eq 0 ] || stop 'the same command opens a pull request before this merge'
+  if [ "$opens" -eq 1 ] && { [ "$level$opens_apart" != 00 ] || [ "$unordered" -eq 1 ] || [ "$compound" -eq 1 ]; }; then
+    stop 'the same command opens a pull request, maybe before this merge'
+  fi
   # GitHub moves the base of a pull request whose base branch is deleted.
   [ "$deleted" -eq 0 ] || stop 'the same command deletes a branch before this merge, which can move its base'
   merged=1
@@ -541,6 +591,18 @@ judge_push() {
     *$nl"$remote"$nl*) ;;
     *) stop "$remote is not a configured remote" ;;
   esac
+  # A declared git push names a remote that deploys what it receives, whatever
+  # the refspec and the options.
+  [ "$here" = "$loaded" ] || load "$here"
+  for e in $decl; do
+    entry_of "$e"
+    named_words=; previous=
+    for w in $dwords; do
+      case $previous$nl$w in "-C$nl"*|*"$nl"-*) ;; *) named_words=$named_words$w$nl ;; esac
+      previous=$w
+    done
+    case $dprog$nl$named_words in "git${nl}push$nl$remote$nl"*) stop "this command reaches production (command $raw)" ;; esac
+  done
   { unset_or '' --get-all "remote.$remote.push" && unset_or '|false|' --bool --get "remote.$remote.mirror" &&
     unset_or '|simple|current|' --get push.default && unset_or '|false|' --bool --get push.followTags &&
     unset_or '|check|no|' --get push.recurseSubmodules && unset_or '|false|' --bool --get submodule.recurse; } ||
@@ -578,6 +640,7 @@ push_to() {
   plain "$1"
   ! is_production "$name" || stop "this push reaches production (branch $name)"
   pushed=$pushed$name$nl
+  [ "$level" -eq 0 ] || apart=1
 }
 
 # delete_branch <name>: passes only for a branch whose last commit on the remote
@@ -591,6 +654,8 @@ delete_branch() {
     stop 'the same command deletes a branch and merges, in an order the hook cannot tell'
   fi
   deleted=1
+  gone=$gone$name$nl
+  [ "$level" -eq 0 ] || apart=1
   unmerged="this push deletes the branch $name, and the hook cannot confirm that it is merged"
   [ "$(git_in remote get-url --all "$remote")" = "$(git_in remote get-url --push --all "$remote")" ] || stop "$unmerged"
   tip=$(GIT_TERMINAL_PROMPT=0 git -C "$root" ls-remote "$remote" "refs/heads/$name" </dev/null 2>/dev/null) || stop "$unmerged"
@@ -605,28 +670,214 @@ delete_branch() {
   case $nl$heads$nl in *$nl"$commit"$nl*) ;; *) stop "$unmerged" ;; esac
 }
 
+# The commands the project declares (git-flow-3).
+
+# holds <word>: whether the text of the command holds the word.
+holds() {
+  case $bare in *"$1"*) return 0 ;; esac
+  return 1
+}
+
+# add_word <word>: adds it to words in the form both sides are compared in:
+# without a leading ./ or a final /, and --name=value as two.
+add_word() {
+  w=${1#./}
+  case $w in --*=*) words=$words${w%%=*}$nl; w=${w#*=}; w=${w#./} ;; esac
+  case $w in ?*/) w=${w%/} ;; esac
+  [ -z "$w" ] || words=$words$w$nl
+}
+
+# load <folder>: sets decl to the commands declared by the project of the folder,
+# one a line: its words, its program, and its other words, split by \037. They
+# are read as the command is, so a wrapper or an assignment at the start is
+# dropped on both sides.
+load() {
+  loaded=$1; decl=
+  top=$(git -C "$1" rev-parse --show-toplevel 2>/dev/null) || return 0
+  said=$(read_lines "$top") || return 0
+  for l in $said; do
+    case $l in 'command '*) ;; *) continue ;; esac
+    raw=${l#command }; dprog=; words=
+    for i in $(command=$raw; commands); do
+      case $i in
+        C*) dprog=${i#C} ;;
+        A*) add_word "${i#A}" ;;
+        P*) ;;
+        *) break ;;
+      esac
+    done
+    [ -n "$dprog" ] || continue
+    entry=$raw$us$dprog
+    for w in $words; do entry=$entry$us$w; done
+    decl=$decl$entry$nl
+  done
+}
+
+# entry_of <entry>: sets raw, dprog, and dwords from a line of decl.
+entry_of() {
+  IFS=$us
+  # shellcheck disable=SC2086 # split at \037; globbing is off.
+  set -- $1
+  IFS=$nl
+  raw=$1; dprog=$2; shift 2
+  dwords=
+  for w in "$@"; do dwords=$dwords$w$nl; done
+}
+
+# load_every: sets every to the commands declared in the session's project and in
+# each folder the command names, for when the folder cannot be told. They are read
+# once: a loop can hold many commands, and survey has found every folder.
+load_every() {
+  [ -z "$everyread" ] || return 0
+  everyread=1; every=
+  for f in $session$nl$folders; do load "$f"; every=$every$decl; done
+}
+
+# may <words>
+may() { stop "the hook cannot tell that this command does not run $1, which reaches production"; }
+
+# may_name <entries>: asks when the text holds the program of one of them.
+may_name() {
+  for e in $1; do
+    entry_of "$e"
+    ! holds "$dprog" || may "$raw"
+  done
+}
+
+# fits <word with a value> <word>: whether the word can be the one with a value
+# the hook cannot read, which stands for anything from there on: the reader
+# keeps the name of a variable after \002, so what follows it cannot be told
+# from the value.
+fits() {
+  # Assigned first: bash matches nothing when the quoted expansion in the
+  # pattern itself is empty.
+  start=${1%%"$val"*}
+  case $2 in "$start"*) return 0 ;; esac
+  return 1
+}
+
+# matches: whether the command just read, its arguments in words, can run the
+# declared one in raw, dprog, and dwords; sure is 0 when only a value the hook
+# cannot read makes it so.
+matches() {
+  sure=1
+  case $prog in
+    "$dprog") ;;
+    *"$val"*) holds "$dprog" || return 1; sure=0 ;;
+    *) return 1 ;;
+  esac
+  missing=
+  for d in $dwords; do
+    case $nl$words in *"$nl$d$nl"*) ;; *) missing=$missing$d$nl ;; esac
+  done
+  [ -n "$missing" ] || return 0
+  # A value can stand for many words, up to a literal word that is not declared,
+  # such as "commit": that one is the subcommand, and what follows is its own. A
+  # value right after an option, such as -C "$d", waits in held: when that word
+  # comes next, the value was the option's.
+  any=; held=; previous=
+  for v in $words; do
+    case $v in
+      *"$val"*) case $previous in -*) held=$held$v$nl ;; *) any=$any$v$nl ;; esac ;;
+      -*|*=*) ;;
+      *) case $nl$dwords in *"$nl$v$nl"*) ;; *) held=; break ;; esac ;;
+    esac
+    previous=$v
+  done
+  sure=0
+  for d in $missing; do
+    covered=0
+    for v in $any$held; do ! fits "$v" "$d" || covered=1; done
+    [ "$covered" -eq 1 ] || return 1
+  done
+}
+
+# deploy: asks when the command just read runs a declared command, of the project
+# of the folder it runs in.
+deploy() {
+  [ -n "$prog" ] || return 0
+  unknown=0
+  [ "$lost$badcd" = 00 ] || unknown=1
+  if [ "$hascd" -eq 1 ] && { [ "$level" -ne 0 ] || [ "$compound" -eq 1 ] || [ "$environment" -eq 1 ]; }; then unknown=1; fi
+  # sudo and env can change the folder by an option.
+  case $nl$pre in *${nl}Psudo$nl*P-*|*${nl}Penv$nl*P-*) unknown=1 ;; esac
+  if [ "$level" -ne 0 ] && [ "$wrapped_shell" -eq 1 ]; then unknown=1; fi
+  here=$dir; previous=; words=; moved=0
+  for a in $args; do
+    if [ "$previous" = A-C ]; then
+      moved=1
+      if resolve "$here" "${a#A}"; then here=$r; else unknown=1; fi
+    fi
+    previous=$a
+    add_word "${a#A}"
+  done
+  # What xargs takes from its input is one value the hook cannot read.
+  case $nl$pre in *${nl}Pxargs$nl*) words=$words$val$nl ;; esac
+  given=$words
+  if [ "$unknown" -eq 1 ]; then
+    load_every; candidates=$every
+  else
+    # A declared command can hold the -C itself, as "make -C ../infra deploy":
+    # it is one of the folder the command starts from.
+    own=
+    if [ "$moved" -eq 1 ]; then
+      load "$dir"
+      for e in $decl; do
+        entry_of "$e"
+        case $nl$dwords in *"${nl}-C$nl"*) own=$own$e$nl ;; esac
+      done
+    fi
+    [ "$here" = "$loaded" ] || load "$here"
+    candidates=$decl$own
+  fi
+  words=$given; maybe=
+  for e in $candidates; do
+    entry_of "$e"
+    matches || continue
+    [ "$sure$unknown" != 10 ] || stop "this command reaches production (command $raw)"
+    maybe=$raw
+  done
+  [ -z "$maybe" ] || may "$maybe"
+}
+
+# note_folder <path>: keeps the folder a cd or a -C names, as read from the one
+# before it and from the session's.
+note_folder() {
+  path=$1
+  # The home folder, written as ~ or $HOME (\002HOME), can be a project too.
+  # shellcheck disable=SC2088 # the tilde is text of the command, not yet expanded.
+  case $path in
+    '~'|'~/'*) path=$HOME${path#'~'} ;;
+    "${val}HOME"|"${val}HOME/"*) path=$HOME${path#"${val}HOME"} ;;
+    "${val}{HOME}"|"${val}{HOME}/"*) path=$HOME${path#"${val}{HOME}"} ;;
+  esac
+  ! resolve "$session" "$path" || folders=$folders$r$nl
+  if resolve "$named" "$path"; then named=$r; folders=$folders$r$nl; fi
+}
+
 # Releases and gh api, and the pushes the hook does not read: asked whatever the
 # project declares.
 found=1
-# Each search runs the reader, so the rarer forms are searched only when their
-# word is in the command, quotes and backslashes aside.
-bare=$(printf '%s' "$command" | tr -d "\\\\\"'")
-rare=
-case $bare in *new*) rare="gh release new$nl" ;; esac
-case $bare in *subtree*) rare=${rare}"git subtree push$nl" ;; esac
-case $bare in *send-pack*) rare=${rare}"git send-pack$nl" ;; esac
-old_ifs=$IFS
-IFS=$nl
-# shellcheck disable=SC2086 # one search a line.
-set -- 'gh release create' 'gh release edit' 'gh release delete' 'gh release delete-asset' 'gh release upload' $rare
-IFS=$old_ifs
+# The hook runs for every Bash command and each search runs the reader, so a form
+# is searched only when the text holds its program and then its word, quotes,
+# backslashes, and newlines aside.
+bare=$(printf '%s' "$command" | tr -d "\\\\\"'\n")
+set --
+case $bare in *gh*release*)
+  set -- 'gh release create' 'gh release edit' 'gh release delete' 'gh release delete-asset' 'gh release upload'
+  case $bare in *new*) set -- "$@" 'gh release new' ;; esac ;;
+esac
+case $bare in *git*push*) case $bare in *subtree*) set -- "$@" 'git subtree push' ;; esac ;; esac
+case $bare in *git*send-pack*) set -- "$@" 'git send-pack' ;; esac
 for words in "$@"; do
   # shellcheck disable=SC2086 # the words are separate arguments.
   has $words
   found=$?
   [ "$found" -eq 1 ] || break
 done
-if [ "$found" -eq 1 ]; then
+api=0
+case $bare in *gh*api*) api=1 ;; esac
+if [ "$found$api" = 11 ]; then
   args=$(argsof gh api)
   found=$?
   if [ "$found" -eq 0 ]; then
@@ -636,30 +887,76 @@ fi
 [ "$found" -eq 0 ] && ask "$default_reason"
 [ "$found" -eq 1 ] || ask "$unread_reason"
 
-set -- 'git push' 'gh pr create' 'gh pr merge'
-case $bare in *new*) set -- "$@" 'gh pr new' ;; esac
+found=1
+set --
+case $bare in *git*push*) set -- 'git push' ;; esac
+case $bare in *gh*pr*)
+  set -- "$@" 'gh pr create' 'gh pr merge'
+  case $bare in *new*) set -- "$@" 'gh pr new' ;; esac ;;
+esac
 for words in "$@"; do
   # shellcheck disable=SC2086 # the words are separate arguments.
   has $words
   found=$?
   [ "$found" -eq 1 ] || break
 done
-[ "$found" -eq 1 ] && exit 0
-[ "$found" -eq 0 ] || ask "$unread_reason"
+[ "$found" -le 1 ] || ask "$unread_reason"
+delivery=$((1 - found))
+# A value where a subcommand goes, as in "git $a origin", hides a delivery from
+# those searches, so the list is read for it too.
+vague_git=0; vague_gh=0
+case $command in
+  *'$'*|*'`'*)
+    # In any order: the word can be in the list of a loop before the program.
+    case $bare in *git*) case $bare in *push*|*send-pack*) vague_git=1 ;; esac ;; esac
+    case $bare in *gh*) case $bare in *pr*|*release*|*api*) vague_gh=1 ;; esac ;; esac ;;
+esac
 
-list=$(commands) || ask "$unread_reason"
-case $nl$list$nl in *${nl}X$nl*) ask "$unread_reason" ;; esac
+session=$(project_dir)
 # From here the words are split at newlines only, and never as patterns of files.
 set -f
 IFS=$nl
-case $nl$list$nl in *${nl}R$nl*) stop 'the hook cannot read a command with a process substitution to its end' ;; esac
-compound=0; environment=0; hascd=0; badcd=0; away=0; wrapped_shell=0; unordered=0; any_switches=0; any_configures=0
+folders=; named=$session; loaded=; everyread=
+# The command is read for a deploy only when its text holds the program of a
+# command the session's project declares, or can lead to another project.
+deploys=0
+case $bare in
+  *cd*|*pushd*|*-C*) deploys=1 ;;
+  *)
+    load "$session"
+    for e in $decl; do
+      entry_of "$e"
+      ! holds "$dprog" || deploys=1
+    done ;;
+esac
+[ "$delivery$deploys$vague_git$vague_gh" != 0000 ] || exit 0
+
+list=$(commands) || ask "$unread_reason"
+opens=0; opens_apart=0; compound=0; environment=0; hascd=0; badcd=0; away=0; wrapped_shell=0; unordered=0; any_switches=0; any_configures=0
 # A function written with parentheses, such as "f() (git push)".
 case $nl$list$nl in *"${nl}D($nl"'D)'$nl*) compound=1 ;; esac
 walk survey
-dir=$(project_dir)
+# A command that cannot be read to its end.
+case $nl$list$nl in
+  *${nl}X$nl*|*${nl}R$nl*)
+    load_every; may_name "$every"
+    if [ "$delivery" -eq 1 ]; then
+      case $nl$list$nl in *${nl}X$nl*) ask "$unread_reason" ;; esac
+      stop 'the hook cannot read a command with a process substitution to its end'
+    fi
+    [ "$vague_git$vague_gh" != 00 ] || exit 0 ;;
+esac
+dir=$session
+apart=0; gone=
 lost=0; weak=0; aftercd=0; seencd=0; switched=0; created=0; judged=0; pushed=; merged=0; deleted=0; seen_switches=0; seen_configures=0
 walk judge
+# walk reads a substitution last, so a push written before a deletion can be
+# judged after it.
+if [ "$apart" -eq 1 ] || [ "$unordered" -eq 1 ] || [ "$compound" -eq 1 ]; then
+  for b in $gone; do
+    case $nl$pushed in *$nl"$b"$nl*) stop "the same command pushes and deletes $b, in an order the hook cannot tell" ;; esac
+  done
+fi
 # A delivery that was found and not judged is one the hook cannot read.
-[ "$judged" -eq 1 ] || ask "$default_reason"
+[ "$delivery" -eq 0 ] || [ "$judged" -eq 1 ] || ask "$default_reason"
 exit 0
