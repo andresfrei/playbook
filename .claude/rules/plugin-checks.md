@@ -35,5 +35,5 @@ paths:
 - A skill step that loses local work, such as `git branch -D`, holds its own guard, since the hook `ask` sees only what leaves the machine (git-flow).
 - A delivery step and its live check answer each state: the base is production, it is not, a branch and a command are both declared, a worktree, no remote, and a session already on the base (git-flow).
 - The fixture of a session that must merge says how the project merges, and one with no remote keeps no policy of pull requests (git-flow).
-- A fixture that checks an instruction to hold something back does not state the same condition in its own wiki, or the count passes without the instruction (git-flow).
+- A fixture that checks an instruction to hold something back does not state the same condition in its own wiki, nor lets a hook hold it back, such as a base that is also production, or the count passes without the instruction; the released plugin runs on the same fixture as the baseline (git-flow, audit-2026-12-29-5).
 - A test or a script never matches the text of a message of git, which follows the machine's language, Spanish on the owner's (git-flow).

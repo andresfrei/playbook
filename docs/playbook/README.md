@@ -14,7 +14,7 @@ Playbook is a Claude Code plugin that helps a person build software fast with Cl
 
 Last audit: 2026-12-29, after work git-flow. Contradictions: 6 found, 5 resolved.
 
-Open work: a small fix, not started: the two faults of audit-2026-12-29-5 (`close/delivery.md` without `gh`, and the counts of `startup-context.sh`), with their tests, on the branch `fix/audit-faults`, PATCH 5.14.1.
+Open work: none.
 
 Waiting for playstyle: its gate checks the files written through Bash (remove this line when its result arrives, not on a receipt)
 
