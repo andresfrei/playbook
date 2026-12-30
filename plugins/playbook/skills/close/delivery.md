@@ -11,6 +11,15 @@ How `close` and `release` deliver where `docs/playbook/technology.md` declares `
 - Never delete the base or a production branch.
 - In a driven session, send every push, pull request, merge, and declared `command` to the session that drives it, also one the hook would let pass (driven-self-answer-1).
 
+## Without `gh`
+
+When a pull request is due, run `gh auth status` first. With `gh` missing or not signed in, the pull request and the merge are the owner's: do not merge or push the base in their place.
+
+- Push the branch, stay on it, and tell the owner what is left to them: open the pull request into `<base>` with the title and the path of the description's file, and merge it, with the summary "Goes to production: ..." when the base is a production branch. Name what step 4 would not merge with, such as a finding not resolved or the repository's checks. Tell them to say, once it is merged, `/playbook:close <branch> is merged`, or the same with `/playbook:release`: a later session goes on from there.
+- Steps 5 to 8 wait for that merge; the skill's own steps go on. `release` stops there, with no tag, and names what is left after the merge: the tag, its push, and `gh release create` with the path of the notes' file, which stays the owner's.
+- When the owner says it is merged, `git fetch` and confirm it with `git merge-base --is-ancestor <branch> <remote>/<base>`, in place of `gh pr view`. Confirmed, go on from the update of the base in step 5. Not confirmed, go on only when the owner says it was a squash or a rebase and `<remote>/<base>` holds the change, and keep the branch, saying why; otherwise stop and tell the owner it is not in the base.
+- In step 7, a pull request from the base to another production branch is left to the owner the same way, and confirmed with `git merge-base --is-ancestor <remote>/<base> <remote>/<production branch>`: `close` goes on with step 8, and `release` tags only once it is confirmed. A declared `command` still runs.
+
 ## Steps
 
 1. Commit what is closed, with its wiki changes, and push its branch. When it does not deliver yet, such as a unit of a work with one pull request, stop here.

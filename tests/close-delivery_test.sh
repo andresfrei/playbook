@@ -62,6 +62,16 @@ if told "$DELIVERY"; then echo 'ok production-summary'; else echo 'not ok produc
 sed '/^4\. /s/"Goes to production:/X/' "$DELIVERY" > "$tmp/delivery.md"
 if told "$tmp/delivery.md"; then echo 'not ok production-summary-removed'; failed=1; else echo 'ok production-summary-removed'; fi
 
+# without_gh <delivery>: a section says what to do with no gh, and leaves the
+# pull request and the merge to the owner (audit-2026-12-29-5).
+without_gh() {
+  # shellcheck disable=SC2016 # the backticks are text of the file
+  sed -n '/^## Without `gh`/,/^## Steps/p' "$1" | grep -F 'not signed in' | grep -qF 'the pull request and the merge are the owner'
+}
+if without_gh "$DELIVERY"; then echo 'ok without-gh'; else echo 'not ok without-gh'; failed=1; fi
+sed 's/not signed in/X/' "$DELIVERY" > "$tmp/no-gh.md"
+if without_gh "$tmp/no-gh.md"; then echo 'not ok without-gh-removed'; failed=1; else echo 'ok without-gh-removed'; fi
+
 # prompted <skill>: a skill that can reach production outside delivery.md puts
 # the summary in the call's description and opens no dialog before it
 # (git-flow-17).

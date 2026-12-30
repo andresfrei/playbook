@@ -38,6 +38,7 @@ In a declared project it follows `delivery.md`, which [release](release.md) read
 - After the merge it updates the base and deletes the branch, local and remote, when its last commit is the one merged; with a unit of the work left, it creates the branch of that unit from the base. It never resets a base that diverged and never deletes the base or a production branch.
 - In a driven session, every push, pull request, merge, and declared command goes to the session that drives it (driven-self-answer-1).
 - Then production, each item of the line apart: a merge into the base when that is the production branch, a pull request from the base to another production branch (git-flow-14), or a declared command. Each carries a summary of what goes up in the `description` of its Bash call, which the permission prompt shows (git-flow-16); the prompt of the hook `ask` is the question. On a no nothing is retried. While the pull request into the base is not merged, by a no or because it waits in a queue, the skill stays on the branch: no production, no deletion, no branch for the next unit.
+- With `gh` missing or not signed in, it pushes the branch and leaves the pull request and the merge to the owner. Once the owner says it is merged, it confirms it with git and goes on; a branch merged with squash cannot be confirmed so, and is kept (audit-2026-12-29-5).
 - With no remote there is no push and no pull request: it merges locally.
 - A unit is delivered before the skill decides whether to close the session.
 

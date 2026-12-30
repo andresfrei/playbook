@@ -155,6 +155,37 @@ out=$(run)
 has ov-precedence "user skills: 3 descriptions (characters in the bytes column) | user | startup | - | 24 |"
 rm "$proj/.claude/settings.local.json" "$proj/.claude/settings.json"
 
+# Only <skills>/<name>/SKILL.md loads, and <name> can be a symlink: the linked
+# skill counts, the ones in .trash/ and deeper do not (audit-2026-12-29-5).
+rm -rf "$us/ov-off" "$us/ov-inv" "$us/ov-name" "$us/ov-prec"
+mkdir -p "$tmp/agents/linked" "$us/.trash/old/gone" "$us/.gone" "$us/u/upstream"
+printf -- '---\nname: linked\ndescription: 123456\n---\n' > "$tmp/agents/linked/SKILL.md"
+ln -s "$tmp/agents/linked" "$us/linked"
+ln -s "$tmp/agents/linked" "$proj/.claude/skills/linked"
+for k in .trash/old/gone .gone u/upstream; do printf -- '---\nname: gone\ndescription: dddddddddd\n---\n' > "$us/$k/SKILL.md"; done
+out=$(run)
+# u (7) + linked (6); in the project, a (5) + linked (6).
+has skills-user-symlink "user skills: 2 descriptions (characters in the bytes column) | user | startup | - | 13 |"
+has skills-project-symlink "project skills: 2 descriptions (characters in the bytes column) | project | startup | - | 11 |"
+
+# An output style is found by its frontmatter name, else by its file's name.
+styles=$home/.claude/output-styles; mkdir -p "$styles"
+printf -- '---\nname: Terse\ndescription: d\n---\nbody\n' > "$styles/short.md"
+out=$(run)
+has style-by-name "| $styles/short.md | user | startup | 5 |"
+printf -- '---\nname: Other\n---\n' > "$styles/Terse.md"
+out=$(run)
+has style-name-before-file "| $styles/short.md | user | startup | 5 |"
+rm "$styles/short.md"
+out=$(run)
+has style-renamed-file "output style: Terse ($home/.claude/settings.json) | user | startup"
+printf -- '---\ndescription: d\n---\n' > "$styles/Terse.md"
+out=$(run)
+has style-by-file "| $styles/Terse.md | user | startup | 3 |"
+mkdir -p "$proj/.claude/output-styles"; printf -- '---\nname: "Terse"\n---\n' > "$proj/.claude/output-styles/p.md"
+out=$(run)
+has style-project-first "| $proj/.claude/output-styles/p.md | project | startup | 3 |"
+
 # The rules row shows what the hook prints in a person's session with "Clean
 # sessions" ask: in main without the two builder rules, in builder the whole file
 # (rule-promotion-4). The count is compared with a real run of session-start.sh,
