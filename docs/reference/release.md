@@ -25,6 +25,7 @@ What is asked depends on what reaches production, and the [ask](ask.md) hook ask
 - Declared project: it follows the same file as [close](close.md), `delivery.md`: the branch pushed, its pull request merged into the base, the branch deleted, and production reached, where the hook asks.
 - It confirms the pull request is MERGED, tags the merge (`git tag v<version>`), and runs `git push origin v<version>` and `gh release create v<version>` with the notes from a file. Both publish, so the hook always asks for them, each in a Bash command of its own.
 - When the owner refuses a prompt of the hook, a merge or a deploy too, it stops, tags nothing after it, and tells them the commands left.
+- Declared, with `gh` missing or not signed in: it pushes the branch and stops with no tag; the pull request, its merge, and the release on GitHub are left to the owner (audit-2026-12-29-5).
 - Declared with no remote: it merges into the base locally, deletes the branch, and tags; nothing is pushed or published.
 - Not declared: it tells the owner the commands left to run or approve: push the branch, open and merge the pull request, `git tag v<version>` on the merge, `git push origin v<version>`, and `gh release create v<version>` with the notes.
 
