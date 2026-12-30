@@ -181,14 +181,25 @@ if [ -f "$readme" ]; then
   row "$readme" project startup "$(nlines "$readme")" "$b" "$lim"
 fi
 
+# front_name <file>: the name in the file's frontmatter, or nothing.
+front_name() {
+  awk 'NR == 1 { if ($0 !~ /^---[ \t]*$/) exit; next } /^---[ \t]*$/ { exit }
+    /^name:/ { s = $0; sub(/^name:[ \t]*/, "", s); sub(/[ \t]+$/, "", s); gsub(/^["'"'"']|["'"'"']$/, "", s); print s; exit }' "$1"
+}
+
 # --- output style -----------------------------------------------------------
+# The style's name is the frontmatter name, else the file's (output-styles.md).
 style=$(setting outputStyle | head -n 1)
 if [ -n "$style" ]; then
   sfile=$(printf '%s' "$style" | cut -f1); sname=$(printf '%s' "$style" | cut -f2)
   case $sfile in "$root"/*) slvl=project ;; *) slvl=user ;; esac
   found=
   for sd in "$root/.claude/output-styles" "$home/.claude/output-styles"; do
-    [ -f "$sd/$sname.md" ] && { found=$sd/$sname.md; break; }
+    for f in "$sd"/*.md; do
+      [ -f "$f" ] || continue
+      fname=$(front_name "$f"); [ -n "$fname" ] || fname=$(basename "$f" .md)
+      [ "$fname" = "$sname" ] && { found=$f; break 2; }
+    done
   done
   if [ -n "$found" ]; then
     case $found in "$root"/*) slvl=project ;; *) slvl=user ;; esac
@@ -258,8 +269,7 @@ ov_get() {
 }
 # skill_name <SKILL.md>: the frontmatter name, else the folder's name.
 skill_name() {
-  sn=$(awk 'NR == 1 { if ($0 !~ /^---[ \t]*$/) exit; next } /^---[ \t]*$/ { exit }
-    /^name:/ { s = $0; sub(/^name:[ \t]*/, "", s); gsub(/^["'"'"']|["'"'"'][ \t]*$/, "", s); print s; exit }' "$1")
+  sn=$(front_name "$1")
   [ -n "$sn" ] || sn=$(basename "$(dirname "$1")")
   printf '%s' "$sn"
 }
@@ -275,18 +285,24 @@ override_of() {
 }
 
 # tally <level> <kind> <dir>...: one row for the descriptions under the dirs.
+# Skills load from <dir>/<name>/SKILL.md, where <name> can be a symlink
+# (skills.md); the glob follows it and leaves out .trash/ and deeper folders.
 # Variables set by the caller: T_OV=1 applies skillOverrides to skills; T_SYNCED
-# is "skip" (leave out folder synced/) or "only" (the claude.ai sync row);
-# T_LABEL replaces the kind in the row's name.
+# is "skip" (leave out folder synced/) or "only" (the claude.ai sync row, whose
+# skills are one folder deeper); T_LABEL replaces the kind in the row's name.
 tally() {
   tl=$1; tk=$2; shift 2
   n=0; chars=0
   for td in "$@"; do
     [ -d "$td" ] || continue
-    if [ "$tk" = skills ]; then
-      if [ "${T_SYNCED:-}" = skip ]; then find "$td" -path "$td/synced" -prune -o -name SKILL.md -type f -print
-      else find "$td" -name SKILL.md -type f; fi
-    else find "$td" -name '*.md' -type f; fi | sort > "$tmp/desc"
+    if [ "$tk" != skills ]; then find "$td" -name '*.md' -type f | sort
+    elif [ "${T_SYNCED:-}" = only ]; then find "$td" -name SKILL.md -type f | sort
+    else
+      for f in "$td"/*/SKILL.md; do
+        [ "${T_SYNCED:-}" = skip ] && [ "$f" = "$td/synced/SKILL.md" ] && continue
+        [ -f "$f" ] && printf '%s\n' "$f"
+      done
+    fi > "$tmp/desc"
     while IFS= read -r f; do
       c=$(desc_chars "$f")
       [ "$c" = off ] && continue
